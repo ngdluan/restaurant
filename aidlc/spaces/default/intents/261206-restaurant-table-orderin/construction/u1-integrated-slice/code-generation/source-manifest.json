@@ -1,0 +1,67 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-integrated-slice",
+  "version": 1,
+  "writes": [
+    {
+      "path": "apps/api/drizzle/"
+    },
+    {
+      "path": "apps/api/src/"
+    },
+    {
+      "path": "apps/api/drizzle.config.ts"
+    },
+    {
+      "path": "apps/api/tsconfig.json"
+    },
+    {
+      "path": "apps/api/package.json"
+    },
+    {
+      "path": "apps/web/src/"
+    },
+    {
+      "path": "apps/web/vite.config.ts"
+    },
+    {
+      "path": "apps/web/tsconfig.json"
+    },
+    {
+      "path": "apps/web/package.json"
+    },
+    {
+      "path": "vitest.config.ts"
+    },
+    {
+      "path": "eslint.config.js"
+    },
+    {
+      "path": "playwright.config.ts"
+    },
+    {
+      "path": "tsconfig.json"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "docs/local-u1.md"
+    },
+    {
+      "path": "bun.lock"
+    },
+    {
+      "path": "tests/e2e/u1/"
+    },
+    {
+      "path": "tests/u1/"
+    },
+    {
+      "path": "tests/u1-server.ts"
+    },
+    {
+      "path": "turbo.json"
+    }
+  ]
+}

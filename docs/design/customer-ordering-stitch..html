@@ -1,0 +1,1793 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Ordering &amp; AI Assistant — Quán Vị Quê</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      /** @type {import('tailwindcss').Config} */
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              success: "#1B6B3A",
+              "on-success": "#FFFFFF",
+              "success-container": "#D3F5DE",
+              "on-success-container": "#0B3D1E",
+              warning: "#9A4D00",
+              "on-warning": "#FFFFFF",
+              "warning-container": "#FFDFC2",
+              "on-warning-container": "#4F2400",
+              "light-primary": "#0F766E",
+              "light-on-primary": "#FFFFFF",
+              "light-primary-container": "#115E59",
+              "light-on-primary-container": "#CCFBF1",
+              "light-secondary": "#15803D",
+              "light-on-secondary": "#FFFFFF",
+              "light-secondary-container": "#DCFCE7",
+              "light-on-secondary-container": "#14532D",
+              "light-tertiary": "#0E7490",
+              "light-on-tertiary": "#FFFFFF",
+              "light-tertiary-container": "#CFFAFE",
+              "light-on-tertiary-container": "#164E63",
+              "light-error": "#BA1A1A",
+              "light-on-error": "#FFFFFF",
+              "light-error-container": "#FFDAD6",
+              "light-on-error-container": "#93000A",
+              "light-background": "#F6FBF9",
+              "light-on-background": "#11221E",
+              "light-surface": "#F6FBF9",
+              "light-surface-dim": "#DCE8E4",
+              "light-surface-bright": "#F6FBF9",
+              "light-surface-container-lowest": "#FFFFFF",
+              "light-surface-container-low": "#EEF7F4",
+              "light-surface-container": "#E5F2EE",
+              "light-surface-container-high": "#DCECE7",
+              "light-surface-container-highest": "#D2E5DF",
+              "light-on-surface": "#11221E",
+              "light-surface-variant": "#DDF0E9",
+              "light-on-surface-variant": "#3E554E",
+              "light-outline": "#6B847C",
+              "light-outline-variant": "#C4D8D1",
+              "light-inverse-surface": "#1C2E2A",
+              "light-inverse-on-surface": "#EDF7F4",
+              "light-inverse-primary": "#5EEAD4",
+              "dark-primary": "#EFBC9B",
+              "dark-on-primary": "#482911",
+              "dark-primary-container": "#5C3A21",
+              "dark-on-primary-container": "#D4A484",
+              "dark-secondary": "#FFB59D",
+              "dark-on-secondary": "#5D1800",
+              "dark-secondary-container": "#A83301",
+              "dark-on-secondary-container": "#FFC8B8",
+              "dark-tertiary": "#A4CED4",
+              "dark-on-tertiary": "#06363B",
+              "dark-tertiary-container": "#1E484D",
+              "dark-on-tertiary-container": "#8CB6BB",
+              "dark-error": "#FFB4AB",
+              "dark-on-error": "#690005",
+              "dark-error-container": "#93000A",
+              "dark-on-error-container": "#FFDAD6",
+              "dark-background": "#161310",
+              "dark-on-background": "#EAE1DC",
+              "dark-surface": "#161310",
+              "dark-surface-dim": "#161310",
+              "dark-surface-bright": "#3D3835",
+              "dark-surface-container-lowest": "#110D0B",
+              "dark-surface-container-low": "#1F1B18",
+              "dark-surface-container": "#231F1C",
+              "dark-surface-container-high": "#2E2926",
+              "dark-surface-container-highest": "#393431",
+              "dark-on-surface": "#EAE1DC",
+              "dark-surface-variant": "#50443D",
+              "dark-on-surface-variant": "#D4C3B9",
+              "dark-outline": "#9D8E85",
+              "dark-outline-variant": "#50443D",
+              "dark-inverse-surface": "#EAE1DC",
+              "dark-inverse-on-surface": "#342F2D",
+              "dark-inverse-primary": "#7C563B",
+            },
+            borderRadius: {
+              sm: "6px",
+              DEFAULT: "10px",
+              md: "12px",
+              lg: "16px",
+              xl: "24px",
+              full: "9999px",
+            },
+            spacing: {
+              "gutter-xs": "4px",
+              "gutter-sm": "8px",
+              "gutter-md": "16px",
+              "gutter-lg": "24px",
+              "gutter-xl": "32px",
+              section: "40px",
+              "page-margin": "20px",
+            },
+            fontFamily: {
+              display: ['"Lexend"', "sans-serif"],
+              headline: ['"Lexend"', "sans-serif"],
+              title: ['"Lexend"', "sans-serif"],
+              body: ['"Nunito Sans"', "sans-serif"],
+              label: ['"Nunito Sans"', "sans-serif"],
+              mono: ['"Roboto Mono"', "monospace"],
+            },
+            fontSize: {
+              "display-lg": [
+                "36px",
+                {
+                  lineHeight: "44px",
+                  letterSpacing: "-0.5px",
+                  fontWeight: "700",
+                },
+              ],
+              "display-lg-mobile": [
+                "28px",
+                {
+                  lineHeight: "34px",
+                  letterSpacing: "-0.25px",
+                  fontWeight: "700",
+                },
+              ],
+              "headline-lg": [
+                "26px",
+                {
+                  lineHeight: "32px",
+                  letterSpacing: "-0.25px",
+                  fontWeight: "700",
+                },
+              ],
+              "headline-md": [
+                "20px",
+                { lineHeight: "28px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "title-md": [
+                "16px",
+                { lineHeight: "22px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "body-lg": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0px", fontWeight: "500" },
+              ],
+              "body-md": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "500" },
+              ],
+              "label-lg": [
+                "14px",
+                {
+                  lineHeight: "20px",
+                  letterSpacing: "0.1px",
+                  fontWeight: "700",
+                },
+              ],
+              "label-sm": [
+                "12px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.2px",
+                  fontWeight: "700",
+                },
+              ],
+              "mono-lg": [
+                "18px",
+                { lineHeight: "24px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+              "mono-md": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0px", fontWeight: "600" },
+              ],
+            },
+            transitionDuration: {
+              "state-change": "100ms",
+              "surface-enter": "220ms",
+              "surface-exit": "150ms",
+            },
+            transitionDelay: {
+              "state-change": "0ms",
+              "surface-enter": "0ms",
+              "surface-exit": "0ms",
+            },
+            transitionTimingFunction: {
+              "state-change": "ease-out",
+              "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+              "surface-exit": "cubic-bezier(0.3, 0, 1, 1)",
+            },
+          },
+        },
+      };
+      if (typeof module !== "undefined")
+        module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Nunito+Sans:wght@500;700&amp;family=Roboto+Mono:wght@600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+      rel="stylesheet"
+    />
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div
+      class="min-h-[1024px] flex flex-col"
+      data-stitch-vh="min-h-[1024px]===min-h-screen"
+    >
+      <!-- Customer-Only Landscape Tablet Header (No Staff/Kitchen/Manager Tabs) -->
+      <header
+        class="bg-light-surface-container-lowest border-b border-light-outline-variant/60 px-6 py-3"
+      >
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <img
+              src="https://lh3.googleusercontent.com/aida/ALJJyrDXGk9h2mCupslXbEBShNbhMApClGjDFNEjQS1X3qjOeCsDyp3cuVNxq_UwOZtp6Kz8bhZ_z91sBkh3TyZiutJVi4iis9ethbw2PWCw0V35HuaacI2VuyOseH04DgMBGT34i7m2k4GArN_n5HxxClPvRZ0ICdGKhet0cX_4zjk9z8BDi008hwDex-dV1RC21kOS6S1GjUUO2GV61rv8CGOHLYkiZ4jyuQ2ZoKYkysILV9mY"
+              alt="Quán Vị Quê Logo"
+              class="w-10 h-10 rounded-md object-cover border border-light-outline-variant/40"
+            />
+            <div>
+              <span
+                class="font-headline text-title-md text-light-on-surface block"
+                data-design-text-token="title-md"
+                >AZ Happy</span
+              >
+              <span
+                class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                data-design-text-token="label-sm"
+                >Table VIP 01 • Floor 1 (QR 14:32)</span
+              >
+            </div>
+          </div>
+
+          <!-- Right Header Controls: Search Icon + Account Role Badge -->
+          <div class="flex items-center gap-3">
+            <div id="search-drawer" class="hidden relative w-64">
+              <input
+                id="menu-search"
+                type="search"
+                placeholder="Search dishes..."
+                aria-label="Search menu"
+                class="w-full min-h-[40px] pl-3 pr-4 py-1.5 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+            </div>
+
+            <button
+              id="toggle-search-btn"
+              data-component-id="button-icon"
+              data-component-type="button"
+              data-component-variant="icon"
+              type="button"
+              aria-label="Search menu"
+              class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change"
+            >
+              <span
+                class="material-symbols-outlined text-headline-md"
+                aria-hidden="true"
+                >search</span
+              >
+            </button>
+
+            <div
+              class="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"
+            >
+              <span
+                class="material-symbols-outlined text-body-md"
+                aria-hidden="true"
+                >person</span
+              >
+              <span data-design-text-token="label-sm">Table VIP 01 - Mark</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Landscape Split-Pane Workspace: Left Menu Grid (8 cols) + Right Order & Pairing Panel (4 cols) -->
+      <main
+        class="flex-1 max-w-7xl w-full mx-auto px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      >
+        <!-- Left Column: Categories + Balanced 2x2 Dish Grid -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <!-- Category Filter Chips: System-Generated + Preset Categories -->
+          <section
+            aria-label="Menu categories"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <button
+              data-cat="all"
+              data-component-id="chip-filter-active"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="true"
+              type="button"
+              class="cat-chip inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change"
+            >
+              <span data-design-text-token="label-lg">All Dishes</span>
+            </button>
+
+            <!-- System-Generated Smart Categories -->
+            <button
+              data-cat="best-pick"
+              data-component-id="chip-with-icon"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="false"
+              type="button"
+              class="cat-chip inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change hover:opacity-90"
+            >
+              <span
+                class="material-symbols-outlined text-title-md"
+                aria-hidden="true"
+                >auto_awesome</span
+              >
+              <span data-design-text-token="label-lg">Best Pick</span>
+            </button>
+            <button
+              data-cat="most-ordered"
+              data-component-id="chip-with-icon"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="false"
+              type="button"
+              class="cat-chip inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change hover:opacity-90"
+            >
+              <span
+                class="material-symbols-outlined text-title-md"
+                aria-hidden="true"
+                >trending_up</span
+              >
+              <span data-design-text-token="label-lg">Most Ordered</span>
+            </button>
+
+            <!-- Preset Categories -->
+            <button
+              data-cat="main"
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="false"
+              type="button"
+              class="cat-chip inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-lg">Mains</span>
+            </button>
+            <button
+              data-cat="soup"
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="false"
+              type="button"
+              class="cat-chip inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-lg">Noodle Soups</span>
+            </button>
+            <button
+              data-cat="starter"
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="false"
+              type="button"
+              class="cat-chip inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-lg">Starters</span>
+            </button>
+            <button
+              data-cat="drink"
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="false"
+              type="button"
+              class="cat-chip inline-flex items-center min-h-[40px] px-4 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-lg">Drinks</span>
+            </button>
+          </section>
+
+          <!-- Carousel Dish Grid (6 dishes per page, 2x3) with < and > controls + Bottom Pagination -->
+          <section aria-label="Menu dishes" class="flex flex-col gap-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <h1
+                class="font-headline text-headline-md text-light-on-surface"
+                data-design-text-token="headline-md"
+              >
+                All
+              </h1>
+              <span
+                id="dish-count"
+                class="font-body text-body-md text-light-on-surface-variant tabular-nums"
+                data-design-text-token="body-md"
+                >Showing 1–6 of 8 dishes</span
+              >
+            </div>
+
+            <div class="relative">
+              <!-- Carousel Previous Button (<) overlaid with opacity -->
+              <button
+                id="prev-page-btn"
+                data-component-id="button-icon-carousel"
+                data-component-type="button"
+                data-component-variant="icon"
+                type="button"
+                aria-label="Previous dishes"
+                class="absolute left-2 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container-lowest/85 opacity-80 hover:opacity-100 border border-light-outline-variant text-light-on-surface shadow-md transition-opacity duration-state-change disabled:opacity-35 disabled:cursor-not-allowed"
+                disabled
+              >
+                <span
+                  class="material-symbols-outlined text-headline-md"
+                  aria-hidden="true"
+                  >chevron_left</span
+                >
+              </button>
+
+              <div
+                id="dish-grid"
+                class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch"
+              >
+                <!-- Dish 1 (Page 1 - Sale) -->
+                <article
+                  data-cat="soup"
+                  data-smart="best-pick,most-ordered"
+                  data-name="Wagyu Beef Pho"
+                  data-price="125000"
+                  data-paired="Shrimp Summer Rolls|55000|../../images/dish_rolls_v2.jpg,Peach Lemongrass Tea|45000|../../images/dish_tea_v2.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card relative h-full bg-light-surface-container-lowest rounded-lg border border-light-secondary/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrCAa_cHEeMvll-9vBG8b98PDYkge_FLUWvMb_P0kZaJ4YFvBJ7qFrGspgBoQT65c-Jjgvr7bwvCsU729ZSg4LVpSbFgAmb_5Bty6ia16efQJvYapkFrT2QMRItkJEyK6CnbitMEYjVt7lRut6W2QGQS4vqPSrFQEbmH4wojdwxa_DHL76MeBab4XHZY5XkgmEPhSV5MQirJ1i0ZHxMCiRnbQx_SCOwWTG6t56CBWnczPJPZvkO3"
+                      alt="Wagyu Beef Pho"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                    <span
+                      class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm shadow-sm"
+                      data-design-text-token="label-sm"
+                      >Best Pick</span
+                    >
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <span
+                      class="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm shadow-sm"
+                      data-design-text-token="label-sm"
+                      ><span
+                        class="material-symbols-outlined text-label-sm leading-none"
+                        aria-hidden="true"
+                        >local_fire_department</span
+                      >20% OFF</span
+                    >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface pr-20 truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Wagyu Beef Pho
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2"
+                        data-design-text-token="body-md"
+                      >
+                        12-hour beef broth with sliced Wagyu sirloin.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >520 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          >10 left</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <div class="flex items-baseline gap-1.5 flex-wrap">
+                          <span
+                            class="font-mono text-mono-lg text-light-secondary tabular-nums"
+                            data-design-text-token="mono-lg"
+                            >125.000đ</span
+                          >
+                          <span
+                            class="font-mono text-mono-md text-light-on-surface-variant line-through tabular-nums"
+                            data-design-text-token="mono-md"
+                            >156.000đ</span
+                          >
+                        </div>
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Wagyu Beef Pho"
+                          data-price="125000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Dish 2 (Page 1 - Regular) -->
+                <article
+                  data-cat="main"
+                  data-smart="most-ordered"
+                  data-name="Grilled Pork Rice"
+                  data-price="85000"
+                  data-paired="Peach Lemongrass Tea|45000|../../images/dish_tea_v2.jpg,Shrimp Summer Rolls|55000|../../images/dish_rolls_v2.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card relative h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrDuQDOA0nhFiGCnjR_2pbDQkZz4ngzA5CJ2DSG3xE1kyyB2i1uEqKcqDkWRq-s9hKCThUA7HfjJSRfcorWXN1asJ0j0Pd1TAfLPfoI1RLd6SM1pWE3T9MrAY8lES9qXvdDNkeTFCAghM4R1YV7PHZyoh_qZ2IoOCIGJRCYRl3qcWimuQeKc7nWjvtYSRbin625XrRYdXVt8hgAj-XIgS71EXJKvA5BUmmXNj-qr6ngFm5_EP8TuSkwd"
+                      alt="Grilled Pork Rice"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                    <span
+                      class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shadow-sm"
+                      data-design-text-token="label-sm"
+                      >Top Order</span
+                    >
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Grilled Pork Rice
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2"
+                        data-design-text-token="body-md"
+                      >
+                        Charcoal pork chop, egg meatloaf, and fish sauce.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >640 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"
+                          data-design-text-token="label-sm"
+                          >Unlimited</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <span
+                          class="font-mono text-mono-lg text-light-primary tabular-nums"
+                          data-design-text-token="mono-lg"
+                          >85.000đ</span
+                        >
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Grilled Pork Broken Rice"
+                          data-price="85000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Dish 3 (Page 1 - Sale) -->
+                <article
+                  data-cat="starter"
+                  data-smart="best-pick"
+                  data-name="Shrimp Summer Rolls"
+                  data-price="55000"
+                  data-paired="Wagyu Beef Pho|125000|../../images/dish_pho_wagyu.jpg,Peach Lemongrass Tea|45000|../../images/dish_tea_v2.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card relative h-full bg-light-surface-container-lowest rounded-lg border border-light-secondary/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrA_C3yFP_EPAmd8T9FZmZ-CXISLLn0uRACJC53FCUzo-cX4_0kBnQ5XoFbpCQNSAzZq5SS9isrCgyuiaFZhsO4sCiUOWbads-d-Md5Uzj2s3er4csYmeJj1N65GznBLlGKpgwap0_sjPvGeiM5GTJNhxWTiippI7pggCcuIK4FrGc8Gg-csNeSCZ86ckpcu5Cepa_5_GUhDbuutCpb1It94eR4p6vyjNMlB1JjmCcDklMBZ12bf_2Q"
+                      alt="Shrimp Summer Rolls"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <span
+                      class="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm shadow-sm"
+                      data-design-text-token="label-sm"
+                      ><span
+                        class="material-symbols-outlined text-label-sm leading-none"
+                        aria-hidden="true"
+                        >local_fire_department</span
+                      >20% OFF</span
+                    >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface pr-20 truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Shrimp Summer Rolls
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2 text-balance"
+                        data-design-text-token="body-md"
+                      >
+                        Tiger prawns, pork belly, and peanut dip.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >240 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          >9 left</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <div class="flex items-baseline gap-1.5 flex-wrap">
+                          <span
+                            class="font-mono text-mono-lg text-light-secondary tabular-nums"
+                            data-design-text-token="mono-lg"
+                            >55.000đ</span
+                          >
+                          <span
+                            class="font-mono text-mono-md text-light-on-surface-variant line-through tabular-nums"
+                            data-design-text-token="mono-md"
+                            >69.000đ</span
+                          >
+                        </div>
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Shrimp Summer Rolls"
+                          data-price="55000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Dish 4 (Page 1 - Regular) -->
+                <article
+                  data-cat="drink"
+                  data-smart="most-ordered"
+                  data-name="Peach Lemongrass Tea"
+                  data-price="45000"
+                  data-paired="Grilled Pork Broken Rice|85000|../../images/dish_rice_v2.jpg,Shrimp Summer Rolls|55000|../../images/dish_rolls_v2.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card relative h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrB6vWlzwBdcBedB3gj6IlBKmYGBlE3iVOukaRLzvR2bPs4cQRocwgfIl6mxZLeGGYJuuSKJ3JMFR4r6gSvSLH97dp27sxCtx-zgV69-Xw1uKwlNR0jnM1RkbqAqD545PuK-DGJUe6YUFWpSZdrey1_3IdbprwJnG4BW7m-F9jcEUavmF7Cz3BuQjBfFT2UjodW-baVjbzG4Xxoovb-2SeRgUYsAN1FacpysBJWkHxCRHbn9Kv1mCZhr"
+                      alt="Peach Lemongrass Tea"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Peach Lemongrass Tea
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2"
+                        data-design-text-token="body-md"
+                      >
+                        Cold-brewed black tea with fresh peach slices.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >120 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"
+                          data-design-text-token="label-sm"
+                          >Unlimited</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <span
+                          class="font-mono text-mono-lg text-light-primary tabular-nums"
+                          data-design-text-token="mono-lg"
+                          >45.000đ</span
+                        >
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Peach Lemongrass Tea"
+                          data-price="45000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Dish 5 (Page 1 - Sale) -->
+                <article
+                  data-cat="soup"
+                  data-smart="best-pick"
+                  data-name="Spicy Hue Beef Noodle"
+                  data-price="95000"
+                  data-paired="Peach Lemongrass Tea|45000|../../images/dish_tea_v2.jpg,Shrimp Summer Rolls|55000|../../images/dish_rolls_v2.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card relative h-full bg-light-surface-container-lowest rounded-lg border border-light-secondary/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrCAa_cHEeMvll-9vBG8b98PDYkge_FLUWvMb_P0kZaJ4YFvBJ7qFrGspgBoQT65c-Jjgvr7bwvCsU729ZSg4LVpSbFgAmb_5Bty6ia16efQJvYapkFrT2QMRItkJEyK6CnbitMEYjVt7lRut6W2QGQS4vqPSrFQEbmH4wojdwxa_DHL76MeBab4XHZY5XkgmEPhSV5MQirJ1i0ZHxMCiRnbQx_SCOwWTG6t56CBWnczPJPZvkO3"
+                      alt="Spicy Hue Beef Noodle"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <span
+                      class="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm shadow-sm"
+                      data-design-text-token="label-sm"
+                      ><span
+                        class="material-symbols-outlined text-label-sm leading-none"
+                        aria-hidden="true"
+                        >local_fire_department</span
+                      >15% OFF</span
+                    >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface pr-20 truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Spicy Hue Beef Noodle
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2"
+                        data-design-text-token="body-md"
+                      >
+                        Lemongrass-chili broth with brisket and pork hock.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >580 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          >6 left</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <div class="flex items-baseline gap-1.5 flex-wrap">
+                          <span
+                            class="font-mono text-mono-lg text-light-secondary tabular-nums"
+                            data-design-text-token="mono-lg"
+                            >95.000đ</span
+                          >
+                          <span
+                            class="font-mono text-mono-md text-light-on-surface-variant line-through tabular-nums"
+                            data-design-text-token="mono-md"
+                            >112.000đ</span
+                          >
+                        </div>
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Spicy Hue Beef Noodle"
+                          data-price="95000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Dish 6 (Page 1 - Regular) -->
+                <article
+                  data-cat="main"
+                  data-smart="most-ordered"
+                  data-name="Crispy Chicken Rice"
+                  data-price="79000"
+                  data-paired="Peach Lemongrass Tea|45000|../../images/dish_tea_v2.jpg,Shrimp Summer Rolls|55000|../../images/dish_rolls_v2.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card relative h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrD2UWBZRD5YMDfBSRRLx9KoNQm23uPoRUzGQTKggSVlxbyVywELU8sVArtW5YbO3BQ_MI2FkwkWdSoDSpqNNH1-tMbO-ueefMSfPayxaei9pl3jjmzugrmJ9PUWaOK7fzONT_VS6uREGLLGvLs8f3R3Joa3w3fIaVE9gw_jJbPMM912sL_tJkrpJbThhUnDzUfBVwYTMn3256_CsX9lXGAANBkMCCbnUuxczanaNs4lv_osEWdYyo3J"
+                      alt="Crispy Chicken Rice"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Crispy Chicken Rice
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2"
+                        data-design-text-token="body-md"
+                      >
+                        Crispy-skin chicken thigh with jasmine rice.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >690 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"
+                          data-design-text-token="label-sm"
+                          >Unlimited</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <span
+                          class="font-mono text-mono-lg text-light-primary tabular-nums"
+                          data-design-text-token="mono-lg"
+                          >79.000đ</span
+                        >
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Crispy Chicken Rice"
+                          data-price="79000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Dish 7 (Page 2 - Sale) -->
+                <article
+                  data-cat="starter"
+                  data-smart="best-pick"
+                  data-name="Crispy Imperial Spring Rolls"
+                  data-price="65000"
+                  data-paired="Peach Lemongrass Tea|45000|../../images/dish_tea_v2.jpg,Wagyu Beef Pho|125000|../../images/dish_pho_wagyu.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card hidden relative h-full bg-light-surface-container-lowest rounded-lg border border-light-secondary/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrD91Kw1VRiq0CL3Elb_TIG740LfCDYPt8NcrSmgSeUSAkPBDMaaIPvW1_izqAEAuzSKUNIxYKNv6KlIJmM1Pvibb0N3MmAzn6H0hsdrBI_hgmlp83eB2G3QK9OZrcOjJ79MeO9lX9Yz1RaG7RHL6PdsaoFIernPJY7DXXzGOeOPAR-N-7KTqjRaX82kLYyJFs7fFaNA0A2z7DACwHF48Nc98do3LHO2Qr5XUs2TqOVfPAMv5wE"
+                      alt="Crispy Imperial Spring Rolls"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <span
+                      class="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm shadow-sm"
+                      data-design-text-token="label-sm"
+                      ><span
+                        class="material-symbols-outlined text-label-sm leading-none"
+                        aria-hidden="true"
+                        >local_fire_department</span
+                      >20% OFF</span
+                    >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface pr-20 truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Crispy Spring Rolls
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2"
+                        data-design-text-token="body-md"
+                      >
+                        Golden fried pork &amp; wood-ear mushroom rolls.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >380 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"
+                          data-design-text-token="label-sm"
+                          >Unlimited</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <div class="flex items-baseline gap-1.5 flex-wrap">
+                          <span
+                            class="font-mono text-mono-lg text-light-secondary tabular-nums"
+                            data-design-text-token="mono-lg"
+                            >65.000đ</span
+                          >
+                          <span
+                            class="font-mono text-mono-md text-light-on-surface-variant line-through tabular-nums"
+                            data-design-text-token="mono-md"
+                            >81.000đ</span
+                          >
+                        </div>
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Crispy Spring Rolls"
+                          data-price="65000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Dish 8 (Page 2 - Regular) -->
+                <article
+                  data-cat="drink"
+                  data-smart="most-ordered"
+                  data-name="Salted Cream Iced Coffee"
+                  data-price="49000"
+                  data-paired="Grilled Pork Rice|85000|../../images/dish_rice_v2.jpg,Crispy Spring Rolls|65000|../../images/dish_rolls_v2.jpg"
+                  data-component-id="card-elevated"
+                  data-component-type="card"
+                  data-component-variant="elevated"
+                  class="dish-card hidden relative h-full bg-light-surface-container-lowest rounded-lg border border-light-outline-variant/50 shadow-sm flex items-stretch overflow-hidden"
+                >
+                  <div
+                    class="relative w-36 shrink-0 overflow-hidden bg-light-surface-container"
+                  >
+                    <img
+                      src="https://lh3.googleusercontent.com/aida/ALJJyrAmpgTuDKOsFHgZgaPjqkjR1XmbVNjdy8UfnVgTlX7SUoJG3SYsbNE54c2j1Sx2PAIS2qY688fvQzpa8FyhuJfyWO-SR87_WgiTWts_jdBb-6wIbtmwbaFxqQWGVTdWOrJ3n6fWxGk_z8-fv5Nz_vbdosuxINvvYFb6dT3Gf8ok8SRz7tWHXPlllIlOprBluwgKifKxz98RGBKs6Z3YFGbO3jIqYZU2kI4XedIgyf9C2Ns6"
+                      alt="Salted Cream Iced Coffee"
+                      class="w-full h-full object-cover"
+                    />
+                    <div
+                      class="absolute inset-y-0 right-0 w-10 bg-gradient-to-r from-transparent to-light-surface-container-lowest pointer-events-none"
+                      aria-hidden="true"
+                    ></div>
+                  </div>
+                  <div
+                    class="flex-1 p-3 pl-2 flex flex-col justify-between gap-2 min-w-0"
+                  >
+                    <div class="flex flex-col gap-1 min-w-0">
+                      <h2
+                        class="font-headline text-title-md text-light-on-surface truncate"
+                        data-design-text-token="title-md"
+                      >
+                        Salted Cream Coffee
+                      </h2>
+                      <p
+                        class="font-body text-body-md text-light-on-surface-variant line-clamp-2"
+                        data-design-text-token="body-md"
+                      >
+                        Slow-drip Robusta topped with velvety sea-salt foam.
+                      </p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm tabular-nums"
+                          data-design-text-token="label-sm"
+                          ><span
+                            class="material-symbols-outlined text-label-sm text-light-primary leading-none"
+                            aria-hidden="true"
+                            >bolt</span
+                          >190 kcal</span
+                        >
+                        <span
+                          class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm"
+                          data-design-text-token="label-sm"
+                          >Unlimited</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center justify-between gap-2 pt-1.5 border-t border-light-outline-variant/30"
+                      >
+                        <span
+                          class="font-mono text-mono-lg text-light-primary tabular-nums"
+                          data-design-text-token="mono-lg"
+                          >49.000đ</span
+                        >
+                        <button
+                          type="button"
+                          class="add-btn min-h-[40px] px-3.5 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0"
+                          data-dish="Salted Cream Coffee"
+                          data-price="49000"
+                        >
+                          <span data-design-text-token="label-lg">+ Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Carousel Next Button (>) overlaid with opacity -->
+              <button
+                id="next-page-btn"
+                data-component-id="button-icon-carousel"
+                data-component-type="button"
+                data-component-variant="icon"
+                type="button"
+                aria-label="Next dishes"
+                class="absolute right-2 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container-lowest/85 opacity-80 hover:opacity-100 border border-light-outline-variant text-light-on-surface shadow-md transition-opacity duration-state-change disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                <span
+                  class="material-symbols-outlined text-headline-md"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </button>
+            </div>
+
+            <!-- Bottom Pagination Bar -->
+            <nav
+              aria-label="Menu pagination"
+              class="flex items-center justify-center gap-3 pt-1"
+            >
+              <div
+                id="pagination-dots"
+                class="inline-flex items-center gap-2 bg-light-surface-container-lowest px-3 py-1.5 rounded-full border border-light-outline-variant/60"
+              >
+                <button
+                  data-page="1"
+                  type="button"
+                  class="page-btn w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-md tabular-nums"
+                >
+                  1
+                </button>
+                <button
+                  data-page="2"
+                  type="button"
+                  class="page-btn w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container font-mono text-mono-md tabular-nums"
+                >
+                  2
+                </button>
+              </div>
+              <span
+                id="page-indicator"
+                class="font-label text-label-sm text-light-on-surface-variant tabular-nums"
+                data-design-text-token="label-sm"
+                >Page 1 of 2</span
+              >
+            </nav>
+          </section>
+        </div>
+
+        <!-- Right Column: Persistent Order Summary + Frequently Ordered Together -->
+        <aside class="lg:col-span-4 flex flex-col gap-4">
+          <!-- Table Order Summary Card -->
+          <section
+            class="bg-light-surface-container-lowest rounded-lg p-4 border border-light-outline-variant shadow-sm flex flex-col gap-3"
+          >
+            <div
+              class="flex items-center justify-between gap-2 pb-2 border-b border-light-outline-variant/50"
+            >
+              <h2
+                class="font-headline text-headline-md text-light-on-surface"
+                data-design-text-token="headline-md"
+              >
+                Table VIP 01 Order
+              </h2>
+              <span
+                id="cart-badge"
+                data-component-id="badge-numeric"
+                data-component-type="badge"
+                data-component-variant="numeric"
+                role="status"
+                class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full bg-light-secondary text-light-on-secondary tabular-nums"
+              >
+                <span
+                  class="font-label text-label-sm"
+                  data-design-text-token="label-sm"
+                  >2</span
+                >
+              </span>
+            </div>
+
+            <ul class="flex flex-col gap-2 font-body text-body-md">
+              <li class="flex items-center justify-between gap-2">
+                <span class="text-light-on-surface">1x Wagyu Beef Pho</span>
+                <span
+                  class="font-mono text-mono-md text-light-on-surface-variant tabular-nums"
+                  >125.000đ</span
+                >
+              </li>
+              <li class="flex items-center justify-between gap-2">
+                <span class="text-light-on-surface"
+                  >1x Grilled Pork Broken Rice</span
+                >
+                <span
+                  class="font-mono text-mono-md text-light-on-surface-variant tabular-nums"
+                  >85.000đ</span
+                >
+              </li>
+            </ul>
+
+            <div
+              class="flex items-center justify-between pt-2 border-t border-light-outline-variant/50"
+            >
+              <span
+                class="font-title text-title-md text-light-on-surface"
+                data-design-text-token="title-md"
+                >Total</span
+              >
+              <span
+                id="cart-total-text"
+                class="font-mono text-mono-lg text-light-secondary tabular-nums"
+                data-design-text-token="mono-lg"
+                >210.000đ</span
+              >
+            </div>
+
+            <button
+              id="submit-order-btn"
+              data-component-id="button-primary"
+              data-component-type="button"
+              data-component-variant="primary"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap hover:bg-light-primary-container"
+            >
+              <span
+                class="material-symbols-outlined text-headline-md"
+                aria-hidden="true"
+                >send</span
+              >
+              <span data-design-text-token="label-lg"
+                >Send Order to Kitchen</span
+              >
+            </button>
+          </section>
+
+          <!-- Frequently Ordered Together Card -->
+          <section
+            id="paired-strip"
+            aria-label="Frequently ordered together"
+            class="bg-light-surface-container-low rounded-lg p-4 border border-light-outline-variant/70 flex flex-col gap-3"
+          >
+            <div class="flex items-center gap-2">
+              <span
+                class="material-symbols-outlined text-light-secondary"
+                aria-hidden="true"
+                >recommend</span
+              >
+              <div>
+                <h2
+                  id="paired-heading"
+                  class="font-title text-title-md text-light-on-surface"
+                  data-design-text-token="title-md"
+                >
+                  Pairs With Wagyu Beef Pho
+                </h2>
+                <p
+                  class="font-label text-label-sm text-light-on-surface-variant"
+                  data-design-text-token="label-sm"
+                >
+                  Admin &amp; Order Data Suggested
+                </p>
+              </div>
+            </div>
+            <div id="paired-list" class="flex flex-col gap-2.5">
+              <div
+                class="bg-light-surface-container-lowest rounded-md p-2.5 border border-light-outline-variant/40 flex items-center justify-between gap-2"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img
+                    src="https://lh3.googleusercontent.com/aida/ALJJyrA_C3yFP_EPAmd8T9FZmZ-CXISLLn0uRACJC53FCUzo-cX4_0kBnQ5XoFbpCQNSAzZq5SS9isrCgyuiaFZhsO4sCiUOWbads-d-Md5Uzj2s3er4csYmeJj1N65GznBLlGKpgwap0_sjPvGeiM5GTJNhxWTiippI7pggCcuIK4FrGc8Gg-csNeSCZ86ckpcu5Cepa_5_GUhDbuutCpb1It94eR4p6vyjNMlB1JjmCcDklMBZ12bf_2Q"
+                    alt="Shrimp Summer Rolls"
+                    class="w-12 aspect-[4/3] rounded-sm object-cover shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <p
+                      class="font-title text-title-md text-light-on-surface truncate"
+                      data-design-text-token="title-md"
+                    >
+                      Shrimp Summer Rolls
+                    </p>
+                    <p
+                      class="font-mono text-mono-md text-light-secondary tabular-nums"
+                      data-design-text-token="mono-md"
+                    >
+                      55.000đ
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="paired-add-btn shrink-0 min-h-[36px] px-3 py-1 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-sm whitespace-nowrap"
+                  data-price="55000"
+                >
+                  + Add
+                </button>
+              </div>
+              <div
+                class="bg-light-surface-container-lowest rounded-md p-2.5 border border-light-outline-variant/40 flex items-center justify-between gap-2"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img
+                    src="https://lh3.googleusercontent.com/aida/ALJJyrB6vWlzwBdcBedB3gj6IlBKmYGBlE3iVOukaRLzvR2bPs4cQRocwgfIl6mxZLeGGYJuuSKJ3JMFR4r6gSvSLH97dp27sxCtx-zgV69-Xw1uKwlNR0jnM1RkbqAqD545PuK-DGJUe6YUFWpSZdrey1_3IdbprwJnG4BW7m-F9jcEUavmF7Cz3BuQjBfFT2UjodW-baVjbzG4Xxoovb-2SeRgUYsAN1FacpysBJWkHxCRHbn9Kv1mCZhr"
+                    alt="Peach Lemongrass Tea"
+                    class="w-12 aspect-[4/3] rounded-sm object-cover shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <p
+                      class="font-title text-title-md text-light-on-surface truncate"
+                      data-design-text-token="title-md"
+                    >
+                      Peach Lemongrass Tea
+                    </p>
+                    <p
+                      class="font-mono text-mono-md text-light-secondary tabular-nums"
+                      data-design-text-token="mono-md"
+                    >
+                      45.000đ
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="paired-add-btn shrink-0 min-h-[36px] px-3 py-1 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-sm whitespace-nowrap"
+                  data-price="45000"
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <!-- Draggable Floating AI Agent & Chat Bubble -->
+      <div
+        id="ai-floating-island"
+        style="right: 24px; bottom: 20px"
+        class="fixed z-40 inline-flex items-center gap-2.5 select-none"
+      >
+        <button
+          id="ai-agent-btn"
+          type="button"
+          aria-label="Open AI Dining Assistant"
+          class="relative w-14 h-14 rounded-full bg-light-surface-container-lowest shadow-xl border-2 border-light-surface-container-lowest flex items-center justify-center shrink-0 hover:scale-105 transition-transform duration-state-change"
+        >
+          <img
+            src="https://lh3.googleusercontent.com/aida/ALJJyrCta-9Qj5CIksHQbyff8uwi2OZe-wefObHK4a4J4g-88naYTGCXvFzyhYfn6jtsCIePIR1-PVr6Ym-5ON5HOxQmMbSI-zA0Pr9ZEw2Gz7qoTFB2fYjvi5LVC-9xdOPK1QpNhqOfGapRiw_WcQb2KIf2ln6pVIWdvJNNuiBc9Gwsx-6ZfCE-SidzigajwsmMCzbdZUMYQ8kugR45WP2Hddi8xCfVzKJn2cWityOQ1IMXTS0axNoABCsk"
+            alt="AI Concierge Avatar"
+            class="w-full h-full rounded-full object-cover"
+          />
+          <span
+            class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-success border-2 border-light-surface-container-lowest"
+            aria-hidden="true"
+          ></span>
+        </button>
+        <div
+          class="inline-flex items-center gap-1.5 bg-light-surface-container-lowest text-light-on-surface rounded-2xl rounded-bl-sm pl-4 pr-2 py-2 shadow-xl border border-light-outline-variant/60"
+        >
+          <button id="open-ai-btn" type="button" class="text-left pr-1">
+            <span
+              class="font-label text-label-sm text-light-secondary block"
+              data-design-text-token="label-sm"
+              >AZ Zenny</span
+            >
+            <span
+              class="font-body text-body-md text-light-on-surface whitespace-nowrap"
+              data-design-text-token="body-md"
+              >Hello Mark, may I help you?</span
+            >
+          </button>
+          <button
+            id="ai-drag-handle"
+            type="button"
+            aria-label="Move AI Assistant"
+            title="Drag to move"
+            class="w-8 h-8 rounded-full flex items-center justify-center text-light-outline hover:bg-light-surface-container cursor-grab active:cursor-grabbing shrink-0"
+          >
+            <span
+              class="material-symbols-outlined text-title-md"
+              aria-hidden="true"
+              >drag_indicator</span
+            >
+          </button>
+        </div>
+      </div>
+
+      <!-- AI / RAG Assistant Modal -->
+      <div
+        id="ai-modal"
+        class="hidden fixed inset-0 z-50 bg-light-inverse-surface/50 flex items-center justify-center p-4"
+      >
+        <div
+          class="bg-light-surface-container-lowest rounded-xl max-w-lg w-full p-5 shadow-xl border border-light-outline-variant flex flex-col gap-4"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <img
+                src="https://lh3.googleusercontent.com/aida/ALJJyrBuTT4WNOuWeGpvWFdhxEuFHP7HcU9SUK6b5H4Rj8B1RyilHYKs0XKSVM3aNh5VpDA_HinhwDFh_RY7lUozQTDiD979YXDilRJ0HaAVIFhKRRJWt0rYvgjD_hGBV4srf0xjdCto0sO6mL_61j_t_lvkq-lRge7hZc1ortmT5hiV_0-ti4596h-RrepnoicJje7rEA9BurjmzgmmyPIROMmQJ9tPXMOFpm1BHt_CjgDpNWVhrWyHW-c"
+                alt="AI Dining Assistant"
+                class="w-8 h-8 rounded-full object-cover"
+              />
+              <h2
+                class="font-headline text-headline-md text-light-on-surface"
+                data-design-text-token="headline-md"
+              >
+                AI Dining Assistant
+              </h2>
+            </div>
+            <button
+              id="close-ai-btn"
+              type="button"
+              aria-label="Close AI assistant"
+              class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-light-on-surface"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >close</span
+              >
+            </button>
+          </div>
+          <div
+            class="bg-light-surface-container-low rounded-lg p-3.5 flex flex-col gap-2"
+          >
+            <p
+              class="font-body text-body-md text-light-on-surface"
+              data-design-text-token="body-md"
+            >
+              Hello <strong>Mark</strong> (Table VIP 01)! Tell me what
+              you&#39;re craving and I&#39;ll recommend available dishes.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm"
+              >
+                Mild &amp; Kid-Friendly
+              </button>
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm"
+              >
+                Quick Chef&#39;s Specials
+              </button>
+            </div>
+          </div>
+          <div
+            class="bg-light-surface-container rounded-lg p-3.5 border border-light-outline-variant/50 flex items-center justify-between gap-3"
+          >
+            <div>
+              <p
+                class="font-title text-title-md text-light-on-surface"
+                data-design-text-token="title-md"
+              >
+                1x Broken Rice + 1x Peach Tea
+              </p>
+              <p
+                class="font-body text-body-md text-light-on-surface-variant"
+                data-design-text-token="body-md"
+              >
+                Non-spicy combo • 130.000đ
+              </p>
+            </div>
+            <button
+              id="ai-confirm-add"
+              type="button"
+              class="min-h-[44px] px-4 py-2 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg whitespace-nowrap"
+            >
+              <span data-design-text-token="label-lg">Confirm &amp; Add</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        let cartCount = 2;
+        let cartTotal = 210000;
+        const formatVND = (n) => n.toLocaleString("vi-VN") + "đ";
+
+        const updateCartUI = () => {
+          document.querySelector("#cart-badge span").textContent = cartCount;
+          document.getElementById("cart-total-text").textContent =
+            formatVND(cartTotal);
+        };
+
+        const renderPaired = (card) => {
+          const dishName = card.dataset.name;
+          const pairs = (card.dataset.paired || "").split(",").filter(Boolean);
+          document.getElementById("paired-heading").textContent =
+            `Pairs With ${dishName}`;
+          const list = document.getElementById("paired-list");
+          list.innerHTML = pairs
+            .map((item) => {
+              const [name, price, img] = item.split("|");
+              return `
+            <div class="bg-light-surface-container-lowest rounded-md p-2.5 border border-light-outline-variant/40 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${img}" alt="${name}" class="w-12 aspect-[4/3] rounded-sm object-cover shrink-0">
+                <div class="min-w-0">
+                  <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">${name}</p>
+                  <p class="font-mono text-mono-md text-light-secondary tabular-nums" data-design-text-token="mono-md">${formatVND(Number(price))}</p>
+                </div>
+              </div>
+              <button type="button" class="paired-add-btn shrink-0 min-h-[36px] px-3 py-1 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-sm whitespace-nowrap" data-price="${price}">+ Add</button>
+            </div>
+          `;
+            })
+            .join("");
+          list.querySelectorAll(".paired-add-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              cartCount += 1;
+              cartTotal += Number(b.dataset.price);
+              updateCartUI();
+            });
+          });
+        };
+
+        document.querySelectorAll(".add-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            cartCount += 1;
+            cartTotal += Number(btn.dataset.price);
+            updateCartUI();
+            renderPaired(btn.closest(".dish-card"));
+          });
+        });
+
+        document.querySelectorAll(".paired-add-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            cartCount += 1;
+            cartTotal += Number(btn.dataset.price);
+            updateCartUI();
+          });
+        });
+
+        document
+          .getElementById("toggle-search-btn")
+          .addEventListener("click", () => {
+            const drawer = document.getElementById("search-drawer");
+            drawer.classList.toggle("hidden");
+            if (!drawer.classList.contains("hidden"))
+              document.getElementById("menu-search").focus();
+          });
+
+        let currentPage = 1;
+        const PAGE_SIZE = 6;
+
+        const renderMenuPage = () => {
+          const query = document
+            .getElementById("menu-search")
+            .value.trim()
+            .toLowerCase();
+          const activeCat = document.querySelector(
+            '.cat-chip[aria-pressed="true"]',
+          ).dataset.cat;
+          const matched = Array.from(
+            document.querySelectorAll(".dish-card"),
+          ).filter((card) => {
+            const smartTags = (card.dataset.smart || "").split(",");
+            const matchesCat =
+              activeCat === "all" ||
+              card.dataset.cat === activeCat ||
+              smartTags.includes(activeCat);
+            const matchesQuery = card.dataset.name
+              .toLowerCase()
+              .includes(query);
+            return matchesCat && matchesQuery;
+          });
+
+          const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+          if (currentPage > totalPages) currentPage = totalPages;
+          const start = (currentPage - 1) * PAGE_SIZE;
+          const end = start + PAGE_SIZE;
+
+          document
+            .querySelectorAll(".dish-card")
+            .forEach((card) => card.classList.add("hidden"));
+          matched
+            .slice(start, end)
+            .forEach((card) => card.classList.remove("hidden"));
+
+          document.getElementById("dish-count").textContent = matched.length
+            ? `Showing ${start + 1}–${Math.min(end, matched.length)} of ${matched.length} dishes`
+            : "No dishes found";
+
+          document.getElementById("prev-page-btn").disabled = currentPage <= 1;
+          document.getElementById("next-page-btn").disabled =
+            currentPage >= totalPages;
+          document.getElementById("page-indicator").textContent =
+            `Page ${currentPage} of ${totalPages}`;
+
+          document.querySelectorAll(".page-btn").forEach((btn) => {
+            const p = Number(btn.dataset.page);
+            btn.classList.toggle("hidden", p > totalPages);
+            const isActive = p === currentPage;
+            btn.classList.toggle("bg-light-primary", isActive);
+            btn.classList.toggle("text-light-on-primary", isActive);
+            btn.classList.toggle("text-light-on-surface-variant", !isActive);
+          });
+        };
+
+        document
+          .getElementById("prev-page-btn")
+          .addEventListener("click", () => {
+            if (currentPage > 1) {
+              currentPage--;
+              renderMenuPage();
+            }
+          });
+        document
+          .getElementById("next-page-btn")
+          .addEventListener("click", () => {
+            currentPage++;
+            renderMenuPage();
+          });
+        document.querySelectorAll(".page-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentPage = Number(btn.dataset.page);
+            renderMenuPage();
+          });
+        });
+
+        document.querySelectorAll(".cat-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            document.querySelectorAll(".cat-chip").forEach((c) => {
+              c.setAttribute("aria-pressed", "false");
+              c.classList.remove("bg-light-primary", "text-light-on-primary");
+              if (
+                c.dataset.cat !== "best-pick" &&
+                c.dataset.cat !== "most-ordered"
+              ) {
+                c.classList.add(
+                  "bg-light-surface-container-lowest",
+                  "border",
+                  "border-light-outline-variant",
+                  "text-light-on-surface",
+                );
+              }
+            });
+            chip.setAttribute("aria-pressed", "true");
+            chip.classList.remove(
+              "bg-light-surface-container-lowest",
+              "border",
+              "border-light-outline-variant",
+              "text-light-on-surface",
+            );
+            chip.classList.add("bg-light-primary", "text-light-on-primary");
+            currentPage = 1;
+            renderMenuPage();
+          });
+        });
+
+        document.getElementById("menu-search").addEventListener("input", () => {
+          currentPage = 1;
+          renderMenuPage();
+        });
+
+        renderMenuPage();
+
+        const island = document.getElementById("ai-floating-island");
+        const handle = document.getElementById("ai-drag-handle");
+        let dragging = false,
+          startX = 0,
+          startY = 0,
+          origLeft = 0,
+          origTop = 0;
+        handle.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          const rect = island.getBoundingClientRect();
+          island.style.right = "auto";
+          island.style.bottom = "auto";
+          island.style.left = rect.left + "px";
+          island.style.top = rect.top + "px";
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = rect.left;
+          origTop = rect.top;
+          handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          island.style.left =
+            Math.max(
+              8,
+              Math.min(
+                window.innerWidth - island.offsetWidth - 8,
+                origLeft + e.clientX - startX,
+              ),
+            ) + "px";
+          island.style.top =
+            Math.max(
+              8,
+              Math.min(
+                window.innerHeight - island.offsetHeight - 8,
+                origTop + e.clientY - startY,
+              ),
+            ) + "px";
+        });
+        handle.addEventListener("pointerup", () => {
+          dragging = false;
+        });
+
+        const aiModal = document.getElementById("ai-modal");
+        document
+          .getElementById("ai-agent-btn")
+          .addEventListener("click", () => aiModal.classList.remove("hidden"));
+        document
+          .getElementById("open-ai-btn")
+          .addEventListener("click", () => aiModal.classList.remove("hidden"));
+        document
+          .getElementById("close-ai-btn")
+          .addEventListener("click", () => aiModal.classList.add("hidden"));
+        document
+          .getElementById("ai-confirm-add")
+          .addEventListener("click", () => {
+            cartCount += 2;
+            cartTotal += 130000;
+            updateCartUI();
+            aiModal.classList.add("hidden");
+          });
+        document
+          .getElementById("submit-order-btn")
+          .addEventListener("click", () => {
+            const btn = document.getElementById("submit-order-btn");
+            btn.querySelector("span:last-child").textContent =
+              "Sent to Kitchen ✓";
+            setTimeout(() => {
+              btn.querySelector("span:last-child").textContent =
+                "Send Order to Kitchen";
+            }, 2000);
+          });
+      })();
+    </script>
+  </body>
+</html>

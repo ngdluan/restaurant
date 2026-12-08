@@ -1,0 +1,74 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-integrated-slice",
+  "upstream_ids": [
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR1.1",
+    "NFR2.1",
+    "NFR4.1",
+    "NFR4.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "API local kiểm tra quyền"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "API local và lưu bản băm trong SQLite"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "Web routing cùng nguồn và cấu hình Origin"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "Cấu hình local không commit bí mật"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "Giao dịch SQLite"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "API snapshot và SSE local"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "Web bếp đồng bộ định kỳ"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "Kiểm thử trình duyệt local"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "Địa chỉ web cấu hình LAN"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "Hai app Bun trong workspace"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "Các bước kiểm tra local và CI"
+    }
+  ]
+}

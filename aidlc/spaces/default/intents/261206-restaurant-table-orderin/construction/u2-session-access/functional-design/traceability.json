@@ -1,0 +1,55 @@
+{
+  "stage": "functional-design",
+  "unit": "u2-session-access",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "OK",
+      "target": "BR2.2"
+    },
+    {
+      "id": "AC1.1.2",
+      "status": "OK",
+      "target": "BR2.1"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "BR2.3"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "BR2.3"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "OK",
+      "target": "BR2.4"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR2.5",
+      "status": "N/A",
+      "target": "Cross-unit session-grant rule required by FR7 and implemented with u4-checkout"
+    },
+    {
+      "id": "BR2.6",
+      "status": "N/A",
+      "target": "Cross-cutting server authorization rule required by FR12"
+    },
+    {
+      "id": "BR2.7",
+      "status": "N/A",
+      "target": "User-requested local demo fixture rule supporting FR12, NFR3, and NFR4"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-integrated-slice",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.2.1",
+    "AC1.2.2",
+    "AC1.2.3",
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.1.3",
+    "AC2.2.1",
+    "AC2.2.2",
+    "AC2.2.3",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC5.2.3",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR3.3",
+    "NFR3.4",
+    "NFR3.5",
+    "NFR5.1",
+    "NFR5.2",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR2.1",
+    "BR2.2",
+    "BR2.3",
+    "BR2.4",
+    "BR3.1",
+    "BR3.2",
+    "BR4.1",
+    "BR4.2",
+    "NFR5.3",
+    "NFR5.4"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "N/A",
+      "target": "U2"
+    },
+    {
+      "id": "AC1.1.2",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "AC1.2.1",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "AC1.2.2",
+      "status": "OK",
+      "target": "tests/u1/api.test.ts"
+    },
+    {
+      "id": "AC1.2.3",
+      "status": "N/A",
+      "target": "U2"
+    },
+    {
+      "id": "AC2.1.1",
+      "status": "N/A",
+      "target": "U3"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "N/A",
+      "target": "U3"
+    },
+    {
+      "id": "AC2.1.3",
+      "status": "N/A",
+      "target": "U3"
+    },
+    {
+      "id": "AC2.2.1",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "AC2.2.2",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "AC2.2.3",
+      "status": "OK",
+      "target": "apps/web/src/routes/order.tsx"
+    },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "apps/web/src/routes/kitchen.tsx"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "N/A",
+      "target": "U3"
+    },
+    {
+      "id": "AC3.1.3",
+      "status": "OK",
+      "target": "tests/e2e/u1/order.spec.ts"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "OK",
+      "target": "package.json"
+    },
+    {
+      "id": "AC5.2.2",
+      "status": "N/A",
+      "target": "U5"
+    },
+    {
+      "id": "AC5.2.3",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "apps/api/src/seed.ts"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "apps/web/src/routes/kitchen.tsx"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "apps/web/src/routes/kitchen.tsx"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "apps/api/src/repository.ts"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "apps/web/src/routes/kitchen.tsx"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "package.json"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "apps/api/src/app.ts"
+    }
+  ]
+}

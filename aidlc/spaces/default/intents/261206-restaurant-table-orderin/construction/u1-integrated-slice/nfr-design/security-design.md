@@ -1,0 +1,9 @@
+# Thiết kế bảo mật
+
+Nguồn: [performance-requirements](../nfr-requirements/performance-requirements.md), [security-requirements](../nfr-requirements/security-requirements.md), [scalability-requirements](../nfr-requirements/scalability-requirements.md), [reliability-requirements](../nfr-requirements/reliability-requirements.md), [observability-requirements](../nfr-requirements/observability-requirements.md), [tech-stack-decisions](../nfr-requirements/tech-stack-decisions.md), [functional-spec](../functional-design/functional-spec.md) và [contract-summary](../../../inception/contract-design/contract-summary.md).
+
+- **NFR3.1:** API xác thực độc lập với giao diện; quản lý mở phiên và tạo QR, bếp đọc snapshot/SSE, khách chỉ đọc menu và tạo/tra cứu đơn trong phiên của quyền. Không có quyền thì trả 401/403; không lộ dữ liệu phiên khác.
+- **NFR3.2:** Tạo token QR ngẫu nhiên đủ mạnh, lưu hash cùng phiên và hạn 30 phút; khi đổi, kiểm tra hạn theo đồng hồ server và phiên mở rồi phát token quyền ngẫu nhiên khác. Chỉ lưu hash quyền; trả token qua cookie, không ghi QR vào log.
+- **NFR3.3:** Staff và khách có cookie riêng, HttpOnly, SameSite=Lax, Path=/; trong local HTTP không đặt Secure, khi có HTTPS bắt buộc Secure. Các thao tác thay đổi yêu cầu Origin trùng nguồn cấu hình và CSRF token gắn phiên. Cấu hình nguồn được quản trị, không tin header Host để tạo liên kết QR.
+- **NFR3.4:** Tài khoản demo được seed từ cấu hình local, mật khẩu hash bằng thuật toán mật khẩu thích hợp có salt; không commit mật khẩu hay cookie. Dữ liệu mẫu, mạng thử được kiểm soát. Chưa bảo vệ truyền tải trên HTTP local; HTTPS và quản lý bí mật triển khai thực tế ở backlog.
+- Validate kích thước, loại, số lượng, nguồn và định danh mọi đầu vào; escape văn bản khi hiển thị, áp dụng CSP hợp với app và không hiển thị lỗi nội bộ. Kiểm thử sai vai trò, token hết hạn, CSRF và dữ liệu không hợp lệ.

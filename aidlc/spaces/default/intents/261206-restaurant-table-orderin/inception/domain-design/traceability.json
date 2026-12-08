@@ -1,0 +1,73 @@
+{
+  "stage": "domain-design",
+  "upstream_ids": [
+    "US1.1",
+    "US1.2",
+    "US2.1",
+    "US2.2",
+    "US2.3",
+    "US3.1",
+    "US3.2",
+    "US4.1",
+    "US4.2",
+    "US5.1",
+    "US5.2"
+  ],
+  "coverage": [
+    {
+      "id": "US1.1",
+      "status": "OK",
+      "target": "Sessions, Venue, Access"
+    },
+    {
+      "id": "US1.2",
+      "status": "OK",
+      "target": "Sessions, Access"
+    },
+    {
+      "id": "US2.1",
+      "status": "OK",
+      "target": "Menu, Experience"
+    },
+    {
+      "id": "US2.2",
+      "status": "OK",
+      "target": "Orders, Sessions"
+    },
+    {
+      "id": "US2.3",
+      "status": "OK",
+      "target": "Orders, Access"
+    },
+    {
+      "id": "US3.1",
+      "status": "OK",
+      "target": "Orders, Experience"
+    },
+    {
+      "id": "US3.2",
+      "status": "OK",
+      "target": "Orders, Access"
+    },
+    {
+      "id": "US4.1",
+      "status": "OK",
+      "target": "Sessions, Orders"
+    },
+    {
+      "id": "US4.2",
+      "status": "OK",
+      "target": "Orders, Sessions"
+    },
+    {
+      "id": "US5.1",
+      "status": "OK",
+      "target": "Venue, Access"
+    },
+    {
+      "id": "US5.2",
+      "status": "OK",
+      "target": "Experience"
+    }
+  ]
+}

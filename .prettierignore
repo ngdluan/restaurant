@@ -1,0 +1,6 @@
+**/node_modules/**
+**/dist/**
+**/aidlc/**
+**/routeTree.gen.ts
+**/.turbo/**
+**/.vite/**

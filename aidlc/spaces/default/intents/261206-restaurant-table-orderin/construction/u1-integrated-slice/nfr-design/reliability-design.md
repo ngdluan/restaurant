@@ -1,0 +1,7 @@
+# Thiết kế độ tin cậy
+
+Nguồn: [performance-requirements](../nfr-requirements/performance-requirements.md), [security-requirements](../nfr-requirements/security-requirements.md), [scalability-requirements](../nfr-requirements/scalability-requirements.md), [reliability-requirements](../nfr-requirements/reliability-requirements.md), [observability-requirements](../nfr-requirements/observability-requirements.md), [tech-stack-decisions](../nfr-requirements/tech-stack-decisions.md), [functional-spec](../functional-design/functional-spec.md) và [contract-summary](../../../inception/contract-design/contract-summary.md).
+
+- **NFR3.5:** SQLite giao dịch nguyên tử kiểm tra phiên/món, ghi đơn, dòng và cặp session/key với ràng buộc duy nhất; xung đột đồng thời tra cứu nội dung đã ghi. Cùng khóa và nội dung trả đơn đã lưu; khác nội dung trả 409. Commit thất bại trả lỗi và không phát SSE.
+- **NFR5.1–NFR5.2:** Snapshot HTTP là nguồn chuẩn; SSE là tín hiệu làm mới. Bếp tải snapshot khi khởi động, kết nối lại và mỗi 10 giây; thay thế theo ID, xử lý kết quả cũ bằng số thứ tự yêu cầu để snapshot cũ không ghi đè mới. Mất kết nối hiện thông báo, thử nối lại có khoảng chờ tăng dần; kiểm thử ngắt mạng và bỏ sự kiện.
+- Khi API/DB không sẵn sàng giữ giỏ, báo lỗi và không tự tạo lại với khóa mới. Health check cho biết tiến trình và khả năng truy cập DB, không lộ chi tiết. Chưa có SLA, sao lưu tự động hay failover; seed tái tạo dữ liệu demo, không thay thế backup.
