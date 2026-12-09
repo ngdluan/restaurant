@@ -1,0 +1,28 @@
+{
+  "name": "quan-po",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "dev:api": "bun run --filter api dev",
+    "dev:web": "bun run --filter web dev",
+    "build": "bun run --filter web build",
+    "migrate": "bun run --filter db migrate",
+    "seed": "bun run --filter db seed",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "typecheck": "tsc -b",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript-eslint": "^8",
+    "eslint": "^9",
+    "prettier": "^3",
+    "typescript": "^5"
+  }
+}

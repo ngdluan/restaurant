@@ -1,0 +1,21 @@
+{
+  "name": "@quan/db",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "migrate": "bun run src/migrate.ts",
+    "seed": "bun run src/seed.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@quan/shared": "workspace:*",
+    "drizzle-orm": "latest"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

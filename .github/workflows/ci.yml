@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run format
+        env:
+          SKIP_FORMAT_CHECK: 1
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: DATABASE_PATH=data/app.db bun run migrate
+      - run: |
+          DATABASE_PATH=data/app.db \
+          DEMO_MANAGER_PASSWORD=ci-pass-123 \
+          DEMO_KITCHEN_PASSWORD=ci-pass-123 \
+          DEMO_SERVER_PASSWORD=ci-pass-123 \
+          bun run seed
+      - run: bun run build
+      - run: bun test
