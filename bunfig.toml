@@ -1,0 +1,4 @@
+[test]
+# 10 s per test (unit-test-instructions.md); shared preload sets test-only env.
+timeout = 10000
+preload = ["./test/setup.ts"]

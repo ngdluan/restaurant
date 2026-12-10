@@ -1,0 +1,21 @@
+{
+  "name": "@app/server",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "start": "bun run src/main.ts"
+  },
+  "dependencies": {
+    "@app/contracts": "workspace:*",
+    "@app/core": "workspace:*",
+    "@app/db": "workspace:*",
+    "@google/adk": "2.5.0",
+    "@sinclair/typebox": "0.34.52",
+    "drizzle-orm": "0.45.4",
+    "elysia": "1.4.32"
+  }
+}

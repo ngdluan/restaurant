@@ -1,0 +1,23 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u2-staff-shop-floor",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13", "NFR14", "NFR15", "NFR16"],
+  "coverage": [
+    {"id": "NFR1", "status": "N/A", "target": "the shift scenario is verified in u1-walking-skeleton (NFR1.1); U2 adds no step to it"},
+    {"id": "NFR2", "status": "OK", "target": "NFR2.5, NFR2.6, NFR2.7, NFR2.8, NFR2.9"},
+    {"id": "NFR3", "status": "N/A", "target": "U2 adds no realtime events; recovery behaviour stays with u1-walking-skeleton NFR3.1"},
+    {"id": "NFR4", "status": "OK", "target": "NFR4.3, NFR4.4, NFR4.5"},
+    {"id": "NFR5", "status": "OK", "target": "NFR5.2"},
+    {"id": "NFR6", "status": "OK", "target": "NFR6.10, NFR6.11, NFR6.12, NFR6.13, NFR6.14, NFR6.15, NFR6.16"},
+    {"id": "NFR7", "status": "OK", "target": "NFR7.4"},
+    {"id": "NFR8", "status": "OK", "target": "NFR8.5, NFR8.6"},
+    {"id": "NFR9", "status": "OK", "target": "NFR9.2"},
+    {"id": "NFR10", "status": "OK", "target": "NFR10.2"},
+    {"id": "NFR11", "status": "OK", "target": "NFR11.2"},
+    {"id": "NFR12", "status": "N/A", "target": "AI is owned by u8-ai-assistant"},
+    {"id": "NFR13", "status": "OK", "target": "NFR13.2"},
+    {"id": "NFR14", "status": "OK", "target": "NFR14.7, NFR14.8, NFR14.9, NFR14.10"},
+    {"id": "NFR15", "status": "N/A", "target": "the verify chain is set up in u1-walking-skeleton (NFR15.1); U2 tests join it without a new requirement"},
+    {"id": "NFR16", "status": "N/A", "target": "technical spikes were done before u1-walking-skeleton; U2 has none"}
+  ]
+}

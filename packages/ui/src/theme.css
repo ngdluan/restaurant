@@ -1,0 +1,20 @@
+/* Theme tokens (shadcn/ui naming). The primary colour matches the seeded ShopProfile colour. */
+@theme {
+  --color-background: #fffdf9;
+  --color-foreground: #1f1a17;
+  --color-card: #ffffff;
+  --color-card-foreground: #1f1a17;
+  --color-muted: #f3ede6;
+  --color-border: #ded3c8;
+  --color-primary: #b4532a;
+  --color-primary-foreground: #ffffff;
+  --color-danger: #b42318;
+  --color-danger-foreground: #ffffff;
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}

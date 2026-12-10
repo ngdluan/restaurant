@@ -1,0 +1,23 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u6-checkout-complete",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13", "NFR14", "NFR15", "NFR16"],
+  "coverage": [
+    {"id": "NFR1", "status": "OK", "target": "NFR1.2"},
+    {"id": "NFR2", "status": "OK", "target": "NFR2.44, NFR2.45, NFR2.46, NFR2.47, NFR2.48, NFR2.49"},
+    {"id": "NFR3", "status": "OK", "target": "NFR3.9"},
+    {"id": "NFR4", "status": "OK", "target": "NFR4.22, NFR4.23, NFR4.24, NFR4.25, NFR4.26"},
+    {"id": "NFR5", "status": "OK", "target": "NFR5.8, NFR5.9"},
+    {"id": "NFR6", "status": "OK", "target": "NFR6.50, NFR6.51, NFR6.52, NFR6.53, NFR6.54"},
+    {"id": "NFR7", "status": "OK", "target": "NFR7.13: U6 không thêm khóa hay bí mật"},
+    {"id": "NFR8", "status": "OK", "target": "NFR8.25, NFR8.26, NFR8.27"},
+    {"id": "NFR9", "status": "OK", "target": "NFR9.8"},
+    {"id": "NFR10", "status": "OK", "target": "NFR10.8"},
+    {"id": "NFR11", "status": "OK", "target": "NFR11.8"},
+    {"id": "NFR12", "status": "OK", "target": "NFR12.11: U6 không dùng AI; yêu cầu là lỗi phụ (SSE, AI, gợi ý) không làm hỏng checkout và trợ lý bị chặn sau checkout"},
+    {"id": "NFR13", "status": "OK", "target": "NFR13.8"},
+    {"id": "NFR14", "status": "OK", "target": "NFR14.35, NFR14.36, NFR14.37, NFR14.38, NFR14.39"},
+    {"id": "NFR15", "status": "OK", "target": "NFR15.4"},
+    {"id": "NFR16", "status": "N/A", "target": "bốn spike thuộc u1-walking-skeleton (NFR16.1); U6 không có điều kiện kỹ thuật cần kiểm chứng sớm (không AI, không thư viện mới)"}
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!spikes",
+      "!aidlc",
+      "!docs",
+      "!.claude",
+      "!**/routeTree.gen.ts",
+      "!packages/db/drizzle",
+      "!**/*.css"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },
+  "javascript": { "formatter": { "quoteStyle": "double", "semicolons": "always" } },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "security": { "noDangerouslySetInnerHtml": "error" },
+      "style": { "noNonNullAssertion": "error" },
+      "suspicious": { "noConsole": "off", "noUndeclaredEnvVars": "off" }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/**", "packages/ui/**", "packages/contracts/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@app/server",
+                      "@app/server/*",
+                      "@app/db",
+                      "@app/db/*",
+                      "@app/core",
+                      "@app/core/*",
+                      "**/config",
+                      "**/apps/server/**"
+                    ],
+                    "message": "UI and contracts must not import server, database or core code (secrets stay on the server)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/staff-access/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/staff-access"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/shop-profile/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/shop-profile"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/floor-plan/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/floor-plan"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/menu-catalog/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/menu-catalog"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/table-sessions/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/table-sessions"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/shared-cart/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/shared-cart"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/ordering/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/ordering"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/kitchen-workflow/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/kitchen-workflow"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/checkout/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@app/db/schema/*", "!@app/db/schema/checkout"],
+                    "message": "A block only touches its own tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/src/ai-assistant/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@app/db/schema/*",
+                      "../shared-cart/*",
+                      "../ordering/*",
+                      "../kitchen-workflow/*",
+                      "../checkout/*",
+                      "@google/adk",
+                      "@google/*"
+                    ],
+                    "message": "AiAssistant is read only (BR33.4) and vendor free (BR32.3): no cart, order, kitchen, checkout, table or vendor imports."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

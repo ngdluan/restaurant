@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "@app/ui/theme.css";
+
+/* Tailwind v4 scans the workspace UI package too. */
+@source "../../../packages/ui/src";
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+}

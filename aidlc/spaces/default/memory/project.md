@@ -58,11 +58,17 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER ghi cứng khoá API hay bí mật vào mã nguồn, và NEVER commit file `.env` chứa giá trị thật (Q8, C-T11). (affirmed 2026-12-08)
+
+- NEVER dùng dữ liệu khách hàng thật trong bản demo; chỉ dùng dữ liệu thử (Q2, C-R1). (affirmed 2026-12-08)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
+
+- ALWAYS đọc khoá API (DeepSeek, Google AI Studio) và mọi bí mật khác từ biến môi trường qua file `.env`; chỉ commit `.env.example` không chứa giá trị thật (Q8, C-T11). (affirmed 2026-12-08)
 
 ## Corrections
 

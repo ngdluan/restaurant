@@ -1,0 +1,119 @@
+{
+  "stage": "code-generation",
+  "unit": "u7-recommendations",
+  "upstream_ids": [
+    "AC7.2.1", "AC7.2.2", "AC7.2.3", "AC7.2.4",
+    "NFR2.1", "NFR2.28", "NFR2.4", "NFR2.29", "NFR8.1", "NFR2.30", "NFR2.10", "NFR2.31", "NFR2.32", "NFR2.2",
+    "NFR2.33", "NFR2.34", "NFR6.1", "NFR6.35", "NFR7.1", "NFR7.7", "NFR6.36", "NFR6.29", "NFR6.37", "NFR6.38",
+    "NFR6.39", "NFR6.40", "NFR7.8", "NFR12.1", "NFR14.26", "NFR8.15", "NFR8.16", "NFR8.18", "NFR8.17", "NFR14.2",
+    "NFR8.19", "NFR3.1", "NFR3.6", "NFR4.1", "NFR4.15", "NFR5.1", "NFR5.5", "NFR14.1", "NFR14.24", "NFR3.7",
+    "NFR4.16", "NFR4.17", "NFR4.18", "NFR5.6", "NFR12.2", "NFR12.3", "NFR14.25",
+    "BR27.1", "BR27.2", "BR27.3", "BR27.4", "BR27.5", "BR28.1", "BR28.2", "BR28.3", "BR28.4", "BR29.2", "BR28.5",
+    "BR29.1", "BR20.8", "BR29.3", "BR29.4"
+  ],
+  "coverage": [
+    { "id": "AC7.2.1", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "AC7.2.2", "status": "OK", "target": "apps/web/test/u7-ui.test.tsx" },
+    { "id": "AC7.2.3", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "AC7.2.4", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "NFR2.1", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR2.28", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR2.4", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR2.29", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    {
+      "id": "NFR8.1",
+      "status": "Deferred",
+      "reason": "Phần 60 thiết bị mở C1 và C3 cùng lúc chạy tay bằng bun scripts/load-demo.ts với server thật (đã thêm hai lời gọi vào kịch bản); test u7-perf chỉ kiểm dữ liệu phóng to, không kiểm 60 kết nối.",
+      "target": "scripts/load-demo.ts"
+    },
+    { "id": "NFR2.30", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR2.10", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR2.31", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    {
+      "id": "NFR2.32",
+      "status": "Deferred",
+      "reason": "Không đo thời gian vẽ C1 trên trình duyệt thật (test web chỉ dùng renderToStaticMarkup, không có DOM); thiết kế tải gợi ý song song trong useEffect và fetchSafely không chặn vẽ, đã có test lỗi/rỗng.",
+      "target": "apps/web/test/u7-ui.test.tsx"
+    },
+    { "id": "NFR2.2", "status": "OK", "target": "apps/server/test/cart-routes.test.ts" },
+    {
+      "id": "NFR2.33",
+      "status": "Deferred",
+      "reason": "Hook useTogether (chậm 300 ms, bỏ kết quả cũ) cần DOM và bộ đếm thời gian giả; test web hiện chỉ render tĩnh nên chưa chạy hook. Hằng TOGETHER_DELAY_MS và logic được typecheck; kiểm tay trên C3.",
+      "target": "apps/web/src/lib/recommendations.ts"
+    },
+    {
+      "id": "NFR2.34",
+      "status": "Deferred",
+      "reason": "bun run verify đã xanh sau khi thêm U7; phần latency-report trên load-demo chạy tay cùng NFR8.1.",
+      "target": "scripts/load-demo.ts"
+    },
+    { "id": "NFR6.1", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR6.35", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR7.1", "status": "OK", "target": "apps/server/test/u7-config.test.ts" },
+    { "id": "NFR7.7", "status": "OK", "target": "apps/server/test/u7-config.test.ts" },
+    { "id": "NFR6.36", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR6.29", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR6.37", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR6.38", "status": "OK", "target": "packages/contracts/test/u7-contracts.test.ts" },
+    { "id": "NFR6.39", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR6.40", "status": "OK", "target": "packages/core/test/ordering-stats.test.ts" },
+    { "id": "NFR7.8", "status": "OK", "target": "apps/server/test/u7-config.test.ts" },
+    { "id": "NFR12.1", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR14.26", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR8.15", "status": "OK", "target": "packages/core/test/recommendations-sample.test.ts" },
+    { "id": "NFR8.16", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR8.18", "status": "OK", "target": "apps/server/test/u7-perf.test.ts" },
+    { "id": "NFR8.17", "status": "OK", "target": "packages/core/test/recommendations-sample.test.ts" },
+    {
+      "id": "NFR14.2",
+      "status": "N/A",
+      "reason": "U7 không thêm migration (đo NFR2.29 đạt nên không thêm chỉ mục order(created_at)); db:migrate và bước sao lưu không đổi, đã có test của U1."
+    },
+    { "id": "NFR8.19", "status": "OK", "target": "packages/core/src/recommendations/index.ts" },
+    { "id": "NFR3.1", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR3.6", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR4.1", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR4.15", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR5.1", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR5.5", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR14.1", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR14.24", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    {
+      "id": "NFR3.7",
+      "status": "N/A",
+      "reason": "U7 không thêm kênh hay sự kiện SSE; gợi ý tải bằng HTTP (functional-spec.md). Không có mã SSE mới để kiểm.",
+      "target": "apps/web/src/lib/recommendations.ts"
+    },
+    { "id": "NFR4.16", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR4.17", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "NFR4.18", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "NFR5.6", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "NFR12.2", "status": "OK", "target": "apps/web/test/u7-ui.test.tsx" },
+    { "id": "NFR12.3", "status": "OK", "target": "apps/server/test/u7-config.test.ts" },
+    {
+      "id": "NFR14.25",
+      "status": "N/A",
+      "reason": "Không có migration của U7; quay lui bằng checkout commit trước hoặc RECOMMENDATIONS_ENABLED=false, không có dữ liệu U7 để dọn."
+    },
+    { "id": "BR27.1", "status": "OK", "target": "packages/core/test/ordering-stats.test.ts" },
+    { "id": "BR27.2", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "BR27.3", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "BR27.4", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "BR27.5", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "BR28.1", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "BR28.2", "status": "OK", "target": "packages/core/test/ordering-stats.test.ts" },
+    { "id": "BR28.3", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    { "id": "BR28.4", "status": "OK", "target": "packages/core/test/recommendations.test.ts" },
+    {
+      "id": "BR29.2",
+      "status": "OK",
+      "target": "apps/web/test/u7-ui.test.tsx"
+    },
+    { "id": "BR28.5", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "BR29.1", "status": "OK", "target": "apps/web/test/u7-ui.test.tsx" },
+    { "id": "BR20.8", "status": "OK", "target": "apps/server/test/cart-routes.test.ts" },
+    { "id": "BR29.3", "status": "OK", "target": "apps/server/test/recommendations-routes.test.ts" },
+    { "id": "BR29.4", "status": "OK", "target": "packages/core/src/recommendations/index.ts" }
+  ]
+}

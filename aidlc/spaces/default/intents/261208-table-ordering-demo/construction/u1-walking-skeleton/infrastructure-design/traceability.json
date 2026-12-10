@@ -1,0 +1,212 @@
+{
+  "stage":"infrastructure-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR2.4",
+    "NFR3.1",
+    "NFR8.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR5.1",
+    "NFR6.1",
+    "NFR6.9",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR6.7",
+    "NFR6.8",
+    "NFR6.4",
+    "NFR6.2",
+    "NFR6.6",
+    "NFR6.3",
+    "NFR6.5",
+    "NFR8.4",
+    "NFR1.1",
+    "NFR8.2",
+    "NFR8.3",
+    "NFR3.2",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR14.1",
+    "NFR14.3",
+    "NFR16.1",
+    "NFR14.2",
+    "NFR14.5",
+    "NFR9.1",
+    "NFR10.1",
+    "NFR11.1",
+    "NFR13.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "infrastructure-specification: in-process bus, publish after commit; monitoring-design e2e latency metric"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "monitoring-design: login p95 from latency-report"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "monitoring-design: reconnect sync time metric"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "cicd-pipeline: load-demo --minutes 10 check (60 SSE streams, p95); monitoring-design: SSE count in /health"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "monitoring-design: latency-report over logs/demo-*.log"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "infrastructure-specification: ping every 15 s, Bun.serve idleTimeout 60 s"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "infrastructure-specification: SQLite single connection, BEGIN IMMEDIATE"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "N/A",
+      "target": "application logic in ApiLayer; no infrastructure resource"
+    },
+    {
+      "id": "NFR6.9",
+      "status": "N/A",
+      "target": "application logic in Realtime; no infrastructure resource"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "infrastructure-specification: .env not in git, .env.example variable table; tunnel credentials in ~/.cloudflared"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "cicd-pipeline: verify step 5 scan-secrets after build"
+    },
+    {
+      "id": "NFR6.7",
+      "status": "OK",
+      "target": "infrastructure-specification: 64 KB body limit on Bun.serve"
+    },
+    {
+      "id": "NFR6.8",
+      "status": "OK",
+      "target": "infrastructure-specification: ALLOWED_ORIGINS plus PUBLIC_BASE_URL of the named tunnel"
+    },
+    {
+      "id": "NFR6.4",
+      "status": "OK",
+      "target": "infrastructure-specification: HTTPS via Cloudflare named tunnel for Secure cookies"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "N/A",
+      "target": "application logic in ApiLayer and TableSessions; no infrastructure resource"
+    },
+    {
+      "id": "NFR6.6",
+      "status": "N/A",
+      "target": "application logic (schemas, React rendering); no infrastructure resource"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "N/A",
+      "target": "application logic in TableSessions; no infrastructure resource"
+    },
+    {
+      "id": "NFR6.5",
+      "status": "OK",
+      "target": "infrastructure-specification: in-memory limiter, 10,000 entries"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "infrastructure-specification: one SQLite connection in server, scripts separate, migrate only when stopped"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "monitoring-design: SLI 3/3 slice runs; cicd-pipeline e2e test in verify"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "infrastructure-specification: idleTimeout 60 s, listen 127.0.0.1 behind tunnel; monitoring 60 streams for 10 minutes"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "N/A",
+      "target": "application cleanup job and indexes; no infrastructure resource"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "infrastructure-specification: epoch per process start; monitoring-design SLI zero lost/duplicate orders"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "infrastructure-specification: SQLite WAL + FULL transactions"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "N/A",
+      "target": "application logic in ApiLayer (IdempotencyRecord); no infrastructure resource"
+    },
+    {
+      "id": "NFR14.1",
+      "status": "OK",
+      "target": "infrastructure-specification: SQLite PRAGMAs"
+    },
+    {
+      "id": "NFR14.3",
+      "status": "OK",
+      "target": "cicd-pipeline: bun run demo checks required env; monitoring-design startup alert"
+    },
+    {
+      "id": "NFR16.1",
+      "status": "N/A",
+      "target": "process gate checked at Code Generation; no infrastructure resource"
+    },
+    {
+      "id": "NFR14.2",
+      "status": "OK",
+      "target": "cicd-pipeline: db:migrate with VACUUM INTO backup; rollback procedure"
+    },
+    {
+      "id": "NFR14.5",
+      "status": "OK",
+      "target": "monitoring-design: stdout logs teed to logs/demo-*.log"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "N/A",
+      "target": "UI design; no infrastructure resource"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "N/A",
+      "target": "UI design; no infrastructure resource"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "infrastructure-specification: HTTPS named tunnel; cicd-pipeline: manual slice run on iPhone (iOS 17+) and Android (13+) before Bolt 4 confirmation"
+    },
+    {
+      "id": "NFR13.1",
+      "status": "N/A",
+      "target": "application modules money.ts and clock.ts; no infrastructure resource"
+    }
+  ]
+}

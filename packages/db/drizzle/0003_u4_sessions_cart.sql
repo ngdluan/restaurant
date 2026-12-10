@@ -1,0 +1,1 @@
+ALTER TABLE `cancel_request` ADD `note` text;

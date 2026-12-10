@@ -1,0 +1,140 @@
+import { describe, expect, test } from "bun:test";
+import type { AdminCategoryView, AdminDishView } from "@app/contracts";
+import { renderToStaticMarkup } from "react-dom/server";
+import { deleteDishMessage, dishCountText, MenuAdminView } from "../src/components/menu-admin-view.tsx";
+
+const category = (over: Partial<AdminCategoryView> = {}): AdminCategoryView => ({
+  categoryId: "c1",
+  name: "Noodles",
+  sortOrder: 1,
+  dishCount: 2,
+  ...over,
+});
+const dish = (over: Partial<AdminDishView> = {}): AdminDishView => ({
+  dishId: "d1",
+  categoryId: "c1",
+  name: "Beef Pho",
+  description: "",
+  sellingPrice: 65000,
+  originalPrice: null,
+  discountPct: 0,
+  kcal: null,
+  bestPick: false,
+  imageUrl: null,
+  imageSrcSet: null,
+  hidden: false,
+  soldOut: false,
+  archived: false,
+  everOrdered: false,
+  ingredientIds: [],
+  ...over,
+});
+const noop = () => {};
+const render = (over: Partial<Parameters<typeof MenuAdminView>[0]> = {}) =>
+  renderToStaticMarkup(
+    <MenuAdminView
+      categories={[category(), category({ categoryId: "c2", name: "Rice", sortOrder: 2, dishCount: 1 })]}
+      dishes={[dish()]}
+      categoryName=""
+      editingCategory={null}
+      errors={{}}
+      banner={null}
+      notice={null}
+      busy={false}
+      confirmDelete={null}
+      onCategoryName={noop}
+      onSubmitCategory={noop}
+      onEditCategory={noop}
+      onCancelCategory={noop}
+      onMove={noop}
+      onDeleteCategory={noop}
+      onToggle={noop}
+      onAddDish={noop}
+      onEditDish={noop}
+      onAskDelete={noop}
+      onConfirmDelete={noop}
+      onCancelDelete={noop}
+      {...over}
+    />,
+  );
+
+describe("U3 M4 menu admin (AC1.4.4, AC1.4.5)", () => {
+  test("AC1.4.5 each category shows its dish count with the singular form for one", () => {
+    const html = render();
+    expect(html).toContain("2 dishes");
+    expect(html).toContain("1 dish<");
+    expect(dishCountText(0)).toBe("0 dishes");
+  });
+
+  test("BR16.3 the first category cannot move up and the last cannot move down; the others can", () => {
+    const html = render();
+    const tag = (testId: string) =>
+      html.match(new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`))?.[0] ?? "";
+    expect(tag("m4-up-c1")).toContain('disabled=""');
+    expect(tag("m4-down-c2")).toContain('disabled=""');
+    expect(tag("m4-down-c1")).not.toContain('disabled=""');
+    expect(tag("m4-up-c2")).not.toContain('disabled=""');
+  });
+
+  test("AC1.4.4 a dish row has Sold out and Hide toggles whose state is exposed with aria-pressed, plus badges", () => {
+    const off = render();
+    expect(off).toContain('data-testid="m4-soldout-d1"');
+    expect(off).toContain('aria-pressed="false"');
+    const on = render({ dishes: [dish({ soldOut: true, hidden: true })] });
+    expect(on).toContain('aria-pressed="true"');
+    expect(on).toContain("Back in stock");
+    expect(on).toContain(">Show<");
+    expect(on).toContain(">Hidden<");
+    expect(on).toContain(">Sold out<");
+  });
+
+  test("NFR10.3 touch targets: every button is a 44 px control (min-h-11) and icon buttons carry an aria-label", () => {
+    const html = render();
+    for (const button of html.match(/<button[^>]*>/g) ?? []) expect(button).toContain("min-h-11");
+    expect(html).toContain('aria-label="Move Noodles up"');
+    expect(html).toContain('aria-label="Move Rice down"');
+  });
+
+  test("NFR9.3 a dish image is small, lazy and sized; without one a letter tile shows", () => {
+    expect(render({ dishes: [dish({ imageUrl: "/uploads/dish-x.png" })] })).toMatch(
+      /<img src="\/uploads\/dish-x.png" alt="" width="48" height="48" loading="lazy"/,
+    );
+    expect(render()).toContain(">B<");
+  });
+
+  test("AC1.4.6 deleting asks first in a dialog; an ordered dish says it will be archived", () => {
+    expect(render()).not.toContain("m4-confirm");
+    const plain = render({ confirmDelete: dish() });
+    expect(plain).toContain('data-testid="m4-confirm"');
+    expect(plain).toContain("Delete Beef Pho?");
+    expect(plain).toContain("removed from the menu");
+    expect(render({ confirmDelete: dish({ everOrdered: true }) })).toContain("will be archived");
+    expect(deleteDishMessage("archived", "Beef Pho")).toContain("archived");
+    expect(deleteDishMessage("deleted", "Beef Pho")).toContain("deleted");
+  });
+
+  test("a taken category name shows under the name field; the in-use banner carries the server text", () => {
+    const html = render({ errors: { name: "This category name is taken." }, banner: "2 dishes" });
+    expect(html).toContain('id="m4-category-name-error"');
+    expect(html).toContain("This category name is taken.");
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("2 dishes");
+  });
+
+  test("editing a category switches the form to Rename and offers Cancel", () => {
+    expect(render()).toContain("New category");
+    const html = render({ editingCategory: "c1", categoryName: "Noodles" });
+    expect(html).toContain("Rename category");
+    expect(html).toContain('data-testid="m4-category-cancel"');
+  });
+
+  test("NFR6.21 a name with markup is text, never an element", () => {
+    const html = render({
+      dishes: [dish({ name: "<script>alert(1)</script>" })],
+      categories: [category({ name: "<b>Bold</b>" })],
+    });
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<b>Bold</b>");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+});

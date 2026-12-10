@@ -1,0 +1,236 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-walking-skeleton",
+  "upstream_ids": [
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.4",
+    "NFR2.3",
+    "NFR3.1",
+    "NFR8.1",
+    "NFR6.2",
+    "NFR5.1",
+    "NFR6.3",
+    "NFR6.1",
+    "NFR6.5",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR6.4",
+    "NFR6.6",
+    "NFR6.7",
+    "NFR6.8",
+    "NFR6.9",
+    "NFR8.2",
+    "NFR8.3",
+    "NFR8.4",
+    "NFR1.1",
+    "NFR3.2",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR14.1",
+    "NFR14.2",
+    "NFR14.3",
+    "NFR16.1",
+    "NFR7.3",
+    "NFR14.4",
+    "NFR14.5",
+    "NFR14.6",
+    "NFR15.1",
+    "NFR9.1",
+    "NFR10.1",
+    "NFR11.1",
+    "NFR13.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "performance-design: publish right after commit, no batching; latency budget"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "performance-design: no cache, indexes, budget; latency-report from durationMs"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "performance-design: argon2id default params, measured in Build and Test"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "performance-design: named ping event every 15 s on EventSource, client 30 s timer, client-managed reconnect"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "performance-design: reconnect on online/visibilitychange, backoff to 10 s, snapshot merge"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "scalability-design: load-demo script with 60 SSE streams"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "security-design: guest_device hash lookup, leftAt empty, session match"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "reliability-design + security-design: synchronous BEGIN IMMEDIATE transaction body, session/device reread inside the write transaction"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "OK",
+      "target": "security-design: 128-bit QR code, SHA-256 hash, expiry/used/invalidated"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "security-design: ApiLayer authn + x-roles check, role reread per request"
+    },
+    {
+      "id": "NFR6.5",
+      "status": "OK",
+      "target": "security-design: bounded in-memory map per username, 5 fails/min, 1 min lock"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "security-design: config.ts env schema, server-only import, scan-secrets on staged files"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "security-design: scan-secrets.ts over web build in bun run verify"
+    },
+    {
+      "id": "NFR6.4",
+      "status": "OK",
+      "target": "security-design: Bun.password argon2id, cookie flags, 12 h Max-Age"
+    },
+    {
+      "id": "NFR6.6",
+      "status": "OK",
+      "target": "security-design: Elysia schemas from contract; React text rendering, no raw HTML"
+    },
+    {
+      "id": "NFR6.7",
+      "status": "OK",
+      "target": "security-design: 32-byte tokens hashed with SHA-256; password 8-128; 64 KB body limit"
+    },
+    {
+      "id": "NFR6.8",
+      "status": "OK",
+      "target": "security-design: security headers; Origin in ALLOWED_ORIGINS, Sec-Fetch-Site fallback, reject when both missing"
+    },
+    {
+      "id": "NFR6.9",
+      "status": "OK",
+      "target": "security-design: close guest streams on session.closed; staff session check on heartbeat"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "scalability-design: in-process ReadableStream per connection, heartbeat keeps tunnel open"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "scalability-design: hourly IdempotencyRecord cleanup; indexed day filter for kitchen board"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "scalability-design: single bun:sqlite connection, BEGIN IMMEDIATE"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "reliability-design: e2e/skeleton.test.ts run 3 times with hand-computed totals"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "OK",
+      "target": "reliability-design: events after commit, per-channel seq, epoch per process start, snapshot with seq in one read tx"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "reliability-design: outermost BEGIN IMMEDIATE transaction with savepoint"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "reliability-design: IdempotencyRecord PK (actorKind, actorId, method, routeTemplate, key), savepoint rollback on 4xx, joinCode actor with cookie re-issue"
+    },
+    {
+      "id": "NFR14.1",
+      "status": "OK",
+      "target": "reliability-design: PRAGMA journal_mode=WAL, synchronous=FULL"
+    },
+    {
+      "id": "NFR14.2",
+      "status": "OK",
+      "target": "reliability-design: db:migrate runs VACUUM INTO backup first"
+    },
+    {
+      "id": "NFR14.3",
+      "status": "OK",
+      "target": "reliability-design: boundary error table, fail fast on missing env"
+    },
+    {
+      "id": "NFR16.1",
+      "status": "OK",
+      "target": "reliability-design: Code Generation checks Bolt 0 spike record first"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "observability-design: key and value redaction, route templates only, <unmatched> routes"
+    },
+    {
+      "id": "NFR14.4",
+      "status": "OK",
+      "target": "observability-design: logger.ts JSON lines with fixed fields"
+    },
+    {
+      "id": "NFR14.5",
+      "status": "OK",
+      "target": "observability-design: one line per request, 4xx info / 5xx error, /health at debug"
+    },
+    {
+      "id": "NFR14.6",
+      "status": "OK",
+      "target": "observability-design: sse.open / sse.close / sse.snapshot log lines"
+    },
+    {
+      "id": "NFR15.1",
+      "status": "OK",
+      "target": "observability-design: bun run verify chain ending with build and scan-secrets"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "logical-components: 44 px touch targets, one primary action per screen"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "logical-components: landmarks, Radix keyboard support, text status labels"
+    },
+    {
+      "id": "NFR11.1",
+      "status": "OK",
+      "target": "logical-components: only APIs available on iOS 17 / Android 13; manual device run"
+    },
+    {
+      "id": "NFR13.1",
+      "status": "OK",
+      "target": "logical-components: money.ts integer VND, clock.ts UTC storage and UTC+7 day start"
+    }
+  ]
+}

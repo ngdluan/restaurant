@@ -1,0 +1,23 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u7-recommendations",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13", "NFR14", "NFR15", "NFR16"],
+  "coverage": [
+    {"id": "NFR1", "status": "N/A", "target": "kịch bản ca phục vụ đầy đủ được kiểm chứng ở u1-walking-skeleton (NFR1.1) và u6-checkout-complete; U7 là tính năng Should chỉ đọc, không nằm trên đường đặt món nên không thêm yêu cầu"},
+    {"id": "NFR2", "status": "OK", "target": "NFR2.29, NFR2.30, NFR2.31, NFR2.32, NFR2.33, NFR2.34"},
+    {"id": "NFR3", "status": "OK", "target": "NFR3.7"},
+    {"id": "NFR4", "status": "OK", "target": "NFR4.16, NFR4.17, NFR4.18"},
+    {"id": "NFR5", "status": "OK", "target": "NFR5.6"},
+    {"id": "NFR6", "status": "OK", "target": "NFR6.36, NFR6.37, NFR6.38, NFR6.39, NFR6.40"},
+    {"id": "NFR7", "status": "OK", "target": "NFR7.8"},
+    {"id": "NFR8", "status": "OK", "target": "NFR8.16, NFR8.17, NFR8.18, NFR8.19"},
+    {"id": "NFR9", "status": "OK", "target": "NFR9.6"},
+    {"id": "NFR10", "status": "OK", "target": "NFR10.6"},
+    {"id": "NFR11", "status": "OK", "target": "NFR11.6"},
+    {"id": "NFR12", "status": "OK", "target": "NFR12.1, NFR12.2, NFR12.3: U7 không dùng AI nên không có nhà cung cấp hay thời gian chờ; yêu cầu 'lỗi không ảnh hưởng đặt món' được thỏa và kiểm"},
+    {"id": "NFR13", "status": "OK", "target": "NFR13.6"},
+    {"id": "NFR14", "status": "OK", "target": "NFR14.25, NFR14.26, NFR14.27, NFR14.28, NFR14.29"},
+    {"id": "NFR15", "status": "OK", "target": "NFR15.2"},
+    {"id": "NFR16", "status": "N/A", "target": "bốn spike thuộc u1-walking-skeleton (NFR16.1); U7 không có điều kiện kỹ thuật cần kiểm chứng sớm (không AI, không thư viện mới)"}
+  ]
+}

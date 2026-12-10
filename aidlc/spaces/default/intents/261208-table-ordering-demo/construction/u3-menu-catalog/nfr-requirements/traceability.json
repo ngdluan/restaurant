@@ -1,0 +1,23 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u3-menu-catalog",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13", "NFR14", "NFR15", "NFR16"],
+  "coverage": [
+    {"id": "NFR1", "status": "N/A", "target": "the shift scenario is verified in u1-walking-skeleton (NFR1.1); U3 adds no step to it"},
+    {"id": "NFR2", "status": "OK", "target": "NFR2.10, NFR2.11, NFR2.12, NFR2.13, NFR2.14, NFR2.15"},
+    {"id": "NFR3", "status": "OK", "target": "NFR3.3"},
+    {"id": "NFR4", "status": "OK", "target": "NFR4.6, NFR4.7, NFR4.8"},
+    {"id": "NFR5", "status": "OK", "target": "NFR5.3"},
+    {"id": "NFR6", "status": "OK", "target": "NFR6.17, NFR6.18, NFR6.19, NFR6.20, NFR6.21, NFR6.22"},
+    {"id": "NFR7", "status": "OK", "target": "NFR7.5"},
+    {"id": "NFR8", "status": "OK", "target": "NFR8.7, NFR8.8, NFR8.9"},
+    {"id": "NFR9", "status": "OK", "target": "NFR9.3"},
+    {"id": "NFR10", "status": "OK", "target": "NFR10.3"},
+    {"id": "NFR11", "status": "OK", "target": "NFR11.3"},
+    {"id": "NFR12", "status": "N/A", "target": "AI is owned by u8-ai-assistant; U3 only keeps the embedding field empty (BR15.8)"},
+    {"id": "NFR13", "status": "OK", "target": "NFR13.3"},
+    {"id": "NFR14", "status": "OK", "target": "NFR14.11, NFR14.12, NFR14.13, NFR14.14, NFR14.15, NFR14.16"},
+    {"id": "NFR15", "status": "N/A", "target": "the verify chain is set up in u1-walking-skeleton (NFR15.1); U3 tests join it without a new requirement"},
+    {"id": "NFR16", "status": "N/A", "target": "the four spikes belong to u1-walking-skeleton (NFR16.1)"}
+  ]
+}

@@ -1,0 +1,453 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-walking-skeleton",
+  "version": 1,
+  "writes": [
+    {
+      "path": ".env.example"
+    },
+    {
+      "path": "apps/server/package.json"
+    },
+    {
+      "path": "apps/server/src/api/app.ts"
+    },
+    {
+      "path": "apps/server/src/api/http.ts"
+    },
+    {
+      "path": "apps/server/src/api/idempotency.ts"
+    },
+    {
+      "path": "apps/server/src/api/logger.ts"
+    },
+    {
+      "path": "apps/server/src/api/pipeline.ts"
+    },
+    {
+      "path": "apps/server/src/api/routes.ts"
+    },
+    {
+      "path": "apps/server/src/api/services.ts"
+    },
+    {
+      "path": "apps/server/src/bootstrap.ts"
+    },
+    {
+      "path": "apps/server/src/config.ts"
+    },
+    {
+      "path": "apps/server/src/index.ts"
+    },
+    {
+      "path": "apps/server/src/main.ts"
+    },
+    {
+      "path": "apps/server/src/realtime/index.ts"
+    },
+    {
+      "path": "apps/server/src/secrets.ts"
+    },
+    {
+      "path": "apps/server/src/server.ts"
+    },
+    {
+      "path": "apps/server/src/web.ts"
+    },
+    {
+      "path": "apps/server/test/api.test.ts"
+    },
+    {
+      "path": "apps/server/test/checkout.test.ts"
+    },
+    {
+      "path": "apps/server/test/e2e/skeleton.test.ts"
+    },
+    {
+      "path": "apps/server/test/e2e/web.test.ts"
+    },
+    {
+      "path": "apps/server/test/helpers.ts"
+    },
+    {
+      "path": "apps/server/test/idempotency.test.ts"
+    },
+    {
+      "path": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "path": "apps/server/test/realtime.test.ts"
+    },
+    {
+      "path": "apps/server/test/sessions.test.ts"
+    },
+    {
+      "path": "apps/server/tsconfig.json"
+    },
+    {
+      "path": "apps/web/package.json"
+    },
+    {
+      "path": "apps/web/src/components/connection-banner.tsx"
+    },
+    {
+      "path": "apps/web/src/env.d.ts"
+    },
+    {
+      "path": "apps/web/src/lib/api.ts"
+    },
+    {
+      "path": "apps/web/src/lib/guest.ts"
+    },
+    {
+      "path": "apps/web/src/lib/hooks.ts"
+    },
+    {
+      "path": "apps/web/src/lib/join-store.ts"
+    },
+    {
+      "path": "apps/web/src/lib/staff.ts"
+    },
+    {
+      "path": "apps/web/src/realtime/client.ts"
+    },
+    {
+      "path": "apps/web/src/realtime/merge.ts"
+    },
+    {
+      "path": "apps/web/src/realtime/use-realtime.ts"
+    },
+    {
+      "path": "apps/web/src/routeTree.gen.ts"
+    },
+    {
+      "path": "apps/web/src/router.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/__root.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_guest.c1.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_guest.c2.$dishId.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_guest.c3.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_guest.c4.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_guest.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_staff.a1.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_staff.k1.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_staff.m1.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_staff.m2.$sessionId.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_staff.m3.$sessionId.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_staff.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/_staff.w1.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/c6.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/index.tsx"
+    },
+    {
+      "path": "apps/web/src/routes/join.$code.tsx"
+    },
+    {
+      "path": "apps/web/src/styles.css"
+    },
+    {
+      "path": "apps/web/test/realtime-merge.test.ts"
+    },
+    {
+      "path": "apps/web/tsconfig.json"
+    },
+    {
+      "path": "apps/web/vite.config.ts"
+    },
+    {
+      "path": "biome.json"
+    },
+    {
+      "path": "bun.lock"
+    },
+    {
+      "path": "bunfig.toml"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "packages/contracts/package.json"
+    },
+    {
+      "path": "packages/contracts/src/actor.ts"
+    },
+    {
+      "path": "packages/contracts/src/errors.ts"
+    },
+    {
+      "path": "packages/contracts/src/events.ts"
+    },
+    {
+      "path": "packages/contracts/src/index.ts"
+    },
+    {
+      "path": "packages/contracts/src/roles.ts"
+    },
+    {
+      "path": "packages/contracts/src/schemas.ts"
+    },
+    {
+      "path": "packages/contracts/tsconfig.json"
+    },
+    {
+      "path": "packages/core/package.json"
+    },
+    {
+      "path": "packages/core/src/checkout/index.ts"
+    },
+    {
+      "path": "packages/core/src/clock.ts"
+    },
+    {
+      "path": "packages/core/src/context.ts"
+    },
+    {
+      "path": "packages/core/src/demo-setup/data.ts"
+    },
+    {
+      "path": "packages/core/src/demo-setup/reset-password.ts"
+    },
+    {
+      "path": "packages/core/src/demo-setup/seed.ts"
+    },
+    {
+      "path": "packages/core/src/floor-plan/index.ts"
+    },
+    {
+      "path": "packages/core/src/ids.ts"
+    },
+    {
+      "path": "packages/core/src/index.ts"
+    },
+    {
+      "path": "packages/core/src/kitchen-workflow/index.ts"
+    },
+    {
+      "path": "packages/core/src/menu-catalog/index.ts"
+    },
+    {
+      "path": "packages/core/src/money.ts"
+    },
+    {
+      "path": "packages/core/src/ordering/index.ts"
+    },
+    {
+      "path": "packages/core/src/shared-cart/index.ts"
+    },
+    {
+      "path": "packages/core/src/shop-profile/index.ts"
+    },
+    {
+      "path": "packages/core/src/staff-access/index.ts"
+    },
+    {
+      "path": "packages/core/src/staff-access/login-limiter.ts"
+    },
+    {
+      "path": "packages/core/src/table-sessions/index.ts"
+    },
+    {
+      "path": "packages/core/test/fixtures.ts"
+    },
+    {
+      "path": "packages/core/test/kitchen-workflow.test.ts"
+    },
+    {
+      "path": "packages/core/test/menu-catalog.test.ts"
+    },
+    {
+      "path": "packages/core/test/ordering.test.ts"
+    },
+    {
+      "path": "packages/core/test/scenario.ts"
+    },
+    {
+      "path": "packages/core/test/shared-cart.test.ts"
+    },
+    {
+      "path": "packages/core/test/smoke.test.ts"
+    },
+    {
+      "path": "packages/core/test/staff-access.test.ts"
+    },
+    {
+      "path": "packages/core/test/table-sessions.test.ts"
+    },
+    {
+      "path": "packages/core/tsconfig.json"
+    },
+    {
+      "path": "packages/db/drizzle.config.ts"
+    },
+    {
+      "path": "packages/db/drizzle/0000_noisy_epoch.sql"
+    },
+    {
+      "path": "packages/db/drizzle/meta/0000_snapshot.json"
+    },
+    {
+      "path": "packages/db/drizzle/meta/_journal.json"
+    },
+    {
+      "path": "packages/db/package.json"
+    },
+    {
+      "path": "packages/db/src/index.ts"
+    },
+    {
+      "path": "packages/db/src/schema/api.ts"
+    },
+    {
+      "path": "packages/db/src/schema/checkout.ts"
+    },
+    {
+      "path": "packages/db/src/schema/columns.ts"
+    },
+    {
+      "path": "packages/db/src/schema/floor-plan.ts"
+    },
+    {
+      "path": "packages/db/src/schema/index.ts"
+    },
+    {
+      "path": "packages/db/src/schema/kitchen-workflow.ts"
+    },
+    {
+      "path": "packages/db/src/schema/menu-catalog.ts"
+    },
+    {
+      "path": "packages/db/src/schema/ordering.ts"
+    },
+    {
+      "path": "packages/db/src/schema/shared-cart.ts"
+    },
+    {
+      "path": "packages/db/src/schema/shop-profile.ts"
+    },
+    {
+      "path": "packages/db/src/schema/staff-access.ts"
+    },
+    {
+      "path": "packages/db/src/schema/table-sessions.ts"
+    },
+    {
+      "path": "packages/db/test/connection.test.ts"
+    },
+    {
+      "path": "packages/db/tsconfig.json"
+    },
+    {
+      "path": "packages/ui/package.json"
+    },
+    {
+      "path": "packages/ui/src/components.tsx"
+    },
+    {
+      "path": "packages/ui/src/index.ts"
+    },
+    {
+      "path": "packages/ui/src/theme.css"
+    },
+    {
+      "path": "packages/ui/src/utils.ts"
+    },
+    {
+      "path": "packages/ui/tsconfig.json"
+    },
+    {
+      "path": "scripts/db-migrate.ts"
+    },
+    {
+      "path": "scripts/demo.ts"
+    },
+    {
+      "path": "scripts/latency-report.ts"
+    },
+    {
+      "path": "scripts/lib/env.ts"
+    },
+    {
+      "path": "scripts/load-demo.ts"
+    },
+    {
+      "path": "scripts/public-env.txt"
+    },
+    {
+      "path": "scripts/reset-password.ts"
+    },
+    {
+      "path": "scripts/scan-secrets.ts"
+    },
+    {
+      "path": "scripts/seed.ts"
+    },
+    {
+      "path": "scripts/test/latency-report.test.ts"
+    },
+    {
+      "path": "scripts/test/scan-secrets.test.ts"
+    },
+    {
+      "path": "scripts/tsconfig.json"
+    },
+    {
+      "path": "spikes/RESULTS.md"
+    },
+    {
+      "path": "test/setup.ts"
+    },
+    {
+      "path": "tsconfig.base.json"
+    },
+    {
+      "path": "turbo.json"
+    },
+    { "path": "spikes/s1-tanstack-bun/package.json" },
+    { "path": "spikes/s1-tanstack-bun/serve-elysia.ts" },
+    { "path": "spikes/s1-tanstack-bun/vite.config.ts" },
+    { "path": "spikes/s1-tanstack-bun/src/router.tsx" },
+    { "path": "spikes/s1-tanstack-bun/src/routeTree.gen.ts" },
+    { "path": "spikes/s1-tanstack-bun/src/routes/__root.tsx" },
+    { "path": "spikes/s1-tanstack-bun/src/routes/index.tsx" },
+    { "path": "spikes/s1-tanstack-bun/src/routes/about.tsx" },
+    { "path": "spikes/s2-adk-bun/package.json" },
+    { "path": "spikes/s2-adk-bun/agent.ts" },
+    { "path": "spikes/s3-adk-fallback/package.json" },
+    { "path": "spikes/s3-adk-fallback/fallback.ts" },
+    { "path": "spikes/s4-sse-tunnel/server.ts" },
+    { "path": "spikes/s4-sse-tunnel/hold-client.ts" },
+    {
+      "path": ".gitignore"
+    }
+  ]
+}

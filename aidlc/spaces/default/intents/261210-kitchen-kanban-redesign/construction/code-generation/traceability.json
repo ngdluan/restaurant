@@ -1,0 +1,43 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1","FR1.2","FR1.3","FR1.4","FR2.1","FR2.2","FR2.3","FR2.4","FR2.5","FR2.6","FR2.7",
+    "FR3.1","FR3.2","FR4.1","FR4.2","FR4.3","FR4.4","FR4.5","FR4.6","FR4.7",
+    "NFR1","NFR2","NFR3","NFR4","NFR5",
+    "FR5.1","FR5.2","FR5.3","FR6.1","FR6.2","FR7.1","FR7.2"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "apps/web/src/lib/kitchen.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "apps/web/test/kitchen-flat.test.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "apps/web/test/kitchen-flat.test.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "apps/web/test/realtime-merge.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "apps/web/src/components/kitchen/StatusIconBadge.tsx" },
+    { "id": "FR2.2", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR2.3", "status": "OK", "target": "apps/web/test/kitchen-card.test.tsx" },
+    { "id": "FR2.4", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR2.5", "status": "OK", "target": "apps/web/test/kitchen-card.test.tsx" },
+    { "id": "FR2.6", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR2.7", "status": "OK", "target": "packages/core/src/menu-catalog/dish-image-urls.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "apps/web/test/u5-merge.test.ts" },
+    { "id": "FR3.2", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenBoard.tsx" },
+    { "id": "FR4.1", "status": "OK", "target": "packages/contracts/src/roles.ts" },
+    { "id": "FR4.2", "status": "OK", "target": "apps/web/test/kitchen-access-view.test.tsx" },
+    { "id": "FR4.3", "status": "OK", "target": "apps/server/test/kitchen-access.test.ts" },
+    { "id": "FR4.4", "status": "OK", "target": "packages/core/test/kitchen-access.test.ts" },
+    { "id": "FR4.5", "status": "OK", "target": "apps/web/test/k1.test.tsx" },
+    { "id": "FR4.6", "status": "OK", "target": "packages/core/src/kitchen-workflow/index.ts" },
+    { "id": "FR4.7", "status": "OK", "target": "apps/web/src/lib/kitchen-access.ts" },
+    { "id": "NFR1", "status": "OK", "target": "apps/server/test/kitchen-sse.test.ts" },
+    { "id": "NFR2", "status": "OK", "target": "packages/core/test/checkout-decisions-kitchen.test.ts" },
+    { "id": "NFR3", "status": "OK", "target": "apps/server/test/kitchen-access.test.ts" },
+    { "id": "NFR4", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "NFR5", "status": "OK", "target": "docs/RUNNING-AND-MANUAL-TESTING.md" },
+    { "id": "FR5.1", "status": "OK", "target": "apps/web/test/kitchen-commands.test.ts" },
+    { "id": "FR5.2", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR5.3", "status": "OK", "target": "apps/web/test/kitchen-card.test.tsx" },
+    { "id": "FR6.1", "status": "OK", "target": "apps/server/test/kitchen-board-rejected.test.ts" },
+    { "id": "FR6.2", "status": "OK", "target": "apps/web/test/k1.test.tsx" },
+    { "id": "FR7.1", "status": "OK", "target": "apps/web/test/kitchen-card.test.tsx" },
+    { "id": "FR7.2", "status": "OK", "target": "packages/core/test/kitchen-stamps.test.ts" }
+  ]
+}

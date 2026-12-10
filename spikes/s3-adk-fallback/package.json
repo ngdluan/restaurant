@@ -1,0 +1,11 @@
+{
+  "name": "spike-s3-adk-fallback",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun run fallback.ts"
+  },
+  "dependencies": {
+    "@google/adk": "2.5.0"
+  }
+}

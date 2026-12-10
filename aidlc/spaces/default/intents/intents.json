@@ -1,0 +1,34 @@
+[
+  {
+    "uuid": "01a2544a-aa45-7c53-a654-064ce24f75e9",
+    "slug": "table-ordering-demo",
+    "dirName": "261208-table-ordering-demo",
+    "scope": "mvp",
+    "status": "complete",
+    "request": "657b228e"
+  },
+  {
+    "uuid": "01a25d94-ebaf-7dcc-85b3-fe791ee5db13",
+    "slug": "qr-localhost-link",
+    "dirName": "261210-qr-localhost-link",
+    "scope": "bugfix",
+    "status": "in-flight",
+    "request": "fde18d58"
+  },
+  {
+    "uuid": "01a25da3-3fe2-788a-9293-91030729cf9b",
+    "slug": "dish-image-upload",
+    "dirName": "261210-dish-image-upload",
+    "scope": "express",
+    "status": "in-flight",
+    "request": "b8d7850e"
+  },
+  {
+    "uuid": "01a25dcc-f71c-76ef-a0ce-f0350382bddc",
+    "slug": "kitchen-kanban-redesign",
+    "dirName": "261210-kitchen-kanban-redesign",
+    "scope": "express",
+    "status": "complete",
+    "request": "513e317e"
+  }
+]

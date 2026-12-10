@@ -1,0 +1,18 @@
+{
+  "stage": "functional-design",
+  "unit": "u6-checkout-complete",
+  "upstream_ids": ["AC6.1.1", "AC6.1.3", "AC6.1.2", "AC6.1.4", "AC6.1.5", "AC6.1.6", "AC6.1.7", "AC6.2.1", "AC6.2.2", "AC6.2.3", "AC6.2.4"],
+  "coverage": [
+    {"id": "AC6.1.1", "status": "OK", "target": "BR38.3, BR39.3, BR41.1; functional-spec.md Luồng 1"},
+    {"id": "AC6.1.3", "status": "OK", "target": "BR42.1, BR42.2; functional-spec.md Luồng 4"},
+    {"id": "AC6.1.2", "status": "OK", "target": "BR42.3, BR44.1; functional-spec.md Luồng 4"},
+    {"id": "AC6.1.4", "status": "OK", "target": "BR38.1; functional-spec.md Luồng 1 bước 6"},
+    {"id": "AC6.1.5", "status": "OK", "target": "BR41.1, BR41.2; functional-spec.md Luồng 5"},
+    {"id": "AC6.1.6", "status": "OK", "target": "BR38.3, BR41.1, BR42.1 (tổng và phạm vi phiên đúng); kịch bản ca đầy đủ chạy 3 lần là test của Code Generation/Build and Test, không có quy tắc riêng"},
+    {"id": "AC6.1.7", "status": "OK", "target": "BR39.1; bảng quyền thao tác trong functional-spec.md"},
+    {"id": "AC6.2.1", "status": "OK", "target": "BR40.1, BR40.2, BR40.3, BR43.2; functional-spec.md Luồng 2"},
+    {"id": "AC6.2.2", "status": "OK", "target": "BR40.4; functional-spec.md Luồng 2 bước 3"},
+    {"id": "AC6.2.3", "status": "OK", "target": "BR44.2; functional-spec.md Luồng 3; frontend-components.md useCheckout"},
+    {"id": "AC6.2.4", "status": "OK", "target": "BR39.3, BR44.3; functional-spec.md Luồng 3 bước 3"}
+  ]
+}

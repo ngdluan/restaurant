@@ -1,0 +1,14 @@
+# Environment variables that are NOT secret (shown in logs and docs, ignored by scan-secrets).
+# Every other variable in .env is treated as a secret value.
+PORT
+DATABASE_PATH
+UPLOADS_DIR
+PUBLIC_BASE_URL
+ALLOWED_ORIGINS
+TUNNEL_NAME
+LOG_LEVEL
+RECOMMENDATIONS_ENABLED
+ASSISTANT_ENABLED
+VITE_ASSISTANT_ENABLED
+DEEPSEEK_MODEL
+GOOGLE_MODEL

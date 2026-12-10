@@ -1,0 +1,36 @@
+{
+  "name": "table-ordering-demo",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "bun test packages/contracts/test packages/core/test packages/db/test packages/ui/test apps/server/test apps/web/test scripts/test",
+    "build": "turbo run build",
+    "verify": "bun run lint && bun run typecheck && bun run test && bun run build && bun scripts/scan-secrets.ts",
+    "dev": "bun --env-file=.env run apps/server/src/main.ts",
+    "demo": "bun scripts/demo.ts",
+    "db:migrate": "bun scripts/db-migrate.ts",
+    "db:generate": "drizzle-kit generate --config packages/db/drizzle.config.ts",
+    "seed": "bun scripts/seed.ts",
+    "reset-password": "bun scripts/reset-password.ts"
+  },
+  "dependencies": {
+    "@app/contracts": "workspace:*",
+    "@app/core": "workspace:*",
+    "@app/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "1.4.5",
+    "drizzle-kit": "0.31.11",
+    "turbo": "2.11.14",
+    "typescript": "7.0.2"
+  }
+}

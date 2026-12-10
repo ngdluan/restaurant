@@ -1,0 +1,11 @@
+{
+  "stage": "functional-design",
+  "unit": "u7-recommendations",
+  "upstream_ids": ["AC7.2.1", "AC7.2.2", "AC7.2.3", "AC7.2.4"],
+  "coverage": [
+    {"id": "AC7.2.1", "status": "OK", "target": "BR27.1, BR27.2, BR27.4, BR27.5; functional-spec.md Luồng 1"},
+    {"id": "AC7.2.2", "status": "OK", "target": "BR27.3, BR29.1 (dòng 'Suggested for you' ẩn khi không có Best Pick và Most Ordered); frontend-components.md; AC7.1.5 (Best Pick trong dòng này) cũng do BR29.1 phủ"},
+    {"id": "AC7.2.3", "status": "OK", "target": "BR28.1, BR28.2, BR29.2; functional-spec.md Luồng 2"},
+    {"id": "AC7.2.4", "status": "OK", "target": "BR28.3, BR28.4; functional-spec.md Luồng 2"}
+  ]
+}

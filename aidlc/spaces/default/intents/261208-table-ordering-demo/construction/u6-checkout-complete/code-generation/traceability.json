@@ -1,0 +1,134 @@
+{
+  "stage": "code-generation",
+  "unit": "u6-checkout-complete",
+  "upstream_ids": [
+    "NFR6.52", "NFR6.53", "NFR12.2",
+    "BR38.1", "BR38.2", "BR38.3", "BR39.1", "BR39.2", "BR39.3", "BR40.1", "BR40.2", "BR40.3", "BR40.4", "BR40.5",
+    "BR40.6", "BR41.1", "BR41.2", "BR41.3", "BR41.4", "BR42.1", "BR42.2", "BR42.3", "BR43.1", "BR43.2", "BR44.1",
+    "BR44.2", "BR44.3",
+    "NFR2.45", "NFR2.46", "NFR4.22", "NFR6.51", "NFR4.23", "NFR4.24", "NFR4.25", "NFR4.26",
+    "NFR5.8", "NFR5.9", "NFR14.35", "NFR14.36", "NFR14.37", "NFR14.38", "NFR14.39", "NFR2.44",
+    "NFR9.8", "NFR10.8", "NFR11.8", "NFR13.8", "NFR2.48", "NFR3.9",
+    "NFR8.25", "NFR8.26", "NFR8.27", "NFR15.4", "NFR1.2",
+    "AC6.2.1", "AC6.2.2", "AC6.2.3", "AC6.2.4", "FR5.7", "FR8.3", "FR8.6", "FR8.7"
+  ],
+  "coverage": [
+    { "id": "NFR6.52", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "NFR6.53", "status": "OK", "target": "packages/contracts/test/u6-contracts.test.ts" },
+    { "id": "NFR12.2", "status": "OK", "target": "packages/contracts/test/u6-contracts.test.ts" },
+    { "id": "BR38.1", "status": "OK", "target": "packages/core/test/checkout-decisions.test.ts" },
+    { "id": "BR38.2", "status": "OK", "target": "apps/web/test/m3.test.tsx" },
+    { "id": "BR38.3", "status": "OK", "target": "packages/core/test/checkout-decisions.test.ts" },
+    { "id": "BR39.1", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "BR39.2", "status": "OK", "target": "packages/core/test/checkout-decisions.test.ts" },
+    { "id": "BR39.3", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "BR40.1", "status": "OK", "target": "packages/core/test/checkout-decisions-kitchen.test.ts" },
+    { "id": "BR40.2", "status": "OK", "target": "packages/core/test/checkout-decisions-kitchen.test.ts" },
+    { "id": "BR40.3", "status": "OK", "target": "packages/core/test/checkout-decisions-kitchen.test.ts" },
+    { "id": "BR40.4", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "BR40.5", "status": "OK", "target": "packages/core/test/checkout-decisions.test.ts" },
+    { "id": "BR40.6", "status": "OK", "target": "packages/core/test/checkout-decisions.test.ts" },
+    { "id": "BR41.1", "status": "OK", "target": "packages/core/test/checkout-rollback.test.ts" },
+    { "id": "BR41.2", "status": "OK", "target": "packages/core/test/checkout-rollback.test.ts" },
+    { "id": "BR41.3", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "BR41.4", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "BR42.1", "status": "OK", "target": "apps/server/test/after-checkout-matrix.test.ts" },
+    { "id": "BR42.2", "status": "OK", "target": "apps/server/test/after-checkout-matrix.test.ts" },
+    {
+      "id": "BR42.3",
+      "status": "Deferred",
+      "reason": "Phía máy chủ có test (SSE session.closed trong e2e/shift, 409 SESSION_CLOSED ở mọi route); phần điều hướng /c6?reason=closed của client không có test mới vì chưa có DOM hay hook runner (U4 phủ từng phần). Kiểm tay bước 4 trong code-summary.md.",
+      "target": "apps/server/test/e2e/shift.test.ts"
+    },
+    { "id": "BR43.1", "status": "OK", "target": "apps/server/test/after-checkout-matrix.test.ts" },
+    { "id": "BR43.2", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "BR44.1", "status": "OK", "target": "packages/core/test/checkout-decisions.test.ts" },
+    {
+      "id": "BR44.2",
+      "status": "Deferred",
+      "reason": "reconcileChoices và hiển thị thẻ Served just now, Banner Order changed có test thuần và render; việc tải lại sau 300 ms theo sự kiện và chuyển sang Checked out nằm trong useCheckout, chỉ qua typecheck và build (chưa có test hook).",
+      "target": "apps/web/test/m3.test.tsx"
+    },
+    { "id": "BR44.3", "status": "OK", "target": "apps/web/test/m3.test.tsx" },
+    { "id": "NFR2.45", "status": "OK", "target": "packages/core/test/checkout-decisions-kitchen.test.ts", "note": "một lần toView cho cả lô; chưa đo thời gian" },
+    { "id": "NFR2.46", "status": "OK", "target": "packages/core/test/checkout-decisions-kitchen.test.ts" },
+    { "id": "NFR4.22", "status": "OK", "target": "packages/core/test/checkout-rollback.test.ts" },
+    { "id": "NFR6.51", "status": "OK", "target": "packages/core/test/checkout-decisions-kitchen.test.ts" },
+    { "id": "NFR4.23", "status": "OK", "target": "packages/core/test/checkout-decisions.test.ts" },
+    { "id": "NFR4.24", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "NFR4.25", "status": "OK", "target": "packages/core/test/checkout-rollback.test.ts" },
+    { "id": "NFR4.26", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "NFR5.8", "status": "OK", "target": "apps/server/test/after-checkout-matrix.test.ts" },
+    { "id": "NFR5.9", "status": "OK", "target": "apps/server/test/checkout-race.test.ts" },
+    {
+      "id": "NFR14.35",
+      "status": "OK",
+      "target": "scripts/test/db-migrate.test.ts",
+      "note": "không đổi lược đồ, không migration; test db-migrate của U1 vẫn xanh"
+    },
+    { "id": "NFR14.36", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    {
+      "id": "NFR14.37",
+      "status": "OK",
+      "target": "apps/server/test/checkout-routes.test.ts",
+      "note": "Bước 7(a): dòng log session.closed {sessionId, reason, listeners} ở apps/server/src/realtime/index.ts, test bắt dòng log"
+    },
+    { "id": "NFR14.38", "status": "OK", "target": "apps/server/test/after-checkout-matrix.test.ts" },
+    {
+      "id": "NFR14.39",
+      "status": "Deferred",
+      "reason": "Các câu lệnh jq và latency-report ghi trong monitoring-design.md; chạy tay trên log thật.",
+      "target": "scripts/latency-report.ts"
+    },
+    {
+      "id": "NFR2.44",
+      "status": "Deferred",
+      "reason": "Không có test đo thời gian checkout (<= 400 ms) và preview (<= 150 ms); đo tay bằng load-demo (checkoutRound) và latency-report.",
+      "target": "scripts/load-demo.ts"
+    },
+    { "id": "NFR9.8", "status": "OK", "target": "apps/web/test/m3.test.tsx" },
+    { "id": "NFR10.8", "status": "OK", "target": "apps/web/test/m3.test.tsx" },
+    {
+      "id": "NFR11.8",
+      "status": "Deferred",
+      "reason": "Hiển thị trên Chrome/Edge máy tính và 768 px cần trình duyệt thật; kiểm tay.",
+      "target": "apps/web/src/routes/_staff.m3.$sessionId.tsx"
+    },
+    { "id": "NFR13.8", "status": "OK", "target": "apps/web/test/m3.test.tsx" },
+    { "id": "NFR2.48", "status": "OK", "target": "apps/web/test/m3.test.tsx" },
+    { "id": "NFR3.9", "status": "OK", "target": "apps/server/test/e2e/shift.test.ts" },
+    {
+      "id": "NFR8.25",
+      "status": "Deferred",
+      "reason": "Chưa có test dữ liệu phóng to (60 dòng món, 20 món chưa phục vụ, 5 yêu cầu chờ); load-demo có kịch bản checkout nhưng chưa chạy với máy chủ thật.",
+      "target": "scripts/load-demo.ts"
+    },
+    {
+      "id": "NFR8.26",
+      "status": "Deferred",
+      "reason": "Chưa test 60 người nghe SSE khi đóng phiên; e2e/shift kiểm session.closed đến thiết bị và bếp.",
+      "target": "apps/server/test/e2e/shift.test.ts"
+    },
+    {
+      "id": "NFR8.27",
+      "status": "Deferred",
+      "reason": "load-demo (checkoutRound) thêm phiên không đơn, Take away cộng Cancel, yêu cầu hủy chờ, món Take away làm tiếp sau khi đóng; chưa chạy hai lần với máy chủ thật (cần .env). demo.ts chỉ in dòng chỉ tới mẫu seed bàn 2.",
+      "target": "scripts/load-demo.ts"
+    },
+    { "id": "NFR15.4", "status": "OK", "target": "apps/server/test/checkout-race.test.ts" },
+    { "id": "NFR1.2", "status": "OK", "target": "apps/server/test/e2e/shift.test.ts" },
+    { "id": "AC6.2.1", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "AC6.2.2", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    {
+      "id": "AC6.2.3",
+      "status": "OK",
+      "target": "apps/server/test/checkout-routes.test.ts",
+      "note": "Test phía máy chủ: món bếp vừa chuyển Served rời danh sách món chưa phục vụ ở preview kế tiếp. Phần M3 tự tải lại sau 300 ms nằm trong hook useCheckout, chưa có test hook hay trình duyệt (xem BR44.2 Deferred)."
+    },
+    { "id": "AC6.2.4", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "FR5.7", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "FR8.3", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "FR8.6", "status": "OK", "target": "apps/server/test/checkout-routes.test.ts" },
+    { "id": "FR8.7", "status": "OK", "target": "apps/server/test/after-checkout-matrix.test.ts" }
+  ]
+}

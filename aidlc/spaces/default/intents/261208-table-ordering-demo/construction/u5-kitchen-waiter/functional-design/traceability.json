@@ -1,0 +1,52 @@
+{
+  "stage": "functional-design",
+  "unit": "u5-kitchen-waiter",
+  "upstream_ids": [
+    "AC1.1.1", "AC1.1.2", "AC1.1.3", "AC1.1.4", "AC1.1.5",
+    "AC4.1.1", "AC4.1.2", "AC4.1.3", "AC4.1.4", "AC4.1.5", "AC4.1.6", "AC4.1.7", "AC4.1.8",
+    "AC4.2.1", "AC4.2.2", "AC4.2.3", "AC4.2.4", "AC4.2.5",
+    "AC5.1.1", "AC5.1.2", "AC5.1.3", "AC5.1.4", "AC5.1.5",
+    "AC5.2.1", "AC5.2.2", "AC5.2.3", "AC5.2.4",
+    "AC5.3.1", "AC5.3.2"
+  ],
+  "coverage": [
+    {"id": "AC1.1.1", "status": "N/A", "target": "u1-walking-skeleton: đăng nhập và trang đích theo vai trò là Skeleton của U1; U5 chỉ làm đầy đủ nội dung K1 và W1 (frontend-components.md)"},
+    {"id": "AC1.1.2", "status": "N/A", "target": "u1-walking-skeleton: thông báo đăng nhập sai là Skeleton của U1; U5 không có đường đăng nhập"},
+    {"id": "AC1.1.3", "status": "OK", "target": "BR23.1, BR23.3, BR24.1, BR25.3; bảng quyền thao tác trong functional-spec.md (mọi ô '-' bị 403 ở ba route mới)"},
+    {"id": "AC1.1.4", "status": "N/A", "target": "u1-walking-skeleton: hộp thoại hết phiên đăng nhập có sẵn từ U1 (session-expired-dialog); K1 và W1 dùng lại"},
+    {"id": "AC1.1.5", "status": "N/A", "target": "u1-walking-skeleton: vai trò đọc lại trong writeTx ở ApiLayer (BR11.5); ba route mới của U5 đi qua cùng pipeline"},
+    {"id": "AC4.1.1", "status": "N/A", "target": "u1-walking-skeleton: thẻ mới ở cột New là Skeleton của U1; U5 thêm vòng sáng 5 giây ở frontend-components.md (TicketCard)"},
+    {"id": "AC4.1.2", "status": "OK", "target": "BR26.1, BR26.2; BR6.3 của U1 cho quy tắc cột thấp nhất"},
+    {"id": "AC4.1.3", "status": "N/A", "target": "u1-walking-skeleton: Ready -> Served là Skeleton của U1 (advance); U5 thêm Mark served ở W1 (BR26.6)"},
+    {"id": "AC4.1.4", "status": "OK", "target": "BR24.2 (Approve làm thẻ biến mất khi mọi món Cancelled); BR6.3 của U1"},
+    {"id": "AC4.1.5", "status": "OK", "target": "BR26.3; BR6.4 của U1"},
+    {"id": "AC4.1.6", "status": "OK", "target": "BR26.1, BR26.2, BR25.3"},
+    {"id": "AC4.1.7", "status": "OK", "target": "BR24.1, BR24.2, BR24.3, BR26.5, BR25.3"},
+    {"id": "AC4.1.8", "status": "OK", "target": "BR24.2, BR24.4, BR23.6"},
+    {"id": "AC4.2.1", "status": "OK", "target": "BR23.1, BR23.2"},
+    {"id": "AC4.2.2", "status": "OK", "target": "BR23.1, BR26.7"},
+    {"id": "AC4.2.3", "status": "OK", "target": "BR23.3"},
+    {"id": "AC4.2.4", "status": "OK", "target": "BR23.4, BR26.4"},
+    {"id": "AC4.2.5", "status": "OK", "target": "BR23.5, BR23.7"},
+    {"id": "AC5.1.1", "status": "OK", "target": "BR26.7, BR26.9"},
+    {"id": "AC5.1.2", "status": "OK", "target": "BR26.9"},
+    {"id": "AC5.1.3", "status": "OK", "target": "BR26.9"},
+    {"id": "AC5.1.4", "status": "OK", "target": "BR26.9, BR25.2"},
+    {"id": "AC5.1.5", "status": "OK", "target": "BR26.9"},
+    {"id": "AC5.2.1", "status": "OK", "target": "BR26.6"},
+    {"id": "AC5.2.2", "status": "OK", "target": "BR26.8 (phần W1 gọi API); hiển thị mờ trên menu khách là của U3 (BR15–BR18)"},
+    {"id": "AC5.2.3", "status": "OK", "target": "BR25.1, BR25.2, BR26.7"},
+    {"id": "AC5.2.4", "status": "OK", "target": "BR26.8"},
+    {"id": "AC5.3.1", "status": "N/A", "target": "W2 là Could và hoãn (BR26.11); đặt hộ đủ ở W1 (BR26.9)"},
+    {"id": "AC5.3.2", "status": "N/A", "target": "W2 là Could và hoãn (BR26.11)"}
+  ],
+  "reverse": [
+    {"id": "BR23.2", "status": "N/A", "target": "món không có bước lùi: FR5.4 và FR5.6, không có AC riêng"},
+    {"id": "BR23.6", "status": "OK", "target": "AC4.1.8"},
+    {"id": "BR24.4", "status": "OK", "target": "AC4.1.8"},
+    {"id": "BR24.5", "status": "N/A", "target": "yêu cầu đã đóng: U4 BR21.8 và mục bàn giao điểm 4, không có AC riêng"},
+    {"id": "BR24.6", "status": "N/A", "target": "FR7.5 và FR8.5, không có AC riêng"},
+    {"id": "BR24.7", "status": "N/A", "target": "kiểm thân lệnh: contract-summary.md, không có AC riêng"},
+    {"id": "BR26.10", "status": "N/A", "target": "ghép chung realtime: AC4.3.1 và AC4.3.2 là Skeleton của U1; AC4.3.3 đo ở NFR Requirements"}
+  ]
+}

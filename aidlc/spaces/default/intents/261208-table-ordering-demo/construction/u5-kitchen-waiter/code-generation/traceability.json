@@ -1,0 +1,775 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-kitchen-waiter",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.1.4",
+    "AC1.1.5",
+    "AC4.1.1",
+    "AC4.1.2",
+    "AC4.1.3",
+    "AC4.1.4",
+    "AC4.1.5",
+    "AC4.1.6",
+    "AC4.1.7",
+    "AC4.1.8",
+    "AC4.2.1",
+    "AC4.2.2",
+    "AC4.2.3",
+    "AC4.2.4",
+    "AC4.2.5",
+    "AC5.1.1",
+    "AC5.1.2",
+    "AC5.1.3",
+    "AC5.1.4",
+    "AC5.1.5",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC5.2.3",
+    "AC5.2.4",
+    "AC5.3.1",
+    "AC5.3.2",
+    "NFR2.1",
+    "NFR2.21",
+    "NFR2.4",
+    "NFR2.22",
+    "NFR2.2",
+    "NFR2.23",
+    "NFR2.24",
+    "NFR2.25",
+    "NFR2.26",
+    "NFR2.17",
+    "NFR2.27",
+    "NFR2.28",
+    "NFR2.3",
+    "NFR6.1",
+    "NFR6.28",
+    "NFR7.1",
+    "NFR7.6",
+    "NFR6.29",
+    "NFR5.1",
+    "NFR6.30",
+    "NFR6.31",
+    "NFR6.32",
+    "NFR6.26",
+    "NFR6.33",
+    "NFR6.34",
+    "NFR5.4",
+    "NFR6.35",
+    "NFR7.7",
+    "NFR8.1",
+    "NFR8.12",
+    "NFR8.13",
+    "NFR8.14",
+    "NFR8.11",
+    "NFR8.15",
+    "NFR3.1",
+    "NFR3.4",
+    "NFR4.1",
+    "NFR4.11",
+    "NFR14.1",
+    "NFR14.20",
+    "NFR3.5",
+    "NFR3.6",
+    "NFR4.12",
+    "NFR4.2",
+    "NFR4.13",
+    "NFR4.14",
+    "NFR4.15",
+    "NFR5.5",
+    "NFR14.21",
+    "NFR14.2",
+    "BR6.1",
+    "BR6.6",
+    "BR8.5",
+    "BR9.1",
+    "BR22.7",
+    "BR23.1",
+    "BR6.5",
+    "BR23.2",
+    "BR23.3",
+    "BR23.4",
+    "BR6.2",
+    "BR23.5",
+    "BR21.6",
+    "BR23.6",
+    "BR21.2",
+    "BR21.9",
+    "BR23.7",
+    "BR24.1",
+    "BR24.6",
+    "BR24.2",
+    "BR5.3",
+    "BR6.3",
+    "BR24.3",
+    "BR21.5",
+    "BR24.4",
+    "BR24.5",
+    "BR26.4",
+    "BR21.8",
+    "BR22.6",
+    "BR24.7",
+    "BR25.1",
+    "BR25.2",
+    "BR25.3",
+    "BR26.1",
+    "BR26.2",
+    "BR26.3",
+    "BR6.4",
+    "BR26.5",
+    "BR26.6",
+    "BR26.7",
+    "BR21.10",
+    "BR7.2",
+    "BR26.8",
+    "BR26.9",
+    "BR20.2",
+    "BR22.3",
+    "BR26.10",
+    "BR26.11"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "AC1.1.2",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "AC1.1.3",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "AC1.1.4",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "AC1.1.5",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "AC4.1.1",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.1.2",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.1.3",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.1.4",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.1.5",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.1.6",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.1.7",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.1.8",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.2.1",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.2.2",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.2.3",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.2.4",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC4.2.5",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "AC5.1.1",
+      "status": "OK",
+      "target": "apps/web/test/ordering-for.test.tsx"
+    },
+    {
+      "id": "AC5.1.2",
+      "status": "OK",
+      "target": "apps/web/test/ordering-for.test.tsx"
+    },
+    {
+      "id": "AC5.1.3",
+      "status": "OK",
+      "target": "apps/web/test/ordering-for.test.tsx"
+    },
+    {
+      "id": "AC5.1.4",
+      "status": "OK",
+      "target": "apps/web/test/ordering-for.test.tsx"
+    },
+    {
+      "id": "AC5.1.5",
+      "status": "OK",
+      "target": "apps/web/test/ordering-for.test.tsx"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "AC5.2.2",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "AC5.2.3",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "AC5.2.4",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "AC5.3.1",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "AC5.3.2",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.21",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.22",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.23",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.24",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.25",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.26",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.17",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.27",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.28",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "apps/server/test/u5-perf.test.ts"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR6.28",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR6.29",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR6.30",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR6.31",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR6.32",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-rate-limit.test.ts"
+    },
+    {
+      "id": "NFR6.26",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR6.33",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "NFR6.34",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR6.35",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "NFR7.7",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "Deferred",
+      "reason": "Do bằng tay (bun scripts/load-demo.ts với server chạy thật); kịch bản đã viết nhưng không chạy trong verify.",
+      "target": "scripts/load-demo.ts"
+    },
+    {
+      "id": "NFR8.12",
+      "status": "Deferred",
+      "reason": "Do bằng tay (bun scripts/load-demo.ts với server chạy thật); kịch bản đã viết nhưng không chạy trong verify.",
+      "target": "scripts/load-demo.ts"
+    },
+    {
+      "id": "NFR8.13",
+      "status": "Deferred",
+      "reason": "Do bằng tay (bun scripts/load-demo.ts với server chạy thật); kịch bản đã viết nhưng không chạy trong verify.",
+      "target": "scripts/load-demo.ts"
+    },
+    {
+      "id": "NFR8.14",
+      "status": "Deferred",
+      "reason": "Do bằng tay (bun scripts/load-demo.ts với server chạy thật); kịch bản đã viết nhưng không chạy trong verify.",
+      "target": "scripts/load-demo.ts"
+    },
+    {
+      "id": "NFR8.11",
+      "status": "Deferred",
+      "reason": "Do bằng tay (bun scripts/load-demo.ts với server chạy thật); kịch bản đã viết nhưng không chạy trong verify.",
+      "target": "scripts/load-demo.ts"
+    },
+    {
+      "id": "NFR8.15",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-sample.test.ts"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR14.1",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR14.20",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR3.6",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR4.12",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR4.13",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR4.14",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR4.15",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-sse.test.ts"
+    },
+    {
+      "id": "NFR14.21",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "NFR14.2",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "BR6.1",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR6.6",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR8.5",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR9.1",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR22.7",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR23.1",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-revert-remake.test.ts"
+    },
+    {
+      "id": "BR6.5",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR23.2",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-revert-remake.test.ts"
+    },
+    {
+      "id": "BR23.3",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-revert-remake.test.ts"
+    },
+    {
+      "id": "BR23.4",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-revert-remake.test.ts"
+    },
+    {
+      "id": "BR6.2",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR23.5",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-revert-remake.test.ts"
+    },
+    {
+      "id": "BR21.6",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR23.6",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-revert-remake.test.ts"
+    },
+    {
+      "id": "BR21.2",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR21.9",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR23.7",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-revert-remake.test.ts"
+    },
+    {
+      "id": "BR24.1",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-decide.test.ts"
+    },
+    {
+      "id": "BR24.6",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-decide.test.ts"
+    },
+    {
+      "id": "BR24.2",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-decide.test.ts"
+    },
+    {
+      "id": "BR5.3",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR6.3",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR24.3",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-decide.test.ts"
+    },
+    {
+      "id": "BR21.5",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR24.4",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-decide.test.ts"
+    },
+    {
+      "id": "BR24.5",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-decide.test.ts"
+    },
+    {
+      "id": "BR26.4",
+      "status": "OK",
+      "target": "apps/web/test/u5-merge.test.ts"
+    },
+    {
+      "id": "BR21.8",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR22.6",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR24.7",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-decide.test.ts"
+    },
+    {
+      "id": "BR25.1",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-board-takeaway.test.ts"
+    },
+    {
+      "id": "BR25.2",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-board-takeaway.test.ts"
+    },
+    {
+      "id": "BR25.3",
+      "status": "OK",
+      "target": "packages/core/test/kitchen-board-takeaway.test.ts"
+    },
+    {
+      "id": "BR26.1",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "BR26.2",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "BR26.3",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "BR6.4",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR26.5",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "BR26.6",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "BR26.7",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "BR21.10",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR7.2",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-routes.test.ts"
+    },
+    {
+      "id": "BR26.8",
+      "status": "OK",
+      "target": "apps/web/test/w1.test.tsx"
+    },
+    {
+      "id": "BR26.9",
+      "status": "OK",
+      "target": "apps/web/test/ordering-for.test.tsx"
+    },
+    {
+      "id": "BR20.2",
+      "status": "OK",
+      "target": "apps/server/test/cart-routes.test.ts"
+    },
+    {
+      "id": "BR22.3",
+      "status": "OK",
+      "target": "apps/server/test/kitchen-cancel.test.ts"
+    },
+    {
+      "id": "BR26.10",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    },
+    {
+      "id": "BR26.11",
+      "status": "OK",
+      "target": "apps/web/test/k1.test.tsx"
+    }
+  ]
+}

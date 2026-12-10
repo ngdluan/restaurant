@@ -1,0 +1,23 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u4-sessions-cart",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13", "NFR14", "NFR15", "NFR16"],
+  "coverage": [
+    {"id": "NFR1", "status": "N/A", "target": "the shift scenario is verified in u1-walking-skeleton (NFR1.1); U4 adds no step to it"},
+    {"id": "NFR2", "status": "OK", "target": "NFR2.16, NFR2.17, NFR2.18, NFR2.19, NFR2.20, NFR2.21"},
+    {"id": "NFR3", "status": "OK", "target": "NFR3.4"},
+    {"id": "NFR4", "status": "OK", "target": "NFR4.9, NFR4.10, NFR4.11"},
+    {"id": "NFR5", "status": "OK", "target": "NFR5.4"},
+    {"id": "NFR6", "status": "OK", "target": "NFR6.23, NFR6.24, NFR6.25, NFR6.26, NFR6.27, NFR6.28"},
+    {"id": "NFR7", "status": "OK", "target": "NFR7.6"},
+    {"id": "NFR8", "status": "OK", "target": "NFR8.10, NFR8.11, NFR8.12"},
+    {"id": "NFR9", "status": "OK", "target": "NFR9.4"},
+    {"id": "NFR10", "status": "OK", "target": "NFR10.4"},
+    {"id": "NFR11", "status": "OK", "target": "NFR11.4"},
+    {"id": "NFR12", "status": "N/A", "target": "AI is owned by u8-ai-assistant; U4 has no AI behaviour"},
+    {"id": "NFR13", "status": "OK", "target": "NFR13.4"},
+    {"id": "NFR14", "status": "OK", "target": "NFR14.17, NFR14.18, NFR14.19, NFR14.20"},
+    {"id": "NFR15", "status": "N/A", "target": "the verify chain is set up in u1-walking-skeleton (NFR15.1); U4 tests join it without a new requirement"},
+    {"id": "NFR16", "status": "N/A", "target": "the four spikes belong to u1-walking-skeleton (NFR16.1)"}
+  ]
+}

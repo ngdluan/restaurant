@@ -1,0 +1,302 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-menu-catalog",
+  "upstream_ids": [
+    "NFR2.10",
+    "NFR2.15",
+    "NFR8.7",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.4",
+    "NFR2.7",
+    "NFR13.3",
+    "NFR2.11",
+    "NFR2.12",
+    "NFR2.13",
+    "NFR2.14",
+    "NFR14.12",
+    "NFR14.5",
+    "NFR6.17",
+    "NFR6.22",
+    "NFR7.5",
+    "NFR5.1",
+    "NFR6.20",
+    "NFR6.16",
+    "NFR6.18",
+    "NFR6.14",
+    "NFR6.19",
+    "NFR6.15",
+    "NFR6.21",
+    "NFR8.9",
+    "NFR8.1",
+    "NFR8.6",
+    "NFR8.8",
+    "NFR3.3",
+    "NFR4.6",
+    "NFR4.8",
+    "NFR5.3",
+    "NFR14.11",
+    "NFR4.1",
+    "NFR3.1",
+    "NFR3.2",
+    "NFR4.7",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR4.2",
+    "NFR5.2",
+    "NFR14.7",
+    "NFR14.1",
+    "NFR14.2",
+    "NFR14.13",
+    "NFR9.3",
+    "NFR10.3",
+    "NFR11.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: p95 GET /menu 200 món ≤ 300 ms; cicd-pipeline.md Kiểm tra tay"
+    },
+    {
+      "id": "NFR2.15",
+      "status": "OK",
+      "target": "cicd-pipeline.md Cổng trước commit: e2e U1 và U2 chạy lại; Kiểm tra tay: latency-report"
+    },
+    {
+      "id": "NFR8.7",
+      "status": "N/A",
+      "target": "Menu 200 món dùng được là tính chất của giao diện và truy vấn, không cần tài nguyên hạ tầng; kiểm tay ở cicd-pipeline.md"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: p95 route U1 và U2 sau thay đổi, latency-report"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: p95 route U1 sau thay đổi và GET /menu; cicd-pipeline.md Kiểm tra tay: latency-report"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "N/A",
+      "target": "Chi phí argon2id của tạo tài khoản là mục tiêu U2, U3 không thêm route đăng nhập hay mật khẩu; không có hạ tầng"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: p95 GET /uploads; infrastructure-specification.md Tunnel Cloudflare: header Cache-Control immutable và nosniff dùng chung với logo"
+    },
+    {
+      "id": "NFR13.3",
+      "status": "N/A",
+      "target": "Định dạng tiền và UTC là mã ứng dụng; không có hạ tầng"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: p95 route quản trị nhỏ ≤ 300 ms, đo bằng latency-report"
+    },
+    {
+      "id": "NFR2.12",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: p95 PUT ảnh 5 MB ≤ 3 giây; infrastructure-specification.md Tunnel Cloudflare: thân 5 MB qua tunnel"
+    },
+    {
+      "id": "NFR2.13",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: p95 GET /uploads ảnh món ≤ 200 ms; infrastructure-specification.md Tunnel Cloudflare: lưu đệm ở edge, header immutable"
+    },
+    {
+      "id": "NFR2.14",
+      "status": "N/A",
+      "target": "Thuộc cách dựng thẻ C1 (loading=lazy, kích thước cố định) trong giao diện; không cần tài nguyên hạ tầng, kiểm bằng test render và kiểm tay ở cicd-pipeline.md"
+    },
+    {
+      "id": "NFR14.12",
+      "status": "OK",
+      "target": "infrastructure-specification.md Dung lượng và vận hành data/uploads/: sao lưu SQLite không kèm uploads, lệnh chép tay, khôi phục; Deployment: Cần đổi script sao lưu? Không"
+    },
+    {
+      "id": "NFR14.5",
+      "status": "OK",
+      "target": "monitoring-design.md Logs & Tracing: dòng request có route, status, durationMs, errorCode; lệnh jq"
+    },
+    {
+      "id": "NFR6.17",
+      "status": "N/A",
+      "target": "Phân quyền route admin là bảng x-roles trong mã; không có tài nguyên hạ tầng"
+    },
+    {
+      "id": "NFR6.22",
+      "status": "N/A",
+      "target": "Kiểm giá, kcal, tên ở máy chủ là mã ứng dụng; không có hạ tầng"
+    },
+    {
+      "id": "NFR7.5",
+      "status": "OK",
+      "target": "infrastructure-specification.md Biến môi trường: không thêm biến; Cấu trúc thư mục: data/uploads/ không vào git; cicd-pipeline.md Bí mật trong quy trình"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "N/A",
+      "target": "Phân quyền theo vai trò là logic ứng dụng của U1; không có tài nguyên hạ tầng"
+    },
+    {
+      "id": "NFR6.20",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment Resource sizing: HARD_BODY_CAP 4 MB thành 6 MB, BODY_LIMITS; Tunnel Cloudflare: thân 5 MB; cicd-pipeline.md test giới hạn thân"
+    },
+    {
+      "id": "NFR6.16",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment Resource sizing: HARD_BODY_CAP 6 MB, BODY_LIMITS ảnh 5 MB + 64 KB"
+    },
+    {
+      "id": "NFR6.18",
+      "status": "OK",
+      "target": "infrastructure-specification.md Infrastructure Services: không dùng công cụ xử lý ảnh, ảnh phục vụ nguyên byte; Storage: tên file dish-<32 hex>"
+    },
+    {
+      "id": "NFR6.14",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment Storage: file ảnh món trong data/uploads/, tên ngẫu nhiên; Shared Infrastructure: tiền tố trong UPLOAD_PREFIXES"
+    },
+    {
+      "id": "NFR6.19",
+      "status": "OK",
+      "target": "infrastructure-specification.md Shared Infrastructure: UPLOAD_EXTENSIONS theo tiền tố (dish không nhận svg); cicd-pipeline.md Cổng trước commit: test GET /uploads"
+    },
+    {
+      "id": "NFR6.15",
+      "status": "N/A",
+      "target": "Header an toàn và mẫu tên file là mã máy chủ; tunnel Cloudflare không thêm cấu hình"
+    },
+    {
+      "id": "NFR6.21",
+      "status": "N/A",
+      "target": "Thoát ký tự là hành vi React trong giao diện; kiểm bằng test quét mã nguồn ở cicd-pipeline.md Cổng trước commit"
+    },
+    {
+      "id": "NFR8.9",
+      "status": "OK",
+      "target": "infrastructure-specification.md Dung lượng và vận hành data/uploads/: tới 1 GB, lệnh du/df/ls, cách dọn, nhắc chép khi chuyển máy; monitoring-design.md Metrics: dung lượng uploads"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "N/A",
+      "target": "Quy mô 20 bàn, 40 phiên, 60 thiết bị, 200 món không cần tài nguyên hạ tầng mới; một tiến trình và SQLite như U1"
+    },
+    {
+      "id": "NFR8.6",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment Storage và Dung lượng và vận hành data/uploads/: một thư mục, không có dịch vụ lưu trữ riêng"
+    },
+    {
+      "id": "NFR8.8",
+      "status": "N/A",
+      "target": "Dữ liệu mẫu phóng to là việc của seed và load-demo trong mã; kiểm ở cicd-pipeline.md Phát hành bước 6"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "infrastructure-specification.md Infrastructure Services: Bus sự kiện + SSE (dish.availability_changed); monitoring-design.md SLIs: ≤ 2 giây"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "N/A",
+      "target": "Tính nguyên tử trong writeTx là mã ứng dụng; SQLite không đổi cấu hình"
+    },
+    {
+      "id": "NFR4.8",
+      "status": "N/A",
+      "target": "Idempotency và PUT/DELETE gửi lại là logic ứng dụng; test ghi ở cicd-pipeline.md"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "N/A",
+      "target": "Quyền đọc lại trong writeTx là mã ứng dụng; không có hạ tầng"
+    },
+    {
+      "id": "NFR14.11",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment Migration (0002); cicd-pipeline.md Phát hành và Quay lui; monitoring-design.md Alerts: name_keys.conflict"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "N/A",
+      "target": "Giao dịch SQLite của U1 giữ nguyên; không có hạ tầng mới"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "N/A",
+      "target": "Mục tiêu độ trễ SSE của U1 không đổi; bus sự kiện trong tiến trình, không có hạ tầng mới (infrastructure-specification.md Bus sự kiện + SSE)"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "N/A",
+      "target": "Mục tiêu SSE của U1 không đổi; không có hạ tầng mới"
+    },
+    {
+      "id": "NFR4.7",
+      "status": "OK",
+      "target": "infrastructure-specification.md Dung lượng và vận hành data/uploads/: purgeOrphans theo tiền tố dish- khi khởi động; monitoring-design.md Alerts: uploads.purged"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "N/A",
+      "target": "Ảnh ba pha là logic ứng dụng của U2 dùng chung; hạ tầng liên quan là data/uploads/ (infrastructure-specification.md Infrastructure Services)"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "N/A",
+      "target": "Logic ứng dụng của U2; không có hạ tầng mới"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "N/A",
+      "target": "Idempotency là logic ứng dụng của U1; U3 chỉ thêm test ở cicd-pipeline.md"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "N/A",
+      "target": "Thu hồi quyền SSE là cơ chế ứng dụng của U2; không có hạ tầng mới"
+    },
+    {
+      "id": "NFR14.7",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment Migration: kiểm trùng trước sao lưu, ensureNameKeys mỗi lần; cicd-pipeline.md Phát hành bước 3 và 4"
+    },
+    {
+      "id": "NFR14.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md Phát hành: sao lưu VACUUM INTO trước migration 0002; Quay lui"
+    },
+    {
+      "id": "NFR14.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md Deployment Migration và Sao lưu; cicd-pipeline.md Phát hành bước 3, Quay lui"
+    },
+    {
+      "id": "NFR14.13",
+      "status": "OK",
+      "target": "monitoring-design.md Logs & Tracing: tên admin.action của U3 và lệnh jq; Metrics: một dòng mỗi thao tác"
+    },
+    {
+      "id": "NFR9.3",
+      "status": "N/A",
+      "target": "Hiển thị trên thiết bị là việc của giao diện; kiểm tay ở cicd-pipeline.md Kiểm tra tay"
+    },
+    {
+      "id": "NFR10.3",
+      "status": "N/A",
+      "target": "Nhãn và thuộc tính truy cập là việc của giao diện; kiểm tay ở cicd-pipeline.md"
+    },
+    {
+      "id": "NFR11.3",
+      "status": "N/A",
+      "target": "Tương thích trình duyệt là việc của giao diện; kiểm tay ở cicd-pipeline.md"
+    }
+  ]
+}

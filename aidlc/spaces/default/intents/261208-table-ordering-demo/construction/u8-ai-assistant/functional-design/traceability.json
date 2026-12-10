@@ -1,0 +1,21 @@
+{
+  "stage": "functional-design",
+  "unit": "u8-ai-assistant",
+  "upstream_ids": ["AC9.1.1","AC9.1.2","AC9.1.3","AC9.1.4","AC9.1.5","AC9.1.6","AC9.1.7","AC9.1.8","AC9.1.9","AC9.2.1","AC9.2.2","AC9.3.1","AC9.3.2","AC9.3.3"],
+  "coverage": [
+    {"id": "AC9.1.1", "status": "OK", "target": "BR31.1, BR33.2, BR36.1; functional-spec.md Luồng 1; frontend-components.md SuggestionCard"},
+    {"id": "AC9.1.2", "status": "OK", "target": "BR33.4, BR36.2; functional-spec.md Luồng 1 bước 10"},
+    {"id": "AC9.1.3", "status": "OK", "target": "BR32.1, BR36.3; functional-spec.md Luồng 2"},
+    {"id": "AC9.1.4", "status": "OK", "target": "BR32.2, BR30.5, BR37.1; functional-spec.md Luồng 2"},
+    {"id": "AC9.1.5", "status": "OK", "target": "BR31.3, BR33.4, BR34.2, BR34.3, BR34.4; functional-spec.md Luồng 3"},
+    {"id": "AC9.1.6", "status": "OK", "target": "BR34.1; functional-spec.md Luồng 3"},
+    {"id": "AC9.1.7", "status": "OK", "target": "BR33.1, BR33.2"},
+    {"id": "AC9.1.8", "status": "OK", "target": "BR30.3, BR30.4"},
+    {"id": "AC9.1.9", "status": "OK", "target": "BR37.2, BR37.3; khóa chỉ ở máy chủ, không trong AppConfig hay gói web"},
+    {"id": "AC9.2.1", "status": "OK", "target": "BR36.4; functional-spec.md Luồng 4; frontend-components.md VoiceButton (Could)"},
+    {"id": "AC9.2.2", "status": "OK", "target": "BR36.4; frontend-components.md bảng trạng thái (Could)"},
+    {"id": "AC9.3.1", "status": "OK", "target": "BR35.2, BR35.3, BR36.5; functional-spec.md Luồng 5 (Could)"},
+    {"id": "AC9.3.2", "status": "OK", "target": "BR35.1, BR36.5: route không ghi, chỉ Save mới tạo món (Could)"},
+    {"id": "AC9.3.3", "status": "OK", "target": "BR35.4, BR36.5: lỗi giữ nguyên các ô đã nhập (Could)"}
+  ]
+}

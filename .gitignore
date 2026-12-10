@@ -29,6 +29,12 @@ blob-report/
 .env.*
 !.env.example
 
+# U1 runtime data, backups and demo logs (never committed: project.md, NFR7.1)
+.env
+data/
+backups/
+logs/
+
 # Logs and process files
 *.log
 *.pid

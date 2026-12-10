@@ -1,0 +1,23 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u5-kitchen-waiter",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13", "NFR14", "NFR15", "NFR16"],
+  "coverage": [
+    {"id": "NFR1", "status": "N/A", "target": "kịch bản ca phục vụ đầy đủ được kiểm chứng ở u1-walking-skeleton (NFR1.1) và u6-checkout-complete; U5 chỉ cung cấp bước bếp và phục vụ cho kịch bản đó, không thêm yêu cầu"},
+    {"id": "NFR2", "status": "OK", "target": "NFR2.22, NFR2.23, NFR2.24, NFR2.25, NFR2.26, NFR2.27, NFR2.28"},
+    {"id": "NFR3", "status": "OK", "target": "NFR3.5, NFR3.6"},
+    {"id": "NFR4", "status": "OK", "target": "NFR4.12, NFR4.13, NFR4.14, NFR4.15"},
+    {"id": "NFR5", "status": "OK", "target": "NFR5.5"},
+    {"id": "NFR6", "status": "OK", "target": "NFR6.29, NFR6.30, NFR6.31, NFR6.32, NFR6.33, NFR6.34, NFR6.35"},
+    {"id": "NFR7", "status": "OK", "target": "NFR7.7"},
+    {"id": "NFR8", "status": "OK", "target": "NFR8.13, NFR8.14, NFR8.15"},
+    {"id": "NFR9", "status": "OK", "target": "NFR9.5"},
+    {"id": "NFR10", "status": "OK", "target": "NFR10.5"},
+    {"id": "NFR11", "status": "OK", "target": "NFR11.5"},
+    {"id": "NFR12", "status": "N/A", "target": "AI thuộc u8-ai-assistant; U5 không có hành vi AI"},
+    {"id": "NFR13", "status": "OK", "target": "NFR13.5"},
+    {"id": "NFR14", "status": "OK", "target": "NFR14.21, NFR14.22, NFR14.23, NFR14.24"},
+    {"id": "NFR15", "status": "N/A", "target": "chuỗi verify được dựng ở u1-walking-skeleton (NFR15.1); test của U5 gia nhập chuỗi đó, không thêm yêu cầu mới"},
+    {"id": "NFR16", "status": "N/A", "target": "bốn spike thuộc u1-walking-skeleton (NFR16.1)"}
+  ]
+}

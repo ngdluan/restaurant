@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796749805938,
+      "tag": "0000_noisy_epoch",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796785280372,
+      "tag": "0001_u2_staff_shop_floor",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796795891060,
+      "tag": "0002_u3_menu_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796813930809,
+      "tag": "0003_u4_sessions_cart",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796871029059,
+      "tag": "0004_friendly_vermin",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796874489067,
+      "tag": "0005_chubby_reaper",
+      "breakpoints": true
+    }
+  ]
+}
