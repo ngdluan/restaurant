@@ -40,11 +40,13 @@ export function MenuAdminView({
   aiBusy,
   aiError,
   editingCategory,
+  categoryFormOpen,
   errors,
   banner,
   notice,
   busy,
   confirmDelete,
+  onAddCategory,
   onCategoryDescription,
   onCategoryImage,
   onAiFillCategory,
@@ -73,6 +75,9 @@ export function MenuAdminView({
   /** FR6.3: writes the description from the category name; the form is only changed on success. */
   onAiFillCategory: () => void;
   editingCategory: string | null;
+  /** The category form is only in the page while this is true (add or edit). */
+  categoryFormOpen: boolean;
+  onAddCategory: () => void;
   errors: Record<string, string>;
   banner: string | null;
   notice: string | null;
@@ -91,7 +96,7 @@ export function MenuAdminView({
   onConfirmDelete: (dish: AdminDishView) => void;
   onCancelDelete: () => void;
 }) {
-  const [tab, setTab] = useState("categories");
+  const [tab, setTab] = useState("dishes");
   const nameOfCategory = (id: string) => categories.find((c) => c.categoryId === id)?.name ?? "";
   const dishValue = (d: AdminDishView, id: string): unknown => {
     if (id === "category") return nameOfCategory(d.categoryId);
@@ -353,78 +358,89 @@ export function MenuAdminView({
         ]}
       >
         <TabPanel value="categories" className="flex flex-col gap-2" data-testid="m4-panel-categories">
-          <Card>
-            <form onSubmit={onSubmitCategory} className="flex flex-col gap-3" data-testid="m4-category-form">
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="min-w-48 flex-1">
-                  <Field
-                    controlId="m4-category-name"
-                    label={editingCategory ? "Rename category" : "New category"}
-                    error={errors.name}
-                  >
-                    <Input
-                      id="m4-category-name"
-                      value={categoryName}
-                      maxLength={60}
-                      onChange={(e) => onCategoryName(e.target.value)}
-                      aria-describedby={errors.name ? "m4-category-name-error" : undefined}
-                      data-testid="m4-category-name"
-                    />
-                  </Field>
-                </div>
-                <Button
-                  variant="outline"
-                  disabled={busy || aiBusy || categoryName.trim() === ""}
-                  onClick={onAiFillCategory}
-                  data-testid="m4-category-ai"
-                >
-                  <Sparkles size={18} aria-hidden="true" />
-                  {aiBusy ? "Writing…" : "Fill description with AI"}
-                </Button>
-              </div>
-              {aiError ? (
-                <Banner tone="error" data-testid="m4-category-ai-error">
-                  {aiError}
-                </Banner>
-              ) : null}
-              <Field
-                controlId="m4-category-description"
-                label="Description (optional)"
-                error={errors.description}
+          {categoryFormOpen ? null : (
+            <div className="flex items-center gap-3">
+              <Button className="ml-auto" onClick={onAddCategory} data-testid="m4-add-category">
+                Add category
+              </Button>
+            </div>
+          )}
+          {categoryFormOpen ? (
+            <Card>
+              <form
+                onSubmit={onSubmitCategory}
+                className="flex flex-col gap-3"
+                data-testid="m4-category-form"
               >
-                <Textarea
-                  id="m4-category-description"
-                  value={categoryDescription}
-                  maxLength={300}
-                  onChange={(e) => onCategoryDescription(e.target.value)}
-                  aria-describedby={errors.description ? "m4-category-description-error" : undefined}
-                  data-testid="m4-category-description"
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="min-w-48 flex-1">
+                    <Field
+                      controlId="m4-category-name"
+                      label={editingCategory ? "Rename category" : "New category"}
+                      error={errors.name}
+                    >
+                      <Input
+                        id="m4-category-name"
+                        value={categoryName}
+                        maxLength={60}
+                        onChange={(e) => onCategoryName(e.target.value)}
+                        aria-describedby={errors.name ? "m4-category-name-error" : undefined}
+                        data-testid="m4-category-name"
+                      />
+                    </Field>
+                  </div>
+                  <Button
+                    variant="outline"
+                    disabled={busy || aiBusy || categoryName.trim() === ""}
+                    onClick={onAiFillCategory}
+                    data-testid="m4-category-ai"
+                  >
+                    <Sparkles size={18} aria-hidden="true" />
+                    {aiBusy ? "Writing…" : "Fill description with AI"}
+                  </Button>
+                </div>
+                {aiError ? (
+                  <Banner tone="error" data-testid="m4-category-ai-error">
+                    {aiError}
+                  </Banner>
+                ) : null}
+                <Field
+                  controlId="m4-category-description"
+                  label="Description (optional)"
+                  error={errors.description}
+                >
+                  <Textarea
+                    id="m4-category-description"
+                    value={categoryDescription}
+                    maxLength={300}
+                    onChange={(e) => onCategoryDescription(e.target.value)}
+                    aria-describedby={errors.description ? "m4-category-description-error" : undefined}
+                    data-testid="m4-category-description"
+                  />
+                </Field>
+                <ImageField
+                  label="Category image"
+                  draft={categoryImage}
+                  onDraft={onCategoryImage}
+                  suggestedQuery={categoryName}
+                  idPrefix="m4-category-image"
                 />
-              </Field>
-              <ImageField
-                label="Category image"
-                draft={categoryImage}
-                onDraft={onCategoryImage}
-                suggestedQuery={categoryName}
-                idPrefix="m4-category-image"
-              />
-              {errors.image ? (
-                <p role="alert" className="text-sm text-rose-800" data-testid="error-m4-image">
-                  {errors.image}
-                </p>
-              ) : null}
-              <div className="flex gap-2">
-                <Button type="submit" disabled={busy} data-testid="m4-category-save">
-                  {editingCategory ? "Save" : "Add category"}
-                </Button>
-                {editingCategory ? (
+                {errors.image ? (
+                  <p role="alert" className="text-sm text-rose-800" data-testid="error-m4-image">
+                    {errors.image}
+                  </p>
+                ) : null}
+                <div className="flex gap-2">
+                  <Button type="submit" disabled={busy} data-testid="m4-category-save">
+                    {editingCategory ? "Save" : "Add category"}
+                  </Button>
                   <Button variant="outline" onClick={onCancelCategory} data-testid="m4-category-cancel">
                     Cancel
                   </Button>
-                ) : null}
-              </div>
-            </form>
-          </Card>
+                </div>
+              </form>
+            </Card>
+          ) : null}
           {/* The manager chooses the category order (up / down), so no sorting or paging here (FR2.2). */}
           <QueryTable
             data={categories}

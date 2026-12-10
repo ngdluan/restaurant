@@ -31,6 +31,8 @@ const render = (over: Partial<Parameters<typeof IngredientsView>[0]> = {}) =>
       notice={null}
       busy={false}
       image={draftFromSingle(null)}
+      formOpen
+      onAdd={noop}
       onImage={noop}
       onForm={noop}
       onSubmit={noop}
@@ -90,6 +92,17 @@ describe("U3 M6 ingredients (AC8.1.1-AC8.1.3)", () => {
     const edit = render({ editing: "i1", form: { name: "Beef", unit: "g", stockQty: "3" } });
     expect(edit).toContain("Edit ingredient");
     expect(edit).toContain('data-testid="m6-cancel"');
+  });
+
+  test("the form is not shown until Add ingredient or an edit icon opens it; Cancel is offered when it is open", () => {
+    const closed = render({ formOpen: false });
+    expect(closed).not.toContain('data-testid="m6-form"');
+    expect(closed).toContain('data-testid="m6-add"');
+    expect(closed).toContain('data-testid="m6-edit-i1"');
+    const create = render();
+    expect(create).toContain('data-testid="m6-form"');
+    expect(create).not.toContain('data-testid="m6-add"');
+    expect(create).toContain('data-testid="m6-cancel"');
   });
 
   test("NFR6.21 an ingredient name with markup is shown as text", () => {

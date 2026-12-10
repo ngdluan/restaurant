@@ -220,6 +220,19 @@ export function UploadPanel({
 }
 
 /** Pixabay tab: a search box pre-filled from the name, a grid of results, several can be picked (FR3.1, FR3.2). */
+/**
+ * Submit handler of the Pixabay search form. The drawer renders through a Portal, so a submit event would otherwise
+ * bubble through the React tree into an enclosing form (the category form) and save / reset it.
+ */
+export function submitPixabaySearch(
+  event: { preventDefault: () => void; stopPropagation: () => void },
+  search: () => void,
+): void {
+  event.preventDefault();
+  event.stopPropagation();
+  search();
+}
+
 export function PixabayPanel({
   draft,
   onDraft,
@@ -273,13 +286,7 @@ export function PixabayPanel({
 
   return (
     <section aria-label="Search Pixabay" className="flex flex-col gap-3">
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run(1);
-        }}
-      >
+      <form className="flex gap-2" onSubmit={(e) => submitPixabaySearch(e, () => void run(1))}>
         <Input
           value={query}
           maxLength={100}

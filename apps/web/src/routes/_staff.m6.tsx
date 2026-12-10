@@ -25,6 +25,15 @@ function IngredientsScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState<ImageDraft>(() => draftFromSingle(null));
+  const [formOpen, setFormOpen] = useState(false);
+
+  function closeForm() {
+    setForm(BLANK_INGREDIENT);
+    setEditing(null);
+    setEditingImage(null);
+    setImage(draftFromSingle(null));
+    setFormOpen(false);
+  }
   /** The saved picture of the ingredient being edited (null for none), to know whether Save has to clear it. */
   const [editingImage, setEditingImage] = useState<string | null>(null);
 
@@ -78,17 +87,14 @@ function IngredientsScreen() {
         );
       }
     });
-    if (ok) {
-      setForm(BLANK_INGREDIENT);
-      setEditing(null);
-      setEditingImage(null);
-      setImage(draftFromSingle(null));
-    }
+    if (ok) closeForm();
   }
 
   async function remove(ingredient: AdminIngredientView) {
-    if (await run(() => adminApi.deleteIngredient(ingredient.ingredientId)))
+    if (await run(() => adminApi.deleteIngredient(ingredient.ingredientId))) {
+      if (editing === ingredient.ingredientId) closeForm();
       setNotice(`${ingredient.name} was deleted.`);
+    }
   }
 
   return (
@@ -101,10 +107,17 @@ function IngredientsScreen() {
       notice={notice}
       busy={busy}
       image={image}
+      formOpen={formOpen}
       onImage={setImage}
       onForm={setForm}
       onSubmit={submit}
+      onAdd={() => {
+        closeForm();
+        setErrors({});
+        setFormOpen(true);
+      }}
       onEdit={(i) => {
+        setFormOpen(true);
         setEditing(i.ingredientId);
         setForm({ name: i.name, unit: i.unit ?? "", stockQty: String(i.stockQty) });
         setEditingImage(i.imageUrl);
@@ -112,10 +125,7 @@ function IngredientsScreen() {
         setErrors({});
       }}
       onCancel={() => {
-        setEditing(null);
-        setForm(BLANK_INGREDIENT);
-        setEditingImage(null);
-        setImage(draftFromSingle(null));
+        closeForm();
         setErrors({});
       }}
       onDelete={(i) => void remove(i)}

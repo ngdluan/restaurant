@@ -22,6 +22,7 @@ function MenuAdminScreen() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -54,7 +55,9 @@ function MenuAdminScreen() {
     }
   }
 
+  /** Clears the form and closes it (after a successful save, Cancel, or deleting the category being edited). */
   function resetCategoryForm() {
+    setFormOpen(false);
     setName("");
     setDescription("");
     setEditing(null);
@@ -105,7 +108,10 @@ function MenuAdminScreen() {
 
   async function deleteCategory(category: AdminCategoryView) {
     const done = await run(() => adminApi.deleteCategory(category.categoryId));
-    if (done) setNotice(`${category.name} was deleted.`);
+    if (done) {
+      if (editing === category.categoryId) resetCategoryForm();
+      setNotice(`${category.name} was deleted.`);
+    }
   }
 
   async function confirmDelete(dish: AdminDishView) {
@@ -127,6 +133,12 @@ function MenuAdminScreen() {
       onCategoryImage={setImage}
       onAiFillCategory={() => void aiFillCategory()}
       editingCategory={editing}
+      categoryFormOpen={formOpen}
+      onAddCategory={() => {
+        resetCategoryForm();
+        setErrors({});
+        setFormOpen(true);
+      }}
       errors={errors}
       banner={
         banner ?? ((categories.error ?? dishes.error) ? errorText(categories.error ?? dishes.error) : null)
@@ -137,6 +149,7 @@ function MenuAdminScreen() {
       onCategoryName={setName}
       onSubmitCategory={submitCategory}
       onEditCategory={(c) => {
+        setFormOpen(true);
         setEditing(c.categoryId);
         setName(c.name);
         setDescription(c.description);

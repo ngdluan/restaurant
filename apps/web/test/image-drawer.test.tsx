@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { AdminDishView, PixabayHit } from "@app/contracts";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CurrentImages, ImageDrawerBody } from "../src/components/image-drawer.tsx";
+import { CurrentImages, ImageDrawerBody, submitPixabaySearch } from "../src/components/image-drawer.tsx";
 import {
   addFiles,
   addPixabay,
@@ -247,5 +247,25 @@ describe("FR3 image drawer markup", () => {
       />,
     );
     expect(html).toContain("Uploading images: 1 of 3");
+  });
+});
+
+describe("FR1.2 / FR4.1 Pixabay search submit does not reach an enclosing form", () => {
+  test("the submit handler stops the event from bubbling and runs the search exactly once", () => {
+    const calls = { preventDefault: 0, stopPropagation: 0, search: 0 };
+    submitPixabaySearch(
+      {
+        preventDefault: () => {
+          calls.preventDefault += 1;
+        },
+        stopPropagation: () => {
+          calls.stopPropagation += 1;
+        },
+      },
+      () => {
+        calls.search += 1;
+      },
+    );
+    expect(calls).toEqual({ preventDefault: 1, stopPropagation: 1, search: 1 });
   });
 });

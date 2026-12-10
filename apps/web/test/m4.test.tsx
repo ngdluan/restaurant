@@ -50,6 +50,8 @@ const render = (over: Partial<Parameters<typeof MenuAdminView>[0]> = {}) =>
       onCategoryImage={noop}
       onAiFillCategory={noop}
       editingCategory={null}
+      categoryFormOpen={false}
+      onAddCategory={noop}
       errors={{}}
       banner={null}
       notice={null}
@@ -140,17 +142,33 @@ describe("U3 M4 menu admin (AC1.4.4, AC1.4.5)", () => {
   });
 
   test("a taken category name shows under the name field; the in-use banner carries the server text", () => {
-    const html = render({ errors: { name: "This category name is taken." }, banner: "2 dishes" });
+    const html = render({
+      categoryFormOpen: true,
+      errors: { name: "This category name is taken." },
+      banner: "2 dishes",
+    });
     expect(html).toContain('id="m4-category-name-error"');
     expect(html).toContain("This category name is taken.");
     expect(html).toContain('role="alert"');
     expect(html).toContain("2 dishes");
   });
 
-  test("editing a category switches the form to Rename and offers Cancel", () => {
-    expect(render()).toContain("New category");
-    const html = render({ editingCategory: "c1", categoryName: "Noodles" });
+  test("FR3.3 FR3.5 editing a category opens the form as Rename with its data loaded and offers Cancel", () => {
+    const html = render({
+      categoryFormOpen: true,
+      editingCategory: "c1",
+      categoryName: "Noodles",
+      categoryDescription: "Hot soups",
+    });
     expect(html).toContain("Rename category");
+    expect(html).toContain('value="Noodles"');
+    expect(html).toContain("Hot soups");
+    expect(html).toContain('data-testid="m4-category-cancel"');
+  });
+
+  test("FR3.5 the create form also offers Cancel", () => {
+    const html = render({ categoryFormOpen: true });
+    expect(html).toContain("New category");
     expect(html).toContain('data-testid="m4-category-cancel"');
   });
 

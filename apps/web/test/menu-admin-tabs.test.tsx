@@ -50,6 +50,8 @@ const render = (over: Partial<Parameters<typeof MenuAdminView>[0]> = {}) =>
       onCategoryImage={noop}
       onAiFillCategory={noop}
       editingCategory={null}
+      categoryFormOpen={false}
+      onAddCategory={noop}
       errors={{}}
       banner={null}
       notice={null}
@@ -72,15 +74,26 @@ const render = (over: Partial<Parameters<typeof MenuAdminView>[0]> = {}) =>
   );
 
 describe("FR7.1 menu admin tabs", () => {
-  test("two tabs, Categories selected first, with tab/tabpanel wiring and only that panel visible", () => {
+  test("FR2.1 two tabs, Dishes selected first, with tab/tabpanel wiring and only that panel visible", () => {
     const html = render();
     expect(html).toContain('role="tablist"');
     expect(html).toMatch(
-      /id="m4-tab-categories"[^>]*aria-selected="true"|aria-selected="true"[^>]*id="m4-tab-categories"/,
+      /id="m4-tab-dishes"[^>]*aria-selected="true"|aria-selected="true"[^>]*id="m4-tab-dishes"/,
     );
-    expect(html).toMatch(/aria-selected="false"[^>]*aria-controls="m4-panel-dishes"/);
-    expect(html).toMatch(/id="m4-panel-dishes"[^>]*hidden=""/);
-    expect(html).not.toMatch(/id="m4-panel-categories"[^>]*hidden=""/);
+    expect(html).toMatch(/aria-selected="false"[^>]*aria-controls="m4-panel-categories"/);
+    expect(html).toMatch(/id="m4-panel-categories"[^>]*hidden=""/);
+    expect(html).not.toMatch(/id="m4-panel-dishes"[^>]*hidden=""/);
+  });
+
+  test("FR3.1 the category form is not in the page while it is closed", () => {
+    const html = render();
+    expect(html).not.toContain('data-testid="m4-category-form"');
+    expect(html).not.toContain('data-testid="m4-category-save"');
+  });
+
+  test("FR3.2 Add category is offered while the form is closed and hidden while it is open", () => {
+    expect(render()).toContain('data-testid="m4-add-category"');
+    expect(render({ categoryFormOpen: true })).not.toContain('data-testid="m4-add-category"');
   });
 
   test("the roving tabindex puts only the selected tab in the tab order", () => {
@@ -105,7 +118,7 @@ describe("FR7.1 menu admin tabs", () => {
   });
 
   test("the category form has description, image and an AI fill button; AI errors show", () => {
-    const html = render({ aiError: "AI is unavailable" });
+    const html = render({ categoryFormOpen: true, aiError: "AI is unavailable" });
     expect(html).toContain('data-testid="m4-category-description"');
     expect(html).toContain('data-testid="m4-category-image-field"');
     expect(html).toContain('data-testid="m4-category-ai"');
@@ -114,8 +127,8 @@ describe("FR7.1 menu admin tabs", () => {
 
   test("the AI button is disabled without a name", () => {
     const tag = (html: string) => html.match(/<button[^>]*data-testid="m4-category-ai"[^>]*>/)?.[0] ?? "";
-    expect(tag(render())).toContain('disabled=""');
-    expect(tag(render({ categoryName: "Noodles" }))).not.toContain('disabled=""');
+    expect(tag(render({ categoryFormOpen: true }))).toContain('disabled=""');
+    expect(tag(render({ categoryFormOpen: true, categoryName: "Noodles" }))).not.toContain('disabled=""');
   });
 });
 

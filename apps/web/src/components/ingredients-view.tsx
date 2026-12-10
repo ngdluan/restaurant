@@ -54,14 +54,19 @@ export function IngredientsView({
   notice,
   busy,
   image,
+  formOpen,
   onImage,
   onForm,
   onSubmit,
+  onAdd,
   onEdit,
   onCancel,
   onDelete,
 }: {
   image: ImageDraft;
+  /** The add / edit form shows only after "Add ingredient" or an edit icon, and closes on save or Cancel. */
+  formOpen: boolean;
+  onAdd: () => void;
   onImage: (next: ImageDraft) => void;
   ingredients: AdminIngredientView[];
   form: IngredientForm;
@@ -172,64 +177,71 @@ export function IngredientsView({
           {notice}
         </Banner>
       ) : null}
-      <Card>
-        <form onSubmit={onSubmit} className="flex flex-col gap-3" data-testid="m6-form">
-          <h2 className="text-lg font-semibold">{editing ? "Edit ingredient" : "Add ingredient"}</h2>
-          <Field controlId="m6-name" label="Name" error={errors.name}>
-            <Input
-              id="m6-name"
-              value={form.name}
-              maxLength={60}
-              onChange={(e) => onForm({ ...form, name: e.target.value })}
-              aria-describedby={errors.name ? "m6-name-error" : undefined}
-              data-testid="m6-name"
-              required
+      {formOpen ? null : (
+        <div className="flex items-center gap-3">
+          <Button className="ml-auto" onClick={onAdd} data-testid="m6-add">
+            Add ingredient
+          </Button>
+        </div>
+      )}
+      {formOpen ? (
+        <Card>
+          <form onSubmit={onSubmit} className="flex flex-col gap-3" data-testid="m6-form">
+            <h2 className="text-lg font-semibold">{editing ? "Edit ingredient" : "Add ingredient"}</h2>
+            <Field controlId="m6-name" label="Name" error={errors.name}>
+              <Input
+                id="m6-name"
+                value={form.name}
+                maxLength={60}
+                onChange={(e) => onForm({ ...form, name: e.target.value })}
+                aria-describedby={errors.name ? "m6-name-error" : undefined}
+                data-testid="m6-name"
+                required
+              />
+            </Field>
+            <Field controlId="m6-unit" label="Unit (optional)" error={errors.unit}>
+              <Input
+                id="m6-unit"
+                value={form.unit}
+                maxLength={20}
+                onChange={(e) => onForm({ ...form, unit: e.target.value })}
+                aria-describedby={errors.unit ? "m6-unit-error" : undefined}
+                data-testid="m6-unit"
+              />
+            </Field>
+            <Field controlId="m6-stock" label="Stock quantity (in the unit above)" error={errors.stockQty}>
+              <Input
+                id="m6-stock"
+                inputMode="decimal"
+                value={form.stockQty}
+                onChange={(e) => onForm({ ...form, stockQty: e.target.value })}
+                aria-describedby={errors.stockQty ? "m6-stock-error" : undefined}
+                data-testid="m6-stock"
+              />
+            </Field>
+            <ImageField
+              label="Ingredient image"
+              draft={image}
+              onDraft={onImage}
+              suggestedQuery={form.name}
+              idPrefix="m6-image"
             />
-          </Field>
-          <Field controlId="m6-unit" label="Unit (optional)" error={errors.unit}>
-            <Input
-              id="m6-unit"
-              value={form.unit}
-              maxLength={20}
-              onChange={(e) => onForm({ ...form, unit: e.target.value })}
-              aria-describedby={errors.unit ? "m6-unit-error" : undefined}
-              data-testid="m6-unit"
-            />
-          </Field>
-          <Field controlId="m6-stock" label="Stock quantity (in the unit above)" error={errors.stockQty}>
-            <Input
-              id="m6-stock"
-              inputMode="decimal"
-              value={form.stockQty}
-              onChange={(e) => onForm({ ...form, stockQty: e.target.value })}
-              aria-describedby={errors.stockQty ? "m6-stock-error" : undefined}
-              data-testid="m6-stock"
-            />
-          </Field>
-          <ImageField
-            label="Ingredient image"
-            draft={image}
-            onDraft={onImage}
-            suggestedQuery={form.name}
-            idPrefix="m6-image"
-          />
-          {errors.image ? (
-            <p role="alert" className="text-sm text-rose-800" data-testid="error-m6-image">
-              {errors.image}
-            </p>
-          ) : null}
-          <div className="flex gap-2">
-            <Button type="submit" disabled={busy} data-testid="m6-save">
-              {editing ? "Save ingredient" : "Add ingredient"}
-            </Button>
-            {editing ? (
+            {errors.image ? (
+              <p role="alert" className="text-sm text-rose-800" data-testid="error-m6-image">
+                {errors.image}
+              </p>
+            ) : null}
+            <div className="flex gap-2">
+              <Button type="submit" disabled={busy} data-testid="m6-save">
+                {editing ? "Save ingredient" : "Add ingredient"}
+              </Button>
               <Button variant="outline" onClick={onCancel} data-testid="m6-cancel">
                 Cancel
               </Button>
-            ) : null}
-          </div>
-        </form>
-      </Card>
+            </div>
+          </form>
+        </Card>
+      ) : null}
       <QueryTable
         data={ingredients}
         columns={columns}
