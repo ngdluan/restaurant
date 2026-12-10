@@ -14,15 +14,18 @@
 ## Vai trò
 Khách (guest, không tài khoản, vào bằng mã QR), phục vụ (waiter), bếp (kitchen), quản lý (admin: Manager, SuperAdmin).
 
-## Intent `category-edit-form` (phân tích hiện tại)
-Quản lý (admin) dùng màn thực đơn M4 (`/m4`) để quản lý danh mục và món. Lỗi đang điều tra: sửa một danh mục có sẵn nạp dữ liệu vào form, bấm "Add image" rồi chọn ảnh từ Pixabay thì mọi trường của form bị xoá trắng (nguyên nhân gốc được ghi ở architecture.md và code-quality-assessment.md: submit của form tìm Pixabay lồng trong Drawer nổi bọt qua Portal lên form danh mục). Hành vi mong muốn: thêm/sửa ảnh danh mục chạy đúng; tab chính của M4 là Dishes (mặc định) thay vì Categories; form danh mục không tự mở, chỉ hiện sau khi bấm "Add category" hoặc icon sửa, và đóng sau khi thêm/lưu.
+## Intent `ingredient-category-form` (phân tích hiện tại)
+Quản lý (admin) thêm/sửa danh mục ở M4 (`/m4`, tab Categories) và nguyên liệu ở M6 (`/m6`). Yêu cầu: (1) form danh mục cần trường "title" (hiện chỉ có Name có nhãn "New category"/"Rename category" và Description; schema/API không có `title`, xem architecture.md); (2) form Thêm nguyên liệu và Thêm danh mục chia 2 cột: cột trái hẹp là ảnh, cột phải rộng là các trường nhập; (3) khi chưa có ảnh chỉ hiện placeholder, và chính placeholder là nút mở Drawer ảnh, bỏ nút "Add image" riêng. Mẫu bố cục tham chiếu: màn sửa món M5 (hai cột trên, `DishFormView`).
+
+## Intent `category-edit-form` (đã xử lý, commit 6d39eef)
+Lỗi form danh mục bị xoá trắng khi chọn ảnh Pixabay đã sửa: `submitPixabaySearch` chặn nổi bọt submit từ Drawer (Portal) lên form danh mục; tab mặc định của M4 là Dishes; form danh mục và nguyên liệu chỉ mở sau "Add category"/"Add ingredient" hoặc icon sửa, đóng sau lưu/Cancel.
 
 ## Intent `dish-edit-redesign` (đã triển khai, commit bda241b)
-Quản lý sửa món ở màn M5 (`/m5`, `/m5/$dishId`). Lúc phân tích, màn là form một cột với đúng MỘT ảnh, nguyên liệu là hộp kiểm, danh mục chỉ có tên. Intent thiết kế lại: nửa trên hai cột (carousel nhiều ảnh món kèm ô "Upload image" + form thông tin cơ bản), nửa dưới lưới thẻ nguyên liệu (ảnh, tồn kho mới, định lượng dùng cho món), danh mục giàu hơn (tên, mô tả, ảnh, AI fill), và MỌI nơi tải ảnh dùng chung một Drawer (nhiều tệp + tìm ảnh Pixabay, lưu vào kho hiện tại và resize bằng Bun). Nay form danh mục và nguyên liệu đã dùng `ImageField` + Drawer dùng chung (xem component-inventory.md).
+Quản lý sửa món ở M5 (`/m5`, `/m5/$dishId`): nửa trên hai cột (carousel nhiều ảnh kèm ô "Upload image" + form thông tin cơ bản), nửa dưới lưới thẻ nguyên liệu, danh mục giàu hơn (tên, mô tả, ảnh, AI fill), MỌI nơi tải ảnh dùng chung một Drawer (nhiều tệp + Pixabay).
 
 ## Bối cảnh các intent trước (rút gọn)
 - `dev-prod-modes`: dev hot reload, build áp migration, `bun run start` (commit 91becea); xem architecture.md mục "Chế độ chạy".
 - `kitchen-kanban-redesign`, `kitchen-card-icons`: Bảng bếp (K1) có cột New, Cooking, Ready, Served today, Rejected today; thẻ món có nút icon (commit be777b1); chỉ Kitchen thao tác.
 - `qr-localhost-link`: liên kết QR là cửa vào duy nhất của khách; trỏ localhost thì điện thoại không mở được.
-- `common-data-table`: bảng dữ liệu dùng chung (tìm kiếm, lọc, sắp xếp, phân trang) cho A1, M4, M6, M7 (chưa commit).
-- `action-icon-buttons`: chuẩn hoá nút hành động bảng thành nút icon `lucide-react` (`IconButton`, `ACTION_ICONS` trong `@app/ui`, chưa commit), giữ aria-label, title, mục tiêu chạm 44 px (NFR9.1).
+- `common-data-table`: bảng dữ liệu dùng chung (tìm kiếm, lọc, sắp xếp, phân trang) cho A1, M4, M6, M7.
+- `action-icon-buttons`: nút hành động bảng là nút icon `lucide-react` (`IconButton`, `ACTION_ICONS` trong `@app/ui`), giữ aria-label, title, mục tiêu chạm 44 px (NFR9.1).

@@ -78,5 +78,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "11ad4170"
+  },
+  {
+    "uuid": "01a25f84-7748-7f5a-9003-2e3a7277e63a",
+    "slug": "ingredient-category-form",
+    "dirName": "261210-ingredient-category-form",
+    "scope": "express",
+    "status": "complete",
+    "request": "b37dbd6d"
   }
 ]
