@@ -1,0 +1,16 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR2.1", "FR2.2", "FR2.3", "FR3", "FR4", "NFR1", "NFR2"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR1.2", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR1.3", "status": "OK", "target": "apps/web/test/kitchen-card.test.tsx" },
+    { "id": "FR2.1", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR2.2", "status": "OK", "target": "apps/web/src/components/kitchen/KitchenItemCard.tsx" },
+    { "id": "FR2.3", "status": "OK", "target": "apps/web/src/lib/kitchen.ts" },
+    { "id": "FR3", "status": "OK", "target": "apps/web/test/k1.test.tsx" },
+    { "id": "FR4", "status": "OK", "target": "apps/web/package.json" },
+    { "id": "NFR1", "status": "OK", "target": "apps/web/test/kitchen-card.test.tsx" },
+    { "id": "NFR2", "status": "OK", "target": "apps/web/test/u5-merge.test.ts" }
+  ]
+}

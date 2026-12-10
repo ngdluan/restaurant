@@ -102,7 +102,7 @@ describe("kitchen item card (FR2)", () => {
   test("FR2.4 FR4.5 the button row (advance, back, remake, grip) shows only when the role may operate", () => {
     const on = card(item(), true);
     for (const id of ["k1-advance-i1", "k1-grip-i1", "k1-revert-i1"]) expect(on).toContain(id);
-    expect(on).toContain("-&gt; Ready");
+    expect(on).toContain('aria-label="Move to Ready"');
     for (const canOperate of [false, null]) {
       const off = card(item(), canOperate);
       for (const id of ["k1-advance-i1", "k1-grip-i1", "k1-revert-i1", "k1-actions-i1"])
@@ -150,19 +150,46 @@ describe("FR5 inline buttons", () => {
 
   test("FR5.2 every button of the status is on the card, no `..` menu", () => {
     expect(buttons(card(item({ status: "New" }), true))).toEqual(["k1-advance-i1"]);
-    expect(buttons(card(item({ status: "Cooking" }), true))).toEqual(["k1-advance-i1", "k1-revert-i1"]);
+    expect(buttons(card(item({ status: "Cooking" }), true))).toEqual(["k1-revert-i1", "k1-advance-i1"]);
     expect(buttons(card(item({ status: "Ready" }), true))).toEqual([
-      "k1-advance-i1",
       "k1-revert-i1",
+      "k1-advance-i1",
       "k1-remake-i1",
     ]);
     expect(buttons(card(item({ status: "Served" }), true))).toEqual(["k1-revert-i1", "k1-remake-i1"]);
     const html = card(item({ status: "Ready" }), true);
     expect(html).not.toContain("item-menu");
     expect(html).not.toContain("<details");
-    for (const text of ["-&gt; Served", "Cooking &lt;-", "Remake"]) expect(html).toContain(text);
-    expect(card(item({ status: "Served" }), true)).toContain("Ready &lt;-");
-    expect(card(item({ status: "Cooking" }), true)).toContain("New &lt;-");
+  });
+
+  test("FR2 buttons are icon-only: aria-label and title name the action and target column, no text labels", () => {
+    const html = card(item({ status: "Ready" }), true);
+    for (const label of ["Back to Cooking", "Move to Served", "Remake"]) {
+      expect(html).toContain(`aria-label="${label}"`);
+      expect(html).toContain(`title="${label}"`);
+    }
+    expect(html).not.toContain("-&gt;");
+    expect(html).not.toContain("&lt;-");
+    expect(html).not.toMatch(/<\/svg>\s*(Remake|Move|Back)/);
+    expect(card(item({ status: "Served" }), true)).toContain('aria-label="Back to Ready"');
+    expect(card(item({ status: "Cooking" }), true)).toContain('aria-label="Back to New"');
+    expect(card(item({ status: "New" }), true)).toContain('aria-label="Move to Cooking"');
+  });
+
+  test("each button is coloured like the status it moves the item to, and the button row fills the width, right-aligned", () => {
+    const button = (html: string, testId: string) =>
+      html.match(new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`))?.[0] ?? "";
+    const ready = card(item({ status: "Ready" }), true);
+    expect(button(ready, "k1-revert-i1")).toContain("bg-amber-500"); // back to Cooking
+    expect(button(ready, "k1-advance-i1")).toContain("bg-slate-500"); // to Served
+    expect(button(ready, "k1-remake-i1")).toContain("bg-amber-500"); // a remade item is Cooking again
+    const cooking = card(item({ status: "Cooking" }), true);
+    expect(button(cooking, "k1-revert-i1")).toContain("bg-sky-600"); // back to New
+    expect(button(cooking, "k1-advance-i1")).toContain("bg-emerald-600"); // to Ready
+    expect(button(card(item({ status: "New" }), true), "k1-advance-i1")).toContain("bg-amber-500"); // to Cooking
+    expect(ready).toMatch(
+      /class="flex w-full flex-wrap items-center justify-end gap-2"[^>]*data-testid="k1-actions-i1"/,
+    );
   });
 
   test("FR5.3 a pending cancel request locks the card: no grip, only Approve and Reject", () => {
@@ -176,7 +203,7 @@ describe("FR5 inline buttons", () => {
 
   test("FR5.3 once the request is decided the normal buttons and the grip are back", () => {
     const html = card(item({ status: "Cooking", lastCancelDecision: "rejected" }), true);
-    expect(buttons(html)).toEqual(["k1-advance-i1", "k1-revert-i1"]);
+    expect(buttons(html)).toEqual(["k1-revert-i1", "k1-advance-i1"]);
     expect(html).toContain("k1-grip-i1");
     expect(html).not.toContain("data-locked");
   });

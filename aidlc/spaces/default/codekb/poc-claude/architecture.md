@@ -46,6 +46,8 @@ Request vào Elysia pipeline (origin check, rate limit, idempotency, auth, `auth
 
 Bảng bếp: snapshot `kitchenState` = `kitchen.board()` trả danh sách ticket theo đơn (`orderId`); client giữ trong `RealtimeModel.channels.kitchen`; mỗi sự kiện đi qua `reduceKitchen` -> `regroup`, tính lại cột ticket = trạng thái thấp nhất của món chưa huỷ (`ticketColumn`, BR6.3), bỏ món huỷ, sắp theo cột rồi `orderedAt` tăng dần. `KitchenBoard` còn trộn `overrides` (item từ lỗi 409) bằng cùng `regroup`, rồi `visibleTickets` giữ cột Served của hôm nay (giờ Việt Nam, UTC+7). Hợp nhất món theo luật `isNewerItem` (version, rồi `cancelRevision`).
 
+Cập nhật (intent `kitchen-card-icons`, đã quét lại phần web bếp): `KitchenBoard` hiện hiển thị danh sách món phẳng theo cột (`boardItems` trong lib/kitchen.ts) với năm cột New, Cooking, Ready, Served today và Rejected today (chỉ đọc); đơn vị hiển thị là thẻ món `KitchenItemCard`, không còn `TicketCard`/`ItemRow`. Kéo thả `@dnd-kit/core` chỉ chấp nhận thả vào cột kế tiếp (`dropAccepted`, `NEXT_COLUMN`); các nút trên thẻ là phương án thay thế bàn phím. Các mô tả ticket ở trên về `regroup` là phía realtime và có thể đã lệch với giao diện hiện tại.
+
 ### Key Design Decisions
 - Một cổng cho API + web (spike S1). Server chỉ nghe loopback, truy cập ngoài bắt buộc qua tunnel.
 - Cấu hình đọc một lần từ môi trường trong config.ts (`loadConfig`, `.env` nạp bởi Bun/`--env-file`); khoá API đọc riêng, không nằm trong AppConfig.

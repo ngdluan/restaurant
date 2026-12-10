@@ -16,5 +16,8 @@ elysia 1.4.32, drizzle-orm 0.45.4 (cả server và db), @sinclair/typebox 0.34.5
 ## Dev
 @biomejs/biome 2.6.10, typescript 7.0.2, turbo 2.11.14, drizzle-kit 0.31.11 (gốc và packages/db), vite 8.4.2, @vitejs/plugin-react 6.3.1, @tailwindcss/vite / tailwindcss 4.3.5, @types/bun 1.4.5, @types/react, @types/qrcode.
 
+## Dự kiến (intent `kitchen-card-icons`)
+`lucide-react` (apps/web, runtime) chưa được khai báo; thẻ món bếp (`KitchenItemCard`) sẽ phụ thuộc vào nó. `ItemMenu` (W1) dùng chung `itemMenuFor` với K1.
+
 ## Dịch vụ ngoài
 DeepSeek API, Google AI Studio, Cloudflare tunnel (cloudflared). Khoá lấy từ môi trường, không commit. Chưa kiểm tra advisory bảo mật (không chạy công cụ).

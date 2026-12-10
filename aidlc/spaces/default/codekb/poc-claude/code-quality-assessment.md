@@ -25,6 +25,13 @@
 6. Ảnh món: `Dish.imageUrl`/`imageSrcSet`; `OrderItemView` không có trường ảnh.
 7. Test khoá hành vi: apps/web/test/k1.test.tsx, merge tests, apps/server/test kitchen-*.
 
+## Phát hiện từ intent `kitchen-card-icons`
+1. Nút trên thẻ món K1 (KitchenItemCard.tsx khối `k1-actions-*`) là `Button` chữ; thứ tự hiện tại: bước kế (`ADVANCE_LABEL`: "-> cooking", "-> Ready", "-> Served") rồi `extras` (`itemMenuFor`: "Cooking <-"/"Ready <-"/"New <-", rồi "Remake"). Cột đi trái sang phải nên Back nên ở trái, bước kế ở phải.
+2. Nhãn chữ nằm trong lib/kitchen.ts (`ADVANCE_LABEL`, `BACK_LABEL`, `itemMenuFor`) và `itemMenuFor` còn dùng cho `ItemMenu` trên W1; test khoá nhãn: kitchen-card.test.tsx:163, u5-merge.test.ts:129-131, k1.test.tsx:120-124, w1.test.tsx:183-207.
+3. `data-testid` `k1-advance-*`, `k1-revert-*`, `k1-remake-*` do test dùng; icon-only cần `aria-label` + `title`.
+4. `lucide-react` chưa là phụ thuộc của apps/web; icon hiện có là SVG tự viết (StatusIconBadge, PhotoPlaceholder).
+5. Bảng bếp hiện là danh sách món phẳng theo cột (`boardItems`); các mục "Thẻ `TicketCard`/`ItemRow`" ở phần `kitchen-kanban-redesign` bên dưới đã lỗi thời.
+
 ## Nợ kỹ thuật
 - Thiếu chế độ dev hot reload và `start` ở gốc; build không gắn migrate (intent này).
 - Fallback localhost im lặng; không kiểm tra lúc khởi động (intent qr-localhost-link).

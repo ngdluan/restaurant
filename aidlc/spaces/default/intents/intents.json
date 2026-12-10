@@ -38,5 +38,13 @@
     "scope": "express",
     "status": "in-flight",
     "request": "9ad25a4a"
+  },
+  {
+    "uuid": "01a25e4d-6f2e-78ae-8373-694fe63bf5fb",
+    "slug": "kitchen-card-icons",
+    "dirName": "261210-kitchen-card-icons",
+    "scope": "express",
+    "status": "complete",
+    "request": "c03bab51"
   }
 ]

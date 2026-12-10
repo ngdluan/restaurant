@@ -1,18 +1,25 @@
 import type { OrderItemView } from "@app/contracts";
 import { Badge, Button } from "@app/ui";
 import { useDraggable } from "@dnd-kit/core";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import {
   ADVANCE_LABEL,
+  advanceAriaLabel,
+  BACK_COLUMN,
   canDecideCancel,
   canOperateBoard,
   type DragPayload,
   type ItemMessage,
   itemMenuFor,
+  NEXT_COLUMN,
+  REMAKE_ARIA_LABEL,
+  REMAKE_TARGET,
+  revertAriaLabel,
   timeChips,
   vnClock,
 } from "../../lib/kitchen.ts";
 import { decisionText } from "../orders-view.tsx";
-import { StatusIconBadge, statusChipClass } from "./StatusIconBadge.tsx";
+import { StatusIconBadge, statusButtonClass, statusChipClass } from "./StatusIconBadge.tsx";
 
 export interface KitchenItemCardProps {
   item: OrderItemView;
@@ -98,6 +105,12 @@ export function KitchenItemCard(p: KitchenItemCardProps) {
   const request = item.cancelRequested ? item.cancelRequest : undefined;
   const locked = request !== undefined; // FR5.3
   const extras = itemMenuFor(item.status);
+  const revertLabel = extras.some((e) => e.kind === "revert") ? revertAriaLabel(item.status) : null;
+  const canRemake = extras.some((e) => e.kind === "remake");
+  const advanceLabel = advanceAriaLabel(item.status);
+  // Each button wears the colour of the status it moves the item to.
+  const revertTarget = revertLabel ? (BACK_COLUMN[item.status] ?? null) : null;
+  const advanceTarget = advanceLabel && item.status !== "Cancelled" ? NEXT_COLUMN[item.status] : null;
   const payload: DragPayload = {
     kind: "item",
     orderItemId: item.orderItemId,
@@ -188,7 +201,10 @@ export function KitchenItemCard(p: KitchenItemCardProps) {
           </p>
         ) : null}
         {operate ? (
-          <div className="flex flex-wrap items-center gap-2" data-testid={`k1-actions-${item.orderItemId}`}>
+          <div
+            className="flex w-full flex-wrap items-center justify-end gap-2"
+            data-testid={`k1-actions-${item.orderItemId}`}
+          >
             {locked ? (
               canDecideCancel(p.canOperate) ? (
                 <>
@@ -212,26 +228,45 @@ export function KitchenItemCard(p: KitchenItemCardProps) {
               ) : null
             ) : (
               <>
-                {next ? (
+                {revertLabel ? (
                   <Button
-                    onClick={() => p.onAdvance(item)}
+                    size="icon"
+                    className={revertTarget ? statusButtonClass(revertTarget) : undefined}
                     disabled={p.busy}
-                    data-testid={`k1-advance-${item.orderItemId}`}
+                    onClick={() => p.onRevert(item)}
+                    aria-label={revertLabel}
+                    title={revertLabel}
+                    data-testid={`k1-revert-${item.orderItemId}`}
                   >
-                    {next}
+                    <ArrowLeft aria-hidden="true" className="h-5 w-5" />
                   </Button>
                 ) : null}
-                {extras.map((entry) => (
+                {next && advanceLabel ? (
                   <Button
-                    key={entry.kind}
-                    variant="outline"
+                    size="icon"
+                    className={advanceTarget ? statusButtonClass(advanceTarget) : undefined}
+                    onClick={() => p.onAdvance(item)}
                     disabled={p.busy}
-                    onClick={() => (entry.kind === "revert" ? p.onRevert(item) : p.onRemake(item))}
-                    data-testid={`k1-${entry.kind}-${item.orderItemId}`}
+                    aria-label={advanceLabel}
+                    title={advanceLabel}
+                    data-testid={`k1-advance-${item.orderItemId}`}
                   >
-                    {entry.label}
+                    <ArrowRight aria-hidden="true" className="h-5 w-5" />
                   </Button>
-                ))}
+                ) : null}
+                {canRemake ? (
+                  <Button
+                    size="icon"
+                    className={statusButtonClass(REMAKE_TARGET)}
+                    disabled={p.busy}
+                    onClick={() => p.onRemake(item)}
+                    aria-label={REMAKE_ARIA_LABEL}
+                    title={REMAKE_ARIA_LABEL}
+                    data-testid={`k1-remake-${item.orderItemId}`}
+                  >
+                    <RotateCcw aria-hidden="true" className="h-5 w-5" />
+                  </Button>
+                ) : null}
               </>
             )}
           </div>

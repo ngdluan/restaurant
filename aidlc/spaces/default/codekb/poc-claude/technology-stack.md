@@ -24,4 +24,6 @@
 ## Cấu hình qua `.env` (xem .env.example)
 PORT (3000), DATABASE_PATH (`data/app.db`), UPLOADS_DIR (`data/uploads`), PUBLIC_BASE_URL, ALLOWED_ORIGINS (bắt buộc), TUNNEL_NAME, LOG_LEVEL, RECOMMENDATIONS_ENABLED, ASSISTANT_ENABLED, VITE_ASSISTANT_ENABLED (đọc lúc build web), DEEPSEEK_MODEL, GOOGLE_MODEL, hai khoá bí mật AI và SEED_STAFF_PASSWORD. `.env` được nạp bởi `--env-file=.env` (root `dev`) hoặc tự động từ cwd; scripts chạy từ gốc repo.
 
+Icon: chưa có thư viện icon trong apps/web/package.json (không có `lucide-react`, cũng không có trong node_modules); icon hiện là SVG tự viết. Intent `kitchen-card-icons` cần thêm `lucide-react` (chưa chọn phiên bản).
+
 Bảng bếp: kéo thả bằng @dnd-kit/core; kiểu theo class Tailwind; trạng thái bằng `useReducer`/`useState`. Ảnh món phục vụ tĩnh qua `GET /uploads/:file`.

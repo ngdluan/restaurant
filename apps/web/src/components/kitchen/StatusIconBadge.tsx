@@ -33,6 +33,11 @@ export function statusChipClass(status: "New" | "Cooking" | "Ready" | "Served" |
   return `${LOOK[status].color} ${status === "Cooking" ? "text-slate-900" : "text-white"}`;
 }
 
+/** A card button is coloured like the status it moves the item to (hover darkens it); same table as the badge and chips. */
+export function statusButtonClass(status: "New" | "Cooking" | "Ready" | "Served"): string {
+  return `${statusChipClass(status)} border-transparent hover:opacity-90`;
+}
+
 /** The round status badge on the corner of an item photo (FR2.1): icon plus colour, with the status as its label. */
 export function StatusIconBadge(p: StatusIconBadgeProps) {
   const look = LOOK[p.cancelRequested ? "CancelRequested" : p.status];

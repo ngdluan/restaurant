@@ -79,11 +79,11 @@ describe("U5 K1 board (BR26)", () => {
       expect(html).toContain(`data-testid="k1-col-${column}"`);
     expect(html).toContain("Served today");
     expect(html).toContain("Table 1 - A");
-    expect(html).toContain("-&gt; Ready");
+    expect(html).toContain('aria-label="Move to Ready"');
     expect(html).toContain('data-testid="k1-grip-i1"');
     expect(html).toContain('data-testid="k1-revert-i1"');
     expect(html).not.toContain("item-menu");
-    expect(html).toContain("New &lt;-");
+    expect(html).toContain('aria-label="Back to New"');
     expect(html).not.toContain("All →");
     expect(html).not.toContain("k1-ticket-");
   });
@@ -120,7 +120,7 @@ describe("U5 K1 board (BR26)", () => {
   test("BR26.3 a Served item has no step button but keeps Back to Ready and Remake", () => {
     const html = board([item({ status: "Served" })], true);
     expect(html).not.toContain("k1-advance-i1");
-    expect(html).toContain("Ready &lt;-");
+    expect(html).toContain('aria-label="Back to Ready"');
     expect(html).toContain("Remake");
   });
 

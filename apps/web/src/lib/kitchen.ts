@@ -51,6 +51,32 @@ export function itemMenuFor(status: ItemStatus): MenuEntry[] {
   return out;
 }
 
+/** The column one step back from a status (the target of the revert button). */
+export const BACK_COLUMN: Partial<Record<ItemStatus, BoardColumn>> = {
+  Served: "Ready",
+  Ready: "Cooking",
+  Cooking: "New",
+};
+
+/** Accessible name and tooltip of the icon-only advance button on a K1 card, e.g. "Move to Ready"; null when there is no next step. */
+export function advanceAriaLabel(status: ItemStatus): string | null {
+  if (status === "Cancelled") return null;
+  const target = NEXT_COLUMN[status];
+  return target ? `Move to ${target}` : null;
+}
+
+/** Accessible name and tooltip of the icon-only revert button on a K1 card, e.g. "Back to New"; null when there is no step back. */
+export function revertAriaLabel(status: ItemStatus): string | null {
+  const target = BACK_COLUMN[status];
+  return target ? `Back to ${target}` : null;
+}
+
+/** Accessible name and tooltip of the icon-only remake button on a K1 card. */
+export const REMAKE_ARIA_LABEL = "Remake";
+
+/** A remade item goes back to Cooking (BR23.3), so the remake button wears that status's colour. */
+export const REMAKE_TARGET = "Cooking" as const;
+
 /** BR25.1: what the cancel part of the W1 menu offers for an item (Waiter, Manager, SuperAdmin). */
 export type CancelAction = "cancel" | "request" | "withdraw" | "requested-label" | null;
 export function cancelActionFor(item: OrderItemView): CancelAction {

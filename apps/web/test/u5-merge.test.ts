@@ -3,6 +3,7 @@ import type { Envelope, KitchenChannelState, KitchenTicket, OrderItemView } from
 import { ApiError } from "../src/lib/api.ts";
 import {
   actionError,
+  advanceAriaLabel,
   boardItems,
   cancelActionFor,
   canDecideCancel,
@@ -14,6 +15,7 @@ import {
   itemActionReducer,
   itemMenuFor,
   newItems,
+  revertAriaLabel,
   vnDayStartMs,
 } from "../src/lib/kitchen.ts";
 import { applyEvent, applySnapshot, regroup } from "../src/realtime/merge.ts";
@@ -130,6 +132,15 @@ describe("U5 kitchen logic", () => {
     expect(itemMenuFor("Ready").map((e) => e.label)).toEqual(["Cooking <-", "Remake"]);
     expect(itemMenuFor("Served").map((e) => e.label)).toEqual(["Ready <-", "Remake"]);
     expect(itemMenuFor("Cancelled")).toEqual([]);
+  });
+
+  test("FR2.3 the card's icon-button names state the action and the target column", () => {
+    expect(advanceAriaLabel("New")).toBe("Move to Cooking");
+    expect(advanceAriaLabel("Ready")).toBe("Move to Served");
+    expect(advanceAriaLabel("Served")).toBeNull();
+    expect(revertAriaLabel("New")).toBeNull();
+    expect(revertAriaLabel("Cooking")).toBe("Back to New");
+    expect(revertAriaLabel("Served")).toBe("Back to Ready");
   });
 
   test("BR25.1 the cancel action follows the item status and whether a request is pending", () => {

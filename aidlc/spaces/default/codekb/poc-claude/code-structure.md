@@ -23,12 +23,12 @@
 - Script vận hành: hàm thuần xuất ra cho test, khối chạy thật bọc trong `if (import.meta.main)`.
 - Đặt tên TypeScript chuẩn; chú thích đầu file giải thích mục đích, kèm mã BR/AC.
 
-## Bảng bếp (phân tích sâu ở lần trước, giữ nguyên)
+## Bảng bếp (cập nhật bởi intent `kitchen-card-icons`)
 | Đường dẫn | Nội dung |
 |---|---|
-| apps/web/src/routes/_staff.k1.tsx | Route `/k1`; `useRealtime(["kitchen"])`, truyền `tickets`, `role` vào `KitchenBoard` |
-| apps/web/src/components/kitchen/ | `KitchenBoard`, `TicketCard`, `ItemRow`, `ItemMenu`, `DecisionDialog` |
-| apps/web/src/lib/kitchen.ts | Logic thuần: `NEXT_COLUMN`, `ADVANCE_LABEL`, `itemMenuFor`, `canOperateBoard`, `advanceAll`, `visibleTickets`, `vnDayStartMs` |
+| apps/web/src/routes/_staff.k1.tsx | Route `/k1`; `useRealtime(["kitchen"])`, truyền dữ liệu và `role` vào `KitchenBoard` (chưa đọc lại lần này) |
+| apps/web/src/components/kitchen/ | `KitchenBoard` (cột, kéo thả), `KitchenItemCard` (thẻ món + nút), `ItemMenu` (W1), `StatusIconBadge`, `DecisionDialog` (5 tệp) |
+| apps/web/src/lib/kitchen.ts | Logic thuần: `KITCHEN_COLUMNS`, `NEXT_COLUMN`, `ADVANCE_LABEL`, `BACK_LABEL`, `itemMenuFor`, `canOperateBoard`, `dropAccepted`, `boardItems`, `timeChips`, `itemCommandRequest`, `sendItemCommand`, `vnDayStartMs`; không còn `advanceAll`/`visibleTickets` |
 | apps/web/src/realtime/ | `merge.ts` (`regroup`, `ticketColumn`, `mergeItem`, `applyEvent`), `client.ts`, `use-realtime.ts` |
 | apps/server/src/api/routes.ts (khối kitchen) | 9 route bếp; `pipeline.ts` `authorize` kiểm `X_ROLES` |
 | apps/server/src/realtime/index.ts | SSE: đăng ký kênh, `canSubscribe`, kiểm lại quyền định kỳ |
