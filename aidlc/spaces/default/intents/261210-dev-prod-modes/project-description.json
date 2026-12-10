@@ -1,0 +1,1 @@
+"hiện tại mình đang chạy app chế độ dev: bun run dev mà không có hot reload.\nmình muốn điều chỉnh app có 2 chế độ chạy là bun run dev có hot reload\ncòn ở production khi buid tự động apply db:migration và chạy bằng bun run start"

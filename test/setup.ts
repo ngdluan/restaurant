@@ -1,5 +1,6 @@
 // Shared test preload (bunfig.toml). Test-only, fake values: never real secrets.
-process.env.SEED_STAFF_PASSWORD ??= "test-only-password";
+// Always the test value: a developer's .env may define it, and tests must not depend on it.
+process.env.SEED_STAFF_PASSWORD = "test-only-password";
 process.env.ALLOWED_ORIGINS ??= "http://localhost:3000";
 process.env.LOG_LEVEL ??= "error";
 process.env.TZ ??= "UTC";

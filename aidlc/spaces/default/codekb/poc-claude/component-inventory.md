@@ -1,38 +1,38 @@
 # Component Inventory
 
 ## apps/server
-Vỏ HTTP Elysia, SSE, host web build, cấu hình, bootstrap. Phụ thuộc: core, db, contracts, elysia, @google/adk. Chứa `config.ts` (`loadConfig`, `joinBaseUrl`), `api/routes.ts` (route, `joinUrl`, khối bếp), `api/pipeline.ts` (auth, `authorize`, rate limit), `api/uploads.ts` (`serveUpload`), `realtime/index.ts` (hub SSE, kiểm lại quyền).
+Vỏ HTTP Elysia, SSE, host web build, cấu hình, bootstrap. Phụ thuộc: core, db, contracts, elysia, @google/adk. Chứa `main.ts` (entry, bắt `ConfigError`, đăng ký SIGINT/SIGTERM), `server.ts` (`startServer`: mở DB, từ chối khi còn migration chờ, `ensureNameKeys`, nạp web, `Bun.serve`, timer purge idempotency mỗi giờ), `web.ts` (`loadWeb`), `config.ts` (`loadConfig`, `joinBaseUrl`), `bootstrap.ts` (`createServices`), `api/routes.ts`, `api/pipeline.ts`, `api/uploads.ts`, `realtime/index.ts`. Script: `start` = `bun run src/main.ts` (không `--env-file`).
 
 ## apps/web
-Giao diện TanStack Start cho khách, phục vụ, bếp, quản lý. Vẽ QR bằng `qrcode` từ `joinUrl`. Phụ thuộc: contracts, ui.
+Giao diện TanStack Start cho khách, phục vụ, bếp, quản lý. Vẽ QR bằng `qrcode` từ `joinUrl`. Phụ thuộc: contracts, ui. Script: `dev` = `bun --bun vite dev` (proxy `/api` -> 127.0.0.1:3000), `build` = `bun --bun vite build` (ra `dist/client`, `dist/server/server.js`).
 
-### Thành phần bảng bếp K1 (phân tích sâu)
+### Thành phần bảng bếp K1 (phân tích sâu ở lần trước, giữ nguyên)
 | Thành phần | Vai trò | Ghi chú cho intent |
 |---|---|---|
 | `KitchenScreen` (_staff.k1.tsx) | route, lấy `board.tickets` từ kênh `kitchen` | |
-| `KitchenBoard` | trạng thái hành động, "All ->", kéo thả, hợp nhất override qua `regroup`, lọc `visibleTickets` | chứa logic cần giữ khi bỏ gom |
-| `KitchenBoardView`/`ColumnView` | lưới 4 cột `grid-cols-1 md:2 xl:4`, mỗi cột lọc `t.column` | cột Served tiêu đề "Served today" |
-| `TicketCard` | một đơn: lưới kéo ⠿, `ticketLabel`, `placedByLabel`, nút `All -> X`, danh sách `ItemRow` | nơi gom theo bàn/đơn |
-| `ItemRow` | một món: `quantity × dishName`, `Note:`, `StatusBadge`, TAKE AWAY, `Remade ×N`, nút bước kế, `ItemMenu`, khối "Cancel requested" + Approve/Reject, thông báo tại chỗ | không có ảnh; bố cục một hàng ngang |
-| `ItemMenu` | menu `..` Back/Remake theo `itemMenuFor` | |
+| `KitchenBoard` | trạng thái hành động, "All ->", kéo thả, hợp nhất override qua `regroup`, lọc `visibleTickets` | |
+| `KitchenBoardView`/`ColumnView` | lưới 4 cột | cột Served tiêu đề "Served today" |
+| `TicketCard` | một đơn: nút `All -> X`, danh sách `ItemRow` | |
+| `ItemRow` | một món: số lượng, tên, ghi chú, badge, nút bước kế, `ItemMenu`, khối huỷ | |
+| `ItemMenu` | menu Back/Remake theo `itemMenuFor` | |
 | `DecisionDialog` | hỏi lại trước Approve/Reject | |
-| `lib/kitchen.ts` | luật thuần: quyền (`canOperateBoard`, `canDecideCancel`, `itemMenuFor`), `advanceAll`, `visibleTickets`, `actionError` | |
-| `realtime/merge.ts` | `regroup`, `ticketColumn`, `mergeItem`, `applyEvent`, `reduceKitchen` | gom theo `orderId`, sắp theo cột rồi `orderedAt` |
+| `lib/kitchen.ts` | luật thuần: quyền, `advanceAll`, `visibleTickets` | |
+| `realtime/merge.ts` | `regroup`, `ticketColumn`, `mergeItem`, `applyEvent`, `reduceKitchen` | |
 
 ## packages/contracts
 Schema TypeBox, sự kiện, lỗi, vai trò (`ROLES`, `X_ROLES`, `CHANNEL_ROLES`). Không phụ thuộc nội bộ.
 
 ## packages/core
-Logic miền theo bounded context (table-sessions, checkout, ordering, kitchen-workflow gồm `NEXT`/`BACK`/`board`/`toView`, ...). Phụ thuộc: contracts, db.
+Logic miền theo bounded context (table-sessions, checkout, ordering, kitchen-workflow, ...). Phụ thuộc: contracts, db.
 
 ## packages/db
-Schema Drizzle SQLite và 4 migration; `shop_settings` là hồ sơ quán một dòng (tên, logo, màu), không phải kho cấu hình quyền.
+Schema Drizzle SQLite và 6 migration (`drizzle/0000_noisy_epoch` .. `0005_chubby_reaper`), `openDatabase`, `pendingMigrations`, `database.migrate()`, `ensureNameKeys`, `findDuplicateNames`; `drizzle.config.ts` chỉ để `db:generate`. Không có script `build`/`migrate` riêng trong package.json của nó.
 
 ## packages/ui
-Thành phần UI dùng chung (Badge, StatusBadge chỉ có chữ + màu, Button, Card, Dialog, Banner) và theme.
+Thành phần UI dùng chung và theme.
 
 ## scripts
-Công cụ vận hành: `demo.ts` (migrate, build, cloudflared, server), seed, migrate, load-demo, scan-secrets.
+Công cụ vận hành: `demo.ts` (migrate, build nếu thiếu, cloudflared, server), `db-migrate.ts` (migrate có backup + `ensureNameKeys`), `lib/env.ts`, seed, reset-password, load-demo, scan-secrets.
 
 ## spikes
 Bốn spike S1-S4, không thuộc runtime.

@@ -23,6 +23,24 @@ flowchart LR
 ```
 Text fallback: khách và nhân viên -> (tunnel) -> apps/server -> core -> SQLite; server phục vụ web build và gọi AI; config.ts đọc `.env`.
 
+### Chế độ chạy hiện tại (dev / build / start / migrate)
+| Lệnh | Thực chất chạy gì | Ghi chú |
+|---|---|---|
+| `bun run dev` (package.json:17) | `bun --env-file=.env run apps/server/src/main.ts` | Chỉ server. Không có `--hot`/`--watch` nên không hot reload; sửa mã server phải dừng và chạy lại. |
+| `bun run build` (package.json:15) | `turbo run build` -> chỉ apps/web có script `build` (`bun --bun vite build`) | Ghi apps/web/dist/{client, server/server.js}. Không migrate DB. |
+| `bun run db:migrate` (package.json:19) | scripts/db-migrate.ts | Thủ công; từ chối nếu server đang chạy (`serverIsRunning` gọi `/health`); `VACUUM INTO` backups/ khi có migration chờ; áp migration drizzle (packages/db/drizzle/0000..0005); luôn chạy `ensureNameKeys`. |
+| `bun run demo` (package.json:18) | scripts/demo.ts | Kiểm `.env`, `migrateAndEnsureKeys`, build web nếu thiếu `dist/server/server.js`, bật cloudflared nếu có `TUNNEL_NAME`, spawn `bun run apps/server/src/main.ts`, kiểm `/health` mỗi 30 giây. |
+| `bun run start` | Không tồn tại ở gốc | Chỉ `apps/server` có `start` = `bun run src/main.ts` (cwd là apps/server, không truyền `--env-file`, nên `.env` gốc không được nạp tự động). |
+| `bun --bun vite dev` (apps/web `dev`) | Vite dev server riêng, proxy `/api` -> 127.0.0.1:3000 (apps/web/vite.config.ts) | Không nằm trong script gốc. Cổng khác 3000 nên ghi (POST...) cần Origin nằm trong `ALLOWED_ORIGINS` (apps/server/src/api/app.ts `originAllowed`). |
+
+Vì sao không hot reload: (1) lệnh `dev` không có cờ watch; (2) server `import` web build (`dist/server/server.js`) đúng một lần lúc khởi động (apps/server/src/web.ts `loadWeb`), và `webDist` mặc định là `apps/web/dist` (server.ts), nên sửa web không có hiệu lực cho tới khi `bun run build` và khởi động lại; (3) Vite dev chỉ chạy khi gọi riêng trong apps/web.
+
+Nơi áp migration hôm nay: chỉ `scripts/db-migrate.ts` (gọi tay hoặc qua `demo`). `startServer` (server.ts) chỉ kiểm `pendingMigrations`, nếu còn thì đóng DB và ném lỗi "run: bun run db:migrate"; sau đó chạy `ensureNameKeys` (có thể dừng vì tên trùng). `build` không đụng DB.
+
+DB và dữ liệu: SQLite tại `DATABASE_PATH` (mặc định `data/app.db`, kèm `-wal`/`-shm`), phân giải theo gốc repo (server.ts `ROOT`, scripts/lib/env.ts `databasePath`); ảnh tại `UPLOADS_DIR` (`data/uploads`); backup `backups/app-<time>-before-<migration>.db`, giữ 10 bản.
+
+Cách server phục vụ web: Elysia gắn `app.all("*")` cuối cùng (api/app.ts): GET/HEAD -> `web.fetch`; `loadWeb` trả file tĩnh trong `dist/client` (cache immutable cho `/assets/`), còn lại gọi `dist/server/server.js` (SSR). Nếu chưa build, `loadWeb` trả null và mọi đường dẫn web trả 404 envelope. `/api/*` không rơi vào web.
+
 ### Data Flow
 Request vào Elysia pipeline (origin check, rate limit, idempotency, auth, `authorize` theo `X_ROLES`) -> route -> `core.*` trong transaction (kiểm role lần hai) -> SQLite -> sự kiện phát qua SSE (`/realtime/stream`) tới web.
 
@@ -30,18 +48,38 @@ Bảng bếp: snapshot `kitchenState` = `kitchen.board()` trả danh sách ticke
 
 ### Key Design Decisions
 - Một cổng cho API + web (spike S1). Server chỉ nghe loopback, truy cập ngoài bắt buộc qua tunnel.
-- Cấu hình đọc một lần từ môi trường trong config.ts; khoá API đọc riêng, không nằm trong AppConfig.
+- Cấu hình đọc một lần từ môi trường trong config.ts (`loadConfig`, `.env` nạp bởi Bun/`--env-file`); khoá API đọc riêng, không nằm trong AppConfig.
+- Server từ chối khởi động khi còn migration chờ; migration là bước vận hành riêng có backup (NFR14.2).
 - Liên kết QR do server dựng (`joinBaseUrl`), web chỉ vẽ QR từ `joinUrl` trả về.
 - Idempotency-Key cho ghi; replay sinh mã QR mới.
-- Bảng bếp: ticket là đơn vị hiển thị và đơn vị kéo thả ("All ->", `DragPayload.kind`); món là đơn vị thao tác; quyền ghi định nghĩa ở ba nơi (web `canOperateBoard`/`itemMenuFor`, `X_ROLES`/`CHANNEL_ROLES`, `NEXT`/`BACK` ở core) và không đọc từ cấu hình lúc chạy; không có kho cài đặt quyền (`shop_settings` chỉ là hồ sơ quán).
-- Thẻ món chưa có ảnh: `OrderItemView` không mang `dishId`/`imageUrl`; bảng `item_progress` chỉ giữ `dishName`; `order_item` có `dishId`.
+- Bảng bếp: ticket là đơn vị hiển thị và kéo thả; quyền định nghĩa ở ba nơi (web, `X_ROLES`/`CHANNEL_ROLES`, `NEXT`/`BACK` ở core); `shop_settings` chỉ là hồ sơ quán.
 
 ### Improvement Opportunities
-- `joinBaseUrl` rơi về localhost âm thầm; không cảnh báo khi `PUBLIC_BASE_URL` trống.
-- Chưa có CI; kiểm tra chạy cục bộ (`bun run verify`).
-- Gom nhóm và sắp xếp lặp giữa server `board()` và web `regroup()`; quyền lặp ở ba nơi.
+- Thiếu chế độ dev có hot reload và thiếu `start` ở gốc; build chưa gắn migrate (intent `dev-prod-modes`).
+- Hot reload server cần lưu ý `main.ts`: `setInterval` purge, `process.on` handler, `Bun.serve` một lần; khởi động lại làm SSE client nối lại.
+- `joinBaseUrl` rơi về localhost âm thầm; chưa có CI (kiểm tra cục bộ bằng `bun run verify`).
 
 ## Interaction Diagrams
+Khởi động hiện tại (`bun run demo`, đường đầy đủ duy nhất có migrate):
+```mermaid
+sequenceDiagram
+  participant U as Nguoi lam
+  participant D as scripts/demo.ts
+  participant M as scripts/db-migrate.ts
+  participant DB as SQLite data/app.db
+  participant V as vite build (apps/web)
+  participant S as apps/server main.ts
+  U->>D: bun run demo
+  D->>M: migrateAndEnsureKeys()
+  M->>DB: pendingMigrations, VACUUM INTO backups/, migrate, ensureNameKeys
+  D->>V: bun --bun run build (chi khi thieu dist)
+  D->>S: spawn bun run apps/server/src/main.ts
+  S->>DB: pendingMigrations (loi neu con cho)
+  S->>S: loadWeb(apps/web/dist) mot lan, Bun.serve 127.0.0.1
+  D->>S: GET /health moi 30 giay
+```
+Text fallback: demo.ts gọi migrate (có backup), build web nếu thiếu dist, spawn server; server kiểm lại migration chờ rồi nạp web build một lần và nghe cổng; demo kiểm `/health` định kỳ. `bun run dev` bỏ qua mọi bước trước và chỉ spawn server.
+
 Mở phiên và sinh QR:
 ```mermaid
 sequenceDiagram
