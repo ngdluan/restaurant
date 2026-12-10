@@ -114,6 +114,7 @@ describe("U3 db:migrate", () => {
       "0003_u4_sessions_cart",
       "0004_friendly_vermin",
       "0005_chubby_reaper",
+      "0006_lively_lady_vermin",
     ]);
     expect(result.backup).not.toBeNull();
     expect(readdirSync(s.backups)).toHaveLength(1);

@@ -4,11 +4,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BLANK_DISH, type DishForm, DishFormView } from "../src/components/dish-form-view.tsx";
 import { acceptFill, applyFill, editedFields, requestFill, withoutTag } from "../src/lib/ai-fill.ts";
 import { RATE_LIMIT_TEXT, UNAVAILABLE_TEXT } from "../src/lib/assistant.ts";
+import { draftFromDish } from "../src/lib/image-draft.ts";
 
-const categories: AdminCategoryView[] = [{ categoryId: "c1", name: "Noodles", sortOrder: 1, dishCount: 0 }];
+const categories: AdminCategoryView[] = [
+  {
+    categoryId: "c1",
+    name: "Noodles",
+    description: "",
+    imageUrl: null,
+    imageSrcSet: null,
+    sortOrder: 1,
+    dishCount: 0,
+  },
+];
+const ing = { stockQty: 0, imageUrl: null, imageSrcSet: null };
 const ingredients: AdminIngredientView[] = [
-  { ingredientId: "i1", name: "Rice noodles", unit: "g", usedIn: 0 },
-  { ingredientId: "i2", name: "Beef", unit: "g", usedIn: 0 },
+  { ingredientId: "i1", name: "Rice noodles", unit: "g", ...ing, usedIn: 0 },
+  { ingredientId: "i2", name: "Beef", unit: "g", ...ing, usedIn: 0 },
 ];
 const result = (over: Partial<AiFillResult> = {}): AiFillResult => ({
   description: "A warm noodle soup.",
@@ -117,15 +129,13 @@ describe("U8 dish form with Fill with AI (US9.3)", () => {
         errors={{}}
         banner={null}
         busy={false}
-        imageUrl={null}
-        pendingImage={null}
-        previewUrl={null}
+        images={draftFromDish([])}
+        progress={null}
         imageError={null}
         onForm={noop}
+        onImages={noop}
         onSubmit={noop}
         onCancel={noop}
-        onPickImage={noop}
-        onRemoveImage={noop}
         {...(ai ? { ai } : {})}
       />,
     );

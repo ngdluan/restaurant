@@ -113,4 +113,37 @@ describe("U2 A1 accounts screen (US1.5)", () => {
     expect(html).not.toContain('data-testid="a1-lock-wally"');
     expect(html).toContain('data-testid="a1-new-password-wally"');
   });
+
+  test("FR3.1 lock / unlock / reset-password are icon buttons with aria-label and title, keeping data-testid", () => {
+    const html = render({ id: "m", role: "Manager" }, [acct({ username: "wally" })]);
+    for (const id of ["a1-lock-wally", "a1-reset-wally"]) {
+      const tag = html.match(new RegExp(`<button[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+      expect(tag, id).toContain("aria-label=");
+      expect(tag, id).toContain("title=");
+    }
+    expect(html).not.toContain(">Lock<");
+    expect(html).not.toContain(">Reset password<");
+  });
+
+  test("FR2.1 the accounts are a table with the five columns, search, Role / Status filters", () => {
+    const html = render({ id: "m", role: "Manager" }, [acct({ username: "wally" })]);
+    expect(html).toMatch(/<table[^>]*data-testid="a1-accounts"/);
+    expect(html).toContain('data-testid="a1-account-wally"');
+    for (const head of ["Display name", "Username", "Role", "Status", "Actions"])
+      expect(html).toContain(head);
+    expect(html).toContain('aria-label="Search accounts"');
+    expect(html).toContain("Add filter");
+    expect(html).toContain('aria-sort="none"');
+  });
+
+  test("FR2.1 FR1.2 more than one page of accounts shows the first page and the pager", () => {
+    const many = Array.from({ length: 12 }, (_, i) =>
+      acct({ staffAccountId: `s${i}`, username: `user${i}` }),
+    );
+    const html = render({ id: "m", role: "Manager" }, many);
+    expect(html).toContain("Showing 1-10 of 12");
+    expect(html).toContain('data-testid="a1-account-user9"');
+    expect(html).not.toContain('data-testid="a1-account-user10"');
+    expect(render({ id: "m", role: "Manager" }, []).includes("No accounts yet.")).toBe(true);
+  });
 });

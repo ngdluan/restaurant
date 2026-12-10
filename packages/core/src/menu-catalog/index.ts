@@ -9,7 +9,9 @@ export * from "./admin-categories.ts";
 export * from "./admin-dishes.ts";
 export * from "./admin-ingredients.ts";
 export * from "./availability.ts";
+export * from "./dish-gallery.ts";
 export * from "./dish-image.ts";
+export * from "./image-files.ts";
 
 /** The customer view of a dish (BR18.1); `ingredientNames` are looked up by the caller in one read. */
 export function toDish(row: typeof dish.$inferSelect, ingredientNames: ReadonlyMap<string, string>): Dish {

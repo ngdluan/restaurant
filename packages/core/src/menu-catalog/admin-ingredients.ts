@@ -9,11 +9,14 @@ import {
 } from "@app/contracts";
 import type { Db, Tx } from "@app/db";
 import { displayName, nameKey } from "@app/db";
-import { dish, ingredient } from "@app/db/schema/menu-catalog";
+import { dish, dishIngredient, ingredient } from "@app/db/schema/menu-catalog";
 import { and, asc, eq, ne } from "drizzle-orm";
 import { assertAdmin } from "../admin-guard.ts";
 import { ulid } from "../ids.ts";
+import { type PreparedUpload, purgeOrphans, removeUploadAfterCommit } from "../uploads/index.ts";
 import type { MenuActionInfo } from "./actions.ts";
+import { dishImageSrcSet, dishImageUrl } from "./dish-image-urls.ts";
+import { cleanupImageFile, prepareImageFile } from "./image-files.ts";
 
 type IngredientRow = typeof ingredient.$inferSelect;
 
@@ -25,17 +28,33 @@ const view = (row: IngredientRow, usedIn: number): AdminIngredientView => ({
   ingredientId: row.ingredientId,
   name: row.name,
   unit: row.unit,
+  stockQty: row.stockQty,
+  imageUrl: dishImageUrl(row.imagePath),
+  imageSrcSet: dishImageSrcSet(row.imagePath),
   usedIn,
 });
 
-/** BR17.1: name 1-60 and unit 0-20 characters after trimming; both errors come back together. */
-function check(input: { name?: string; unit?: string | null }): {
+export const STOCK_MAX = 1_000_000_000;
+
+/** BR17.1: name 1-60 and unit 0-20 characters after trimming; FR5.1: stock >= 0. All errors come back together. */
+function check(input: { name?: string; unit?: string | null; stockQty?: number }): {
   name?: string;
   key?: string;
   unit?: string | null;
+  stockQty?: number;
 } {
   const fields: Record<string, string> = {};
-  const out: { name?: string; key?: string; unit?: string | null } = {};
+  const out: { name?: string; key?: string; unit?: string | null; stockQty?: number } = {};
+  if (input.stockQty !== undefined) {
+    if (
+      typeof input.stockQty === "number" &&
+      Number.isFinite(input.stockQty) &&
+      input.stockQty >= 0 &&
+      input.stockQty <= STOCK_MAX
+    )
+      out.stockQty = input.stockQty;
+    else fields.stockQty = "Enter a number of 0 or more";
+  }
   if (input.name !== undefined) {
     const name = displayName(input.name);
     if (name.length < 1 || name.length > INGREDIENT_NAME_MAX)
@@ -99,7 +118,11 @@ export function createIngredient(
   body: CreateIngredientBody,
 ): { ingredient: AdminIngredientView; info: MenuActionInfo } {
   assertAdmin(actor);
-  const checked = check({ name: body.name, ...(body.unit !== undefined ? { unit: body.unit } : {}) });
+  const checked = check({
+    name: body.name,
+    ...(body.unit !== undefined ? { unit: body.unit } : {}),
+    ...(body.stockQty !== undefined ? { stockQty: body.stockQty } : {}),
+  });
   if (checked.name === undefined || checked.key === undefined)
     throw new DomainError("VALIDATION_FAILED", {
       fields: { name: `Enter 1-${INGREDIENT_NAME_MAX} characters` },
@@ -110,6 +133,8 @@ export function createIngredient(
     name: checked.name,
     nameKey: checked.key,
     unit: checked.unit ?? null,
+    imagePath: null,
+    stockQty: checked.stockQty ?? 0,
   };
   tx.db.insert(ingredient).values(row).run();
   return { ingredient: view(row, 0), info: { action: "ingredient.create", targetId: row.ingredientId } };
@@ -127,6 +152,7 @@ export function patchIngredient(
   const checked = check({
     ...(body.name !== undefined ? { name: body.name } : {}),
     ...(body.unit !== undefined ? { unit: body.unit } : {}),
+    ...(body.stockQty !== undefined ? { stockQty: body.stockQty } : {}),
   });
   const set: Partial<IngredientRow> = {};
   const fields: string[] = [];
@@ -141,6 +167,10 @@ export function patchIngredient(
   if (checked.unit !== undefined && checked.unit !== row.unit) {
     set.unit = checked.unit;
     fields.push("unit");
+  }
+  if (checked.stockQty !== undefined && checked.stockQty !== row.stockQty) {
+    set.stockQty = checked.stockQty;
+    fields.push("stockQty");
   }
   if (fields.length > 0)
     tx.db.update(ingredient).set(set).where(eq(ingredient.ingredientId, ingredientId)).run();
@@ -180,6 +210,79 @@ export function deleteIngredient(
       .set({ ingredientIds: d.ingredientIds.filter((id) => id !== ingredientId) })
       .where(eq(dish.dishId, d.dishId))
       .run();
+  tx.db.delete(dishIngredient).where(eq(dishIngredient.ingredientId, ingredientId)).run();
   tx.db.delete(ingredient).where(eq(ingredient.ingredientId, ingredientId)).run();
   return { result: "deleted", info: { action: "ingredient.delete", targetId: ingredientId } };
+}
+
+export type PreparedIngredientImage = PreparedUpload;
+
+/** Outside the transaction (FR5.1, FR3.5): check content and size, make sure the ingredient exists, write the file. */
+export function prepareIngredientImage(
+  db: Db,
+  ingredientId: string,
+  bytes: Uint8Array,
+  uploadsDir: string,
+): Promise<PreparedIngredientImage> {
+  return prepareImageFile("ingredient", bytes, uploadsDir, () => {
+    existing(db, ingredientId);
+  });
+}
+
+export const cleanupIngredientImage = cleanupImageFile;
+
+/** Inside the transaction: point the ingredient at the new file; the old file goes after the commit. */
+export function setIngredientImage(
+  tx: Tx,
+  actor: Actor,
+  ingredientId: string,
+  prepared: PreparedIngredientImage,
+): { ingredient: AdminIngredientView; info: MenuActionInfo } {
+  assertAdmin(actor);
+  const row = existing(tx.db, ingredientId);
+  tx.db
+    .update(ingredient)
+    .set({ imagePath: prepared.fileName })
+    .where(eq(ingredient.ingredientId, ingredientId))
+    .run();
+  removeUploadAfterCommit(tx, "ingredient", prepared.uploadsDir, row.imagePath);
+  return {
+    ingredient: view({ ...row, imagePath: prepared.fileName }, usage(tx.db).get(ingredientId) ?? 0),
+    info: { action: "ingredient.image.put", targetId: ingredientId },
+  };
+}
+
+/** Remove the image; an ingredient with none changes nothing (idempotent, `info` null). */
+export function clearIngredientImage(
+  tx: Tx,
+  actor: Actor,
+  ingredientId: string,
+  uploadsDir: string,
+): { ingredient: AdminIngredientView; info: MenuActionInfo | null } {
+  assertAdmin(actor);
+  const row = existing(tx.db, ingredientId);
+  const usedIn = usage(tx.db).get(ingredientId) ?? 0;
+  if (!row.imagePath) return { ingredient: view(row, usedIn), info: null };
+  tx.db.update(ingredient).set({ imagePath: null }).where(eq(ingredient.ingredientId, ingredientId)).run();
+  removeUploadAfterCommit(tx, "ingredient", uploadsDir, row.imagePath);
+  return {
+    ingredient: view({ ...row, imagePath: null }, usedIn),
+    info: { action: "ingredient.image.delete", targetId: ingredientId },
+  };
+}
+
+/** Start-up cleanup: delete `ing-*` files (and `.tmp` leftovers) that no ingredient references. */
+export function purgeOrphanIngredientImages(
+  db: Db,
+  uploadsDir: string,
+  warn?: (message: string) => void,
+): string[] {
+  const referenced = new Set(
+    db
+      .select({ imagePath: ingredient.imagePath })
+      .from(ingredient)
+      .all()
+      .flatMap((r) => (r.imagePath ? [r.imagePath] : [])),
+  );
+  return purgeOrphans("ingredient", uploadsDir, referenced, warn);
 }

@@ -1,5 +1,15 @@
 import type { OrderItemView } from "@app/contracts";
-import { Banner, Button, Card, Dialog, formatMoney, StatusBadge, Textarea } from "@app/ui";
+import {
+  ACTION_ICONS,
+  Banner,
+  Button,
+  Card,
+  Dialog,
+  formatMoney,
+  IconButton,
+  StatusBadge,
+  Textarea,
+} from "@app/ui";
 import { subtotalOf } from "../realtime/merge.ts";
 
 export interface OrdersViewProps {
@@ -90,26 +100,25 @@ export function OrdersView(p: OrdersViewProps) {
                   </div>
                   <StatusBadge status={item.status} />
                   {item.status === "New" ? (
-                    <Button
+                    <IconButton
                       variant="outline"
+                      icon={ACTION_ICONS.cancel.icon}
+                      label={`${ACTION_ICONS.cancel.label} ${item.dishName}`}
                       onClick={() => p.onAskCancel(item)}
                       disabled={working}
                       data-testid={`c4-cancel-${item.orderItemId}`}
-                      aria-label={`Cancel ${item.dishName}`}
-                    >
-                      Cancel
-                    </Button>
+                    />
                   ) : null}
                   {(item.status === "Cooking" || item.status === "Ready") && !item.cancelRequested ? (
-                    <Button
+                    <IconButton
                       variant="outline"
+                      showLabel
+                      icon={ACTION_ICONS["request-cancel"].icon}
+                      label={ACTION_ICONS["request-cancel"].label}
                       onClick={() => p.onAskRequest(item)}
                       disabled={working}
                       data-testid={`c4-request-${item.orderItemId}`}
-                      aria-label={`Request cancel ${item.dishName}`}
-                    >
-                      Request cancel
-                    </Button>
+                    />
                   ) : null}
                 </div>
                 {item.cancelRequested ? (
@@ -118,14 +127,15 @@ export function OrdersView(p: OrdersViewProps) {
                     {cr ? <p className="text-sm text-slate-600">Requested by {cr.requestedByLabel}</p> : null}
                     {cr?.note ? <p className="text-sm text-slate-600">Note: {cr.note}</p> : null}
                     {mine ? (
-                      <Button
+                      <IconButton
                         variant="outline"
+                        showLabel
+                        icon={ACTION_ICONS.withdraw.icon}
+                        label={ACTION_ICONS.withdraw.label}
                         onClick={() => p.onWithdraw(item)}
                         disabled={working}
                         data-testid={`c4-withdraw-${item.orderItemId}`}
-                      >
-                        Withdraw cancel request
-                      </Button>
+                      />
                     ) : null}
                   </div>
                 ) : null}

@@ -1,6 +1,11 @@
 // Checking what the model says before anyone sees it (BR33, BR34, BR35.3). The model is never trusted:
 // every suggestion is re-checked against the dishes on sale, and the text is cut and cleaned.
-import type { AiFillResult, AssistantAnswer, AssistantSuggestion } from "@app/contracts";
+import type {
+  AiFillCategoryResponse,
+  AiFillResult,
+  AssistantAnswer,
+  AssistantSuggestion,
+} from "@app/contracts";
 import type { FillCatalog } from "./prompt.ts";
 import { REFUSAL_TEXT } from "./prompt.ts";
 
@@ -173,4 +178,18 @@ export function validateFill(raw: string, ctx: FillContext): AiFillResult | "lea
     newIngredientNames: newNames,
     aiSuggested: true,
   };
+}
+
+export const CATEGORY_DESCRIPTION_MAX = 300;
+
+/** FR6.2: the category description suggestion, "leak" when the answer repeats the instructions, null when unusable. */
+export function validateCategoryFill(
+  raw: string,
+  ctx: { canary: string; instructionLines: readonly string[] },
+): AiFillCategoryResponse | "leak" | null {
+  const parsed = parseObject(raw);
+  if (!parsed || typeof parsed.description !== "string") return null;
+  if (leaksInstructions(parsed.description, ctx.canary, ctx.instructionLines)) return "leak";
+  const description = plain(parsed.description, CATEGORY_DESCRIPTION_MAX);
+  return description === "" ? null : { description, aiSuggested: true };
 }

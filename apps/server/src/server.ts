@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { HARD_BODY_CAP } from "@app/contracts";
 import { menuCatalog, shopProfile } from "@app/core";
 import { type AppDatabase, ensureNameKeys, openDatabase, pendingMigrations } from "@app/db";
-import { assistantSecretValues, buildProviders, loadAssistantSecrets } from "./ai/index.ts";
+import { assistantSecretValues, buildProviders, loadAssistantSecrets, loadPixabayKey } from "./ai/index.ts";
 import { createApi } from "./api/app.ts";
 import { purgeIdempotency } from "./api/idempotency.ts";
 import { Logger } from "./api/logger.ts";
@@ -47,6 +47,8 @@ export async function startServer(options: StartOptions) {
   // U8 (BR37.2): the two API keys are read here, handed to the providers and to the Logger's scrub list, and kept
   // nowhere else (not in AppConfig). With no key, or the switch off, the assistant simply answers "unavailable".
   const assistantSecrets = loadAssistantSecrets();
+  // Dish-edit redesign (NFR1): the Pixabay key lives here and in the Logger's scrub list only.
+  const pixabayKey = loadPixabayKey();
   const logger =
     options.services?.logger ??
     new Logger({
@@ -54,6 +56,7 @@ export async function startServer(options: StartOptions) {
       secrets: [
         ...loadSecretValues(resolve(ROOT, ".env"), resolve(ROOT, "scripts/public-env.txt")),
         ...assistantSecretValues(assistantSecrets),
+        ...(pixabayKey ? [pixabayKey] : []),
       ],
     });
   // Last guard (NFR14.7, NFR14.16): every table, category, dish and ingredient has its full name key before the
@@ -74,6 +77,7 @@ export async function startServer(options: StartOptions) {
   const uploadsDir = resolve(ROOT, config.uploadsDir);
   const providers = options.services?.providers ?? buildProviders(config.assistant, assistantSecrets);
   const services = createServices({
+    pixabay: { apiKey: pixabayKey },
     ...options.services,
     config: { ...config, uploadsDir },
     database,
@@ -92,6 +96,8 @@ export async function startServer(options: StartOptions) {
     for (const [prefix, removed] of [
       ["logo", shopProfile.purgeOrphanLogos(database.db, uploadsDir, warn)],
       ["dish", menuCatalog.purgeOrphanDishImages(database.db, uploadsDir, warn)],
+      ["category", menuCatalog.purgeOrphanCategoryImages(database.db, uploadsDir, warn)],
+      ["ingredient", menuCatalog.purgeOrphanIngredientImages(database.db, uploadsDir, warn)],
     ] as const)
       if (removed.length > 0) logger.info("uploads.purged", { prefix, count: removed.length });
   }

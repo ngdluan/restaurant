@@ -1,7 +1,7 @@
 // AiAssistant (C8, U8). Stateless apart from two in-memory limits. READ ONLY: it never imports or calls
 // shared-cart, ordering, kitchen-workflow or checkout (BR33.4), and it knows no vendor, no ADK and no fetch (BR32.3).
 // Provider calls run outside every transaction (BR37.1): two short reads, one before and one after the model.
-import type { AiFillResult, AssistantAnswer } from "@app/contracts";
+import type { AiFillCategoryResponse, AiFillResult, AssistantAnswer } from "@app/contracts";
 import { DomainError } from "@app/contracts";
 import type { AppDatabase } from "@app/db";
 import type { Clock } from "../clock.ts";
@@ -18,17 +18,20 @@ import {
 import { InflightGate, SlidingWindowLimiter } from "./limits.ts";
 import {
   askInstructions,
+  buildCategoryFillPrompt,
   buildFillCatalog,
   buildFillPrompt,
   buildMenuContext,
   buildPrompt,
+  CATEGORY_NAME_MAX,
+  categoryFillInstructions,
   fillInstructions,
   MENU_CONTEXT_MAX_CHARS,
   NAME_MAX,
   normalizeText,
   QUESTION_MAX,
 } from "./prompt.ts";
-import { validateAnswer, validateFill } from "./validate.ts";
+import { validateAnswer, validateCategoryFill, validateFill } from "./validate.ts";
 
 export * from "./chain.ts";
 export * from "./limits.ts";
@@ -61,6 +64,12 @@ export interface AskResult {
 
 export interface FillResult {
   result: AiFillResult;
+  provider: ProviderId;
+  durationMs: number;
+}
+
+export interface FillCategoryResult {
+  result: AiFillCategoryResponse;
   provider: ProviderId;
   durationMs: number;
 }
@@ -193,6 +202,36 @@ export class AiAssistant {
         canary: this.canary,
         instructionLines: fillInstructions(this.canary),
         catalog,
+      });
+      if (checked === "leak") this.log("assistant.leak_blocked", {});
+      if (checked === null || checked === "leak") throw unavailable();
+      return { result: checked, provider: chained.provider, durationMs: chained.durationMs };
+    } finally {
+      release();
+    }
+  }
+
+  /** C8 fillCategory (FR6.2): a short description from the category name; saves nothing. */
+  async fillCategory(accountId: string, rawName: string): Promise<FillCategoryResult> {
+    if (!this.available) throw unavailable();
+    const name = normalizeText(rawName).replace(/\s*\n\s*/g, " ");
+    if (name === "" || name.length > CATEGORY_NAME_MAX)
+      throw new DomainError("VALIDATION_FAILED", {
+        fields: { name: "Enter a category name of 1 to 60 characters" },
+      });
+    const release = this.admit(`aifill-category:${accountId}`);
+    try {
+      const prompt = buildCategoryFillPrompt({ canary: this.canary, name });
+      let chained: Awaited<ReturnType<typeof runChain>>;
+      try {
+        chained = await runChain(this.deps.providers ?? [], prompt, this.chainOptions());
+      } catch (error) {
+        if (error instanceof ChainExhausted) throw unavailable();
+        throw error;
+      }
+      const checked = validateCategoryFill(chained.text, {
+        canary: this.canary,
+        instructionLines: categoryFillInstructions(this.canary),
       });
       if (checked === "leak") this.log("assistant.leak_blocked", {});
       if (checked === null || checked === "leak") throw unavailable();

@@ -11,6 +11,7 @@ import { type Level, Logger } from "../src/api/logger.ts";
 import type { ApiServices } from "../src/api/services.ts";
 import { createServices } from "../src/bootstrap.ts";
 import { loadConfig } from "../src/config.ts";
+import type { PixabayOptions } from "../src/pixabay.ts";
 import type { Scheduler } from "../src/realtime/index.ts";
 
 export const ORIGIN = "http://localhost:3000";
@@ -175,6 +176,8 @@ export async function createHarness(
     path?: string;
     providers?: LlmProvider[];
     assistantChain?: { providerTimeoutMs?: number; totalTimeoutMs?: number };
+    /** Dish-edit redesign: a fake Pixabay key and `fetch`; without it the Pixabay routes are "not configured". */
+    pixabay?: PixabayOptions;
   } = {},
 ): Promise<Harness> {
   const fx = await createFixture(options.path);
@@ -207,6 +210,7 @@ export async function createHarness(
     // U8: fakes only; a harness without providers has an assistant that answers "unavailable".
     ...(options.providers ? { providers: options.providers } : {}),
     ...(options.assistantChain ? { assistantChain: options.assistantChain } : {}),
+    ...(options.pixabay ? { pixabay: options.pixabay } : {}),
   });
   services.realtime.start();
   const api = createApi(services);

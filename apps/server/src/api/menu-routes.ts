@@ -7,19 +7,38 @@ import {
   CreateCategoryBodySchema,
   CreateDishBodySchema,
   CreateIngredientBodySchema,
+  DishImageOrderBodySchema,
   DomainError,
   isDomainError,
   PatchCategoryBodySchema,
   PatchDishBodySchema,
   PatchIngredientBodySchema,
+  PIXABAY_QUERY_MAX,
+  PixabayImportBodySchema,
 } from "@app/contracts";
 import { menuCatalog } from "@app/core";
 import type { Db } from "@app/db";
+import { downloadPixabayImage, searchPixabay } from "../pixabay.ts";
 import { readLimited, tooLargeError } from "./limited-body.ts";
 import { type AnyRoute, defineRoute, type RouteCtx } from "./pipeline.ts";
 import type { ApiServices } from "./services.ts";
 
 const IMAGE_KEY = "PUT /admin/dishes/{dishId}/image";
+
+/** Read the raw image body of `METHOD template` within its limit; "too large" is the same 400 on the image field. */
+async function readImageBody(
+  ctx: RouteCtx<unknown>,
+  method: "PUT" | "POST",
+  template: string,
+): Promise<Uint8Array<ArrayBuffer>> {
+  try {
+    return await readLimited(ctx.request, bodyLimitFor(method, template));
+  } catch (error) {
+    throw isDomainError(error) && error.code === "PAYLOAD_TOO_LARGE"
+      ? tooLargeError(`${method} ${template}`)
+      : error;
+  }
+}
 
 function actorOf(ctx: RouteCtx<unknown>): Actor {
   if (!ctx.actor) throw new DomainError("UNAUTHENTICATED");
@@ -177,6 +196,65 @@ export function menuRoutes(services: ApiServices): AnyRoute[] {
         return { status: 200, body: dish, ...(info ? { adminAction: info } : {}) };
       },
     }),
+    // Dish gallery (FR2.3, FR3.5, FR3.6): add one image, set the whole order, remove one image.
+    defineRoute({
+      method: "POST",
+      path: "/admin/dishes/{dishId}/images",
+      op: "POST /admin/dishes/{dishId}/images",
+      auth: "staff",
+      bodyKind: "raw",
+      idempotency: false,
+      prepare: async (ctx) => {
+        const bytes = await readImageBody(ctx, "POST", "/admin/dishes/{dishId}/images");
+        return menuCatalog.prepareDishImage(database.db, ctx.params.dishId ?? "", bytes, config.uploadsDir, {
+          gallery: true,
+        });
+      },
+      cleanup: (prepared) => menuCatalog.cleanupDishImage(prepared as menuCatalog.PreparedDishImage),
+      write: (tx, ctx) => {
+        const { dish, info } = menuCatalog.addDishImage(
+          tx,
+          actorOf(ctx),
+          ctx.params.dishId ?? "",
+          ctx.prepared as menuCatalog.PreparedDishImage,
+        );
+        return { status: 201, body: dish, adminAction: info };
+      },
+    }),
+    defineRoute({
+      method: "PUT",
+      path: "/admin/dishes/{dishId}/images/order",
+      op: "PUT /admin/dishes/{dishId}/images/order",
+      auth: "staff",
+      body: DishImageOrderBodySchema,
+      idempotency: false,
+      write: (tx, ctx) => {
+        const { dish, info } = menuCatalog.reorderDishImages(
+          tx,
+          actorOf(ctx),
+          ctx.params.dishId ?? "",
+          ctx.body.imageIds,
+        );
+        return { status: 200, body: dish, ...(info ? { adminAction: info } : {}) };
+      },
+    }),
+    defineRoute({
+      method: "DELETE",
+      path: "/admin/dishes/{dishId}/images/{imageId}",
+      op: "DELETE /admin/dishes/{dishId}/images/{imageId}",
+      auth: "staff",
+      idempotency: false,
+      write: (tx, ctx) => {
+        const { dish, info } = menuCatalog.removeDishImage(
+          tx,
+          actorOf(ctx),
+          ctx.params.dishId ?? "",
+          ctx.params.imageId ?? "",
+          config.uploadsDir,
+        );
+        return { status: 200, body: dish, adminAction: info };
+      },
+    }),
     defineRoute({
       method: "PATCH",
       path: "/dishes/{dishId}/availability",
@@ -245,6 +323,152 @@ export function menuRoutes(services: ApiServices): AnyRoute[] {
           ctx.params.ingredientId ?? "",
         );
         return { status: 200, body: { result }, adminAction: info };
+      },
+    }),
+
+    // ---------- one image of a category or an ingredient (FR5.1, FR6.1) ----------
+    defineRoute({
+      method: "PUT",
+      path: "/admin/categories/{categoryId}/image",
+      op: "PUT /admin/categories/{categoryId}/image",
+      auth: "staff",
+      bodyKind: "raw",
+      idempotency: false,
+      prepare: async (ctx) => {
+        const bytes = await readImageBody(ctx, "PUT", "/admin/categories/{categoryId}/image");
+        return menuCatalog.prepareCategoryImage(
+          database.db,
+          ctx.params.categoryId ?? "",
+          bytes,
+          config.uploadsDir,
+        );
+      },
+      cleanup: (prepared) => menuCatalog.cleanupCategoryImage(prepared as menuCatalog.PreparedCategoryImage),
+      write: (tx, ctx) => {
+        const { category, info } = menuCatalog.setCategoryImage(
+          tx,
+          actorOf(ctx),
+          ctx.params.categoryId ?? "",
+          ctx.prepared as menuCatalog.PreparedCategoryImage,
+        );
+        return { status: 200, body: category, adminAction: info };
+      },
+    }),
+    defineRoute({
+      method: "DELETE",
+      path: "/admin/categories/{categoryId}/image",
+      op: "DELETE /admin/categories/{categoryId}/image",
+      auth: "staff",
+      idempotency: false,
+      write: (tx, ctx) => {
+        const { category, info } = menuCatalog.clearCategoryImage(
+          tx,
+          actorOf(ctx),
+          ctx.params.categoryId ?? "",
+          config.uploadsDir,
+        );
+        return { status: 200, body: category, ...(info ? { adminAction: info } : {}) };
+      },
+    }),
+    defineRoute({
+      method: "PUT",
+      path: "/admin/ingredients/{ingredientId}/image",
+      op: "PUT /admin/ingredients/{ingredientId}/image",
+      auth: "staff",
+      bodyKind: "raw",
+      idempotency: false,
+      prepare: async (ctx) => {
+        const bytes = await readImageBody(ctx, "PUT", "/admin/ingredients/{ingredientId}/image");
+        return menuCatalog.prepareIngredientImage(
+          database.db,
+          ctx.params.ingredientId ?? "",
+          bytes,
+          config.uploadsDir,
+        );
+      },
+      cleanup: (prepared) =>
+        menuCatalog.cleanupIngredientImage(prepared as menuCatalog.PreparedIngredientImage),
+      write: (tx, ctx) => {
+        const { ingredient, info } = menuCatalog.setIngredientImage(
+          tx,
+          actorOf(ctx),
+          ctx.params.ingredientId ?? "",
+          ctx.prepared as menuCatalog.PreparedIngredientImage,
+        );
+        return { status: 200, body: ingredient, adminAction: info };
+      },
+    }),
+    defineRoute({
+      method: "DELETE",
+      path: "/admin/ingredients/{ingredientId}/image",
+      op: "DELETE /admin/ingredients/{ingredientId}/image",
+      auth: "staff",
+      idempotency: false,
+      write: (tx, ctx) => {
+        const { ingredient, info } = menuCatalog.clearIngredientImage(
+          tx,
+          actorOf(ctx),
+          ctx.params.ingredientId ?? "",
+          config.uploadsDir,
+        );
+        return { status: 200, body: ingredient, ...(info ? { adminAction: info } : {}) };
+      },
+    }),
+
+    // ---------- Pixabay proxy (FR3.3, FR3.5, NFR1): the key stays on the server ----------
+    defineRoute({
+      method: "GET",
+      path: "/admin/images/pixabay",
+      op: "GET /admin/images/pixabay",
+      auth: "staff",
+      handle: async (ctx) => {
+        const q = (ctx.query.get("q") ?? "").trim();
+        const pageRaw = ctx.query.get("page");
+        const page = pageRaw === null ? 1 : Number(pageRaw);
+        if (q === "" || q.length > PIXABAY_QUERY_MAX || !Number.isInteger(page) || page < 1 || page > 50)
+          throw new DomainError("VALIDATION_FAILED", {
+            fields: { q: `Enter 1-${PIXABAY_QUERY_MAX} characters` },
+          });
+        try {
+          return { status: 200, body: await searchPixabay(services.pixabay, q, page) };
+        } catch (error) {
+          if (isDomainError(error)) {
+            services.logger.warn("pixabay.search_failed", { requestId: ctx.requestId, code: error.code });
+            throw error;
+          }
+          services.logger.error("pixabay.search_error", { requestId: ctx.requestId });
+          throw new DomainError("IMAGE_SEARCH_UNAVAILABLE");
+        }
+      },
+    }),
+    defineRoute({
+      method: "POST",
+      path: "/admin/images/pixabay/import",
+      op: "POST /admin/images/pixabay/import",
+      auth: "staff",
+      body: PixabayImportBodySchema,
+      handle: async (ctx) => {
+        try {
+          const { bytes, mime } = await downloadPixabayImage(services.pixabay, ctx.body.url);
+          return {
+            status: 200,
+            response: new Response(bytes, {
+              status: 200,
+              headers: {
+                "Content-Type": mime,
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+              },
+            }),
+          };
+        } catch (error) {
+          if (isDomainError(error)) {
+            services.logger.warn("pixabay.import_failed", { requestId: ctx.requestId, code: error.code });
+            throw error;
+          }
+          services.logger.error("pixabay.import_error", { requestId: ctx.requestId });
+          throw new DomainError("IMAGE_SEARCH_UNAVAILABLE");
+        }
       },
     }),
   ];

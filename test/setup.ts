@@ -8,3 +8,5 @@ process.env.TZ ??= "UTC";
 // Bun loads .env before this preload, so the keys are removed here; tests use FakeProvider or a fake fetch.
 delete process.env.DEEPSEEK_API_KEY;
 delete process.env.GOOGLE_AI_STUDIO_API_KEY;
+// Dish-edit redesign (NFR1): likewise for Pixabay; tests use a fake `fetch` and a fake key.
+delete process.env.PIXABAY_API_KEY;

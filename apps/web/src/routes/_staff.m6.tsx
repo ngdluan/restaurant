@@ -11,6 +11,7 @@ import { FORBIDDEN_TEXT } from "../lib/account-rules.ts";
 import { adminApi, fieldErrors } from "../lib/admin.ts";
 import { ApiError, errorText } from "../lib/api.ts";
 import { useAsync } from "../lib/hooks.ts";
+import { applySingleImage, draftFromSingle, type ImageDraft } from "../lib/image-draft.ts";
 
 export const Route = createFileRoute("/_staff/m6")({ component: IngredientsScreen });
 
@@ -23,6 +24,9 @@ function IngredientsScreen() {
   const [banner, setBanner] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [image, setImage] = useState<ImageDraft>(() => draftFromSingle(null));
+  /** The saved picture of the ingredient being edited (null for none), to know whether Save has to clear it. */
+  const [editingImage, setEditingImage] = useState<string | null>(null);
 
   async function run(action: () => Promise<unknown>): Promise<boolean> {
     setBusy(true);
@@ -47,13 +51,38 @@ function IngredientsScreen() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const body = ingredientBody(form);
-    const ok = await run(() =>
-      editing ? adminApi.patchIngredient(editing, body) : adminApi.createIngredient(body),
-    );
+    const { body, errors: local } = ingredientBody(form);
+    if (Object.keys(local).length > 0) {
+      setErrors(local);
+      return;
+    }
+    // The ingredient is saved first, then its picture (FR3.6: the drawer only changed the draft).
+    const ok = await run(async () => {
+      const saved = editing
+        ? await adminApi.patchIngredient(editing, body)
+        : await adminApi.createIngredient(body);
+      try {
+        await applySingleImage(Boolean(editingImage), image, {
+          set: (blob) => adminApi.setIngredientImage(saved.ingredientId, blob),
+          clear: () => adminApi.clearIngredientImage(saved.ingredientId),
+          importPixabay: adminApi.importPixabay,
+        });
+      } catch (e) {
+        // The ingredient is saved; keep the form open on it so the picture can be tried again.
+        setEditing(saved.ingredientId);
+        setEditingImage(editingImage);
+        throw new ApiError(
+          500,
+          "INTERNAL",
+          `The ingredient was saved, but its image was not: ${errorText(e)}`,
+        );
+      }
+    });
     if (ok) {
       setForm(BLANK_INGREDIENT);
       setEditing(null);
+      setEditingImage(null);
+      setImage(draftFromSingle(null));
     }
   }
 
@@ -71,16 +100,22 @@ function IngredientsScreen() {
       banner={banner ?? (ingredients.error ? errorText(ingredients.error) : null)}
       notice={notice}
       busy={busy}
+      image={image}
+      onImage={setImage}
       onForm={setForm}
       onSubmit={submit}
       onEdit={(i) => {
         setEditing(i.ingredientId);
-        setForm({ name: i.name, unit: i.unit ?? "" });
+        setForm({ name: i.name, unit: i.unit ?? "", stockQty: String(i.stockQty) });
+        setEditingImage(i.imageUrl);
+        setImage(draftFromSingle(i.imageUrl, i.imageSrcSet));
         setErrors({});
       }}
       onCancel={() => {
         setEditing(null);
         setForm(BLANK_INGREDIENT);
+        setEditingImage(null);
+        setImage(draftFromSingle(null));
         setErrors({});
       }}
       onDelete={(i) => void remove(i)}

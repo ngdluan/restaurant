@@ -13,7 +13,10 @@ import { category, dish } from "@app/db/schema/menu-catalog";
 import { and, asc, count, eq, max, ne } from "drizzle-orm";
 import { assertAdmin } from "../admin-guard.ts";
 import { ulid } from "../ids.ts";
+import { type PreparedUpload, purgeOrphans, removeUploadAfterCommit } from "../uploads/index.ts";
 import type { MenuActionInfo } from "./actions.ts";
+import { dishImageSrcSet, dishImageUrl } from "./dish-image-urls.ts";
+import { cleanupImageFile, prepareImageFile } from "./image-files.ts";
 
 type CategoryRow = typeof category.$inferSelect;
 
@@ -23,9 +26,24 @@ const NAME_TAKEN_MESSAGE = "This category name is taken.";
 const view = (row: CategoryRow, dishCount: number): AdminCategoryView => ({
   categoryId: row.categoryId,
   name: row.name,
+  description: row.description ?? "",
+  imageUrl: dishImageUrl(row.imagePath),
+  imageSrcSet: dishImageSrcSet(row.imagePath),
   sortOrder: row.sortOrder,
   dishCount,
 });
+
+export const CATEGORY_DESCRIPTION_MAX = 300;
+
+/** FR6.1: an optional description of up to 300 characters after trimming; an empty one is stored as null. */
+function checkDescription(raw: unknown): string | null {
+  const text = typeof raw === "string" ? raw.trim() : null;
+  if (text === null || text.length > CATEGORY_DESCRIPTION_MAX)
+    throw new DomainError("VALIDATION_FAILED", {
+      fields: { description: `Up to ${CATEGORY_DESCRIPTION_MAX} characters` },
+    });
+  return text === "" ? null : text;
+}
 
 /** BR16.1: 1-60 characters after trimming; the stored name is trimmed NFC, the key also lower-cased (vi). */
 function checkName(raw: string): { name: string; key: string } {
@@ -96,6 +114,7 @@ export function createCategory(
 ): { category: AdminCategoryView; info: MenuActionInfo } {
   assertAdmin(actor);
   const { name, key } = checkName(body.name);
+  const description = body.description !== undefined ? checkDescription(body.description) : null;
   assertNameFree(tx.db, key);
   const top =
     tx.db
@@ -108,6 +127,8 @@ export function createCategory(
     nameKey: key,
     sortOrder: top + 1,
     archived: false,
+    description,
+    imagePath: null,
   };
   tx.db.insert(category).values(row).run();
   return { category: view(row, 0), info: { action: "category.create", targetId: row.categoryId } };
@@ -127,13 +148,24 @@ export function patchCategory(
   assertAdmin(actor);
   const row = activeCategory(tx.db, categoryId);
   let renamed = false;
-  if (body.name !== undefined) {
-    const { name, key } = checkName(body.name);
-    assertNameFree(tx.db, key, categoryId);
-    if (name !== row.name || key !== row.nameKey) {
-      tx.db.update(category).set({ name, nameKey: key }).where(eq(category.categoryId, categoryId)).run();
+  let described = false;
+  // Validate both before writing either, so a bad description does not leave a half-applied rename.
+  const checkedName = body.name !== undefined ? checkName(body.name) : null;
+  const description = body.description !== undefined ? checkDescription(body.description) : undefined;
+  if (checkedName) {
+    assertNameFree(tx.db, checkedName.key, categoryId);
+    if (checkedName.name !== row.name || checkedName.key !== row.nameKey) {
+      tx.db
+        .update(category)
+        .set({ name: checkedName.name, nameKey: checkedName.key })
+        .where(eq(category.categoryId, categoryId))
+        .run();
       renamed = true;
     }
+  }
+  if (description !== undefined && description !== row.description) {
+    tx.db.update(category).set({ description }).where(eq(category.categoryId, categoryId)).run();
+    described = true;
   }
   let moved = false;
   if (body.move !== undefined) {
@@ -157,15 +189,17 @@ export function patchCategory(
       moved = true;
     }
   }
-  const info: MenuActionInfo | null = renamed
-    ? {
-        action: "category.update",
-        targetId: categoryId,
-        fields: moved ? ["name", "move"] : ["name"],
-      }
-    : moved
-      ? { action: "category.move", targetId: categoryId, ...(body.move ? { after: body.move } : {}) }
-      : null;
+  const fields = [
+    ...(renamed ? ["name"] : []),
+    ...(described ? ["description"] : []),
+    ...(moved && (renamed || described) ? ["move"] : []),
+  ];
+  const info: MenuActionInfo | null =
+    renamed || described
+      ? { action: "category.update", targetId: categoryId, fields }
+      : moved
+        ? { action: "category.move", targetId: categoryId, ...(body.move ? { after: body.move } : {}) }
+        : null;
   return { categories: listAdminCategories(tx.db), info };
 }
 
@@ -190,4 +224,78 @@ export function deleteCategory(
   }
   tx.db.update(category).set({ archived: true }).where(eq(category.categoryId, categoryId)).run();
   return { result: "archived", info: { action: "category.delete", targetId: categoryId } };
+}
+
+export type PreparedCategoryImage = PreparedUpload;
+
+/** Outside the transaction (FR6.1, FR3.5): check content and size, make sure the category exists, write the file. */
+export function prepareCategoryImage(
+  db: Db,
+  categoryId: string,
+  bytes: Uint8Array,
+  uploadsDir: string,
+): Promise<PreparedCategoryImage> {
+  return prepareImageFile("category", bytes, uploadsDir, () => {
+    activeCategory(db, categoryId);
+  });
+}
+
+export const cleanupCategoryImage = cleanupImageFile;
+
+const viewOf = (db: Db, row: CategoryRow): AdminCategoryView =>
+  view(row, dishCounts(db).get(row.categoryId) ?? 0);
+
+/** Inside the transaction: point the category at the new file; the old file goes after the commit. */
+export function setCategoryImage(
+  tx: Tx,
+  actor: Actor,
+  categoryId: string,
+  prepared: PreparedCategoryImage,
+): { category: AdminCategoryView; info: MenuActionInfo } {
+  assertAdmin(actor);
+  const row = activeCategory(tx.db, categoryId);
+  tx.db
+    .update(category)
+    .set({ imagePath: prepared.fileName })
+    .where(eq(category.categoryId, categoryId))
+    .run();
+  removeUploadAfterCommit(tx, "category", prepared.uploadsDir, row.imagePath);
+  return {
+    category: viewOf(tx.db, { ...row, imagePath: prepared.fileName }),
+    info: { action: "category.image.put", targetId: categoryId },
+  };
+}
+
+/** Remove the image; a category with none changes nothing (idempotent, `info` null). */
+export function clearCategoryImage(
+  tx: Tx,
+  actor: Actor,
+  categoryId: string,
+  uploadsDir: string,
+): { category: AdminCategoryView; info: MenuActionInfo | null } {
+  assertAdmin(actor);
+  const row = activeCategory(tx.db, categoryId);
+  if (!row.imagePath) return { category: viewOf(tx.db, row), info: null };
+  tx.db.update(category).set({ imagePath: null }).where(eq(category.categoryId, categoryId)).run();
+  removeUploadAfterCommit(tx, "category", uploadsDir, row.imagePath);
+  return {
+    category: viewOf(tx.db, { ...row, imagePath: null }),
+    info: { action: "category.image.delete", targetId: categoryId },
+  };
+}
+
+/** Start-up cleanup: delete `cat-*` files (and `.tmp` leftovers) that no category references. */
+export function purgeOrphanCategoryImages(
+  db: Db,
+  uploadsDir: string,
+  warn?: (message: string) => void,
+): string[] {
+  const referenced = new Set(
+    db
+      .select({ imagePath: category.imagePath })
+      .from(category)
+      .all()
+      .flatMap((r) => (r.imagePath ? [r.imagePath] : [])),
+  );
+  return purgeOrphans("category", uploadsDir, referenced, warn);
 }

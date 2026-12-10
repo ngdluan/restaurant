@@ -14,7 +14,7 @@ import { dish } from "@app/db/schema/menu-catalog";
 import { eq } from "drizzle-orm";
 import { emit } from "../context.ts";
 import type { MenuActionInfo } from "./actions.ts";
-import { activeDish, toAdminDish } from "./admin-dishes.ts";
+import { activeDish, adminDish } from "./admin-dishes.ts";
 
 /** Only SuperAdmin and Manager may change Hidden. */
 export const canSetHidden = (role: Role | Actor["role"]): boolean =>
@@ -43,13 +43,13 @@ export function setAvailability(
     set.hidden = body.hidden;
     fields.push("hidden");
   }
-  if (fields.length === 0) return { dish: toAdminDish(row), info: null };
+  if (fields.length === 0) return { dish: adminDish(tx.db, row), info: null };
   tx.db.update(dish).set(set).where(eq(dish.dishId, dishId)).run();
   const next = { ...row, ...set };
   const channels: Channel[] = ["staff", ...openSessionIds(tx.db).map(sessionChannel)];
   emit(tx, "dish.availability_changed", channels, { dishId, soldOut: next.soldOut, hidden: next.hidden });
   return {
-    dish: toAdminDish(next),
+    dish: adminDish(tx.db, next),
     info: { action: "dish.availability", targetId: dishId, fields },
   };
 }

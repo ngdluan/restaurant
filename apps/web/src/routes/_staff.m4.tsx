@@ -6,6 +6,7 @@ import { FORBIDDEN_TEXT } from "../lib/account-rules.ts";
 import { adminApi, fieldErrors } from "../lib/admin.ts";
 import { ApiError, errorText } from "../lib/api.ts";
 import { useAsync } from "../lib/hooks.ts";
+import { applySingleImage, draftFromSingle, type ImageDraft } from "../lib/image-draft.ts";
 
 export const Route = createFileRoute("/_staff/m4")({ component: MenuAdminScreen });
 
@@ -15,6 +16,11 @@ function MenuAdminScreen() {
   const categories = useAsync(() => adminApi.listCategories(), "m4-categories");
   const dishes = useAsync(() => adminApi.listDishes(), "m4-dishes");
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [image, setImage] = useState<ImageDraft>(() => draftFromSingle(null));
+  const [editingImage, setEditingImage] = useState<string | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
@@ -48,16 +54,52 @@ function MenuAdminScreen() {
     }
   }
 
+  function resetCategoryForm() {
+    setName("");
+    setDescription("");
+    setEditing(null);
+    setEditingImage(null);
+    setImage(draftFromSingle(null));
+    setAiError(null);
+  }
+
   async function submitCategory(event: FormEvent) {
     event.preventDefault();
     const done = await run(async () => {
-      if (editing) await adminApi.patchCategory(editing, { name });
-      else await adminApi.createCategory({ name });
+      let savedId: string;
+      if (editing) {
+        await adminApi.patchCategory(editing, { name, description });
+        savedId = editing;
+      } else savedId = (await adminApi.createCategory({ name, description })).categoryId;
+      try {
+        await applySingleImage(Boolean(editingImage), image, {
+          set: (blob) => adminApi.setCategoryImage(savedId, blob),
+          clear: () => adminApi.clearCategoryImage(savedId),
+          importPixabay: adminApi.importPixabay,
+        });
+      } catch (e) {
+        // The category is saved; stay on it so the image can be tried again (FR3.6).
+        setEditing(savedId);
+        throw new ApiError(500, "INTERNAL", `The category was saved, but its image was not: ${errorText(e)}`);
+      }
       return true;
     });
-    if (done) {
-      setName("");
-      setEditing(null);
+    if (done) resetCategoryForm();
+  }
+
+  /** FR6.3: the description is written from the name; nothing on the form changes unless it worked. */
+  async function aiFillCategory() {
+    const label = name.trim();
+    if (label === "" || aiBusy) return;
+    setAiBusy(true);
+    setAiError(null);
+    try {
+      const result = await adminApi.aiFillCategory(label);
+      setDescription(result.description);
+    } catch (e) {
+      setAiError(errorText(e));
+    } finally {
+      setAiBusy(false);
     }
   }
 
@@ -77,6 +119,13 @@ function MenuAdminScreen() {
       categories={categories.data ?? []}
       dishes={dishes.data ?? []}
       categoryName={name}
+      categoryDescription={description}
+      categoryImage={image}
+      aiBusy={aiBusy}
+      aiError={aiError}
+      onCategoryDescription={setDescription}
+      onCategoryImage={setImage}
+      onAiFillCategory={() => void aiFillCategory()}
       editingCategory={editing}
       errors={errors}
       banner={
@@ -90,11 +139,14 @@ function MenuAdminScreen() {
       onEditCategory={(c) => {
         setEditing(c.categoryId);
         setName(c.name);
+        setDescription(c.description);
+        setEditingImage(c.imageUrl);
+        setImage(draftFromSingle(c.imageUrl, c.imageSrcSet));
+        setAiError(null);
         setErrors({});
       }}
       onCancelCategory={() => {
-        setEditing(null);
-        setName("");
+        resetCategoryForm();
         setErrors({});
       }}
       onMove={(c, move) => void run(() => adminApi.patchCategory(c.categoryId, { move }))}

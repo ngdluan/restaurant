@@ -508,6 +508,10 @@ export type Health = Static<typeof HealthSchema>;
 export const AdminCategoryViewSchema = Type.Object({
   categoryId: Type.String(),
   name: Type.String(),
+  /** Dish-edit redesign (FR6.1): empty string when none. */
+  description: Type.String(),
+  imageUrl: Nullable(Type.String()),
+  imageSrcSet: Nullable(Type.String()),
   sortOrder: Type.Integer(),
   /** Dishes that are not archived, hidden and sold-out ones included (BR16.4). */
   dishCount: Type.Integer({ minimum: 0 }),
@@ -519,10 +523,29 @@ export const AdminIngredientViewSchema = Type.Object({
   ingredientId: Type.String(),
   name: Type.String(),
   unit: Nullable(Type.String()),
+  /** Dish-edit redesign (FR5.1): stock on hand in `unit` (>= 0) and one image. */
+  stockQty: Type.Number({ minimum: 0 }),
+  imageUrl: Nullable(Type.String()),
+  imageSrcSet: Nullable(Type.String()),
   /** Dishes that are not archived and use this ingredient (BR17.2). */
   usedIn: Type.Integer({ minimum: 0 }),
 });
 export type AdminIngredientView = Static<typeof AdminIngredientViewSchema>;
+
+/** One image of a dish gallery (FR2.3); the list is ordered and the first one is the cover. */
+export const DishImageViewSchema = Type.Object({
+  imageId: Type.String(),
+  imageUrl: Type.String(),
+  imageSrcSet: Nullable(Type.String()),
+});
+export type DishImageView = Static<typeof DishImageViewSchema>;
+
+/** One ingredient of a dish with how much of it the dish uses, in the ingredient's own unit (FR4.2). */
+export const DishIngredientInputSchema = Type.Object({
+  ingredientId: Type.String(),
+  quantity: Type.Number({ exclusiveMinimum: 0 }),
+});
+export type DishIngredientInput = Static<typeof DishIngredientInputSchema>;
 
 /** GET /admin/dishes (M4, M5): the menu Dish plus what the admin screens need. */
 export const AdminDishViewSchema = Type.Object({
@@ -542,15 +565,22 @@ export const AdminDishViewSchema = Type.Object({
   archived: Type.Boolean(),
   everOrdered: Type.Boolean(),
   ingredientIds: Type.Array(Type.String()),
+  /** Dish-edit redesign: the whole gallery in order (cover first) and the ingredients with their quantity. */
+  images: Type.Array(DishImageViewSchema),
+  ingredients: Type.Array(DishIngredientInputSchema),
 });
 export type AdminDishView = Static<typeof AdminDishViewSchema>;
 
-export const CreateCategoryBodySchema = Type.Object({ name: Type.String() });
+export const CreateCategoryBodySchema = Type.Object({
+  name: Type.String(),
+  description: Type.Optional(Type.String()),
+});
 export type CreateCategoryBody = Static<typeof CreateCategoryBodySchema>;
 
 /** BR16.3: `move` swaps the category with its neighbour; `name` renames it. Both may be sent. */
 export const PatchCategoryBodySchema = Type.Object({
   name: Type.Optional(Type.String()),
+  description: Type.Optional(Type.String()),
   move: Type.Optional(Type.Union([Type.Literal("up"), Type.Literal("down")])),
 });
 export type PatchCategoryBody = Static<typeof PatchCategoryBodySchema>;
@@ -558,12 +588,14 @@ export type PatchCategoryBody = Static<typeof PatchCategoryBodySchema>;
 export const CreateIngredientBodySchema = Type.Object({
   name: Type.String(),
   unit: Type.Optional(Nullable(Type.String())),
+  stockQty: Type.Optional(Type.Number({ minimum: 0 })),
 });
 export type CreateIngredientBody = Static<typeof CreateIngredientBodySchema>;
 
 export const PatchIngredientBodySchema = Type.Object({
   name: Type.Optional(Type.String()),
   unit: Type.Optional(Nullable(Type.String())),
+  stockQty: Type.Optional(Type.Number({ minimum: 0 })),
 });
 export type PatchIngredientBody = Static<typeof PatchIngredientBodySchema>;
 
@@ -577,6 +609,8 @@ export const CreateDishBodySchema = Type.Object({
   kcal: Type.Optional(Nullable(Type.Number())),
   bestPick: Type.Optional(Type.Boolean()),
   ingredientIds: Type.Optional(Type.Array(Type.String())),
+  /** Dish-edit redesign (FR4.3): with quantities; when present it wins over `ingredientIds`. */
+  ingredients: Type.Optional(Type.Array(DishIngredientInputSchema)),
 });
 export type CreateDishBody = Static<typeof CreateDishBodySchema>;
 
@@ -590,6 +624,8 @@ export const PatchDishBodySchema = Type.Object({
   kcal: Type.Optional(Nullable(Type.Number())),
   bestPick: Type.Optional(Type.Boolean()),
   ingredientIds: Type.Optional(Type.Array(Type.String())),
+  /** Dish-edit redesign (FR4.3): with quantities; when present it wins over `ingredientIds`. */
+  ingredients: Type.Optional(Type.Array(DishIngredientInputSchema)),
 });
 export type PatchDishBody = Static<typeof PatchDishBodySchema>;
 
@@ -656,3 +692,53 @@ export const AiFillResultSchema = Type.Object({
   aiSuggested: Type.Literal(true),
 });
 export type AiFillResult = Static<typeof AiFillResultSchema>;
+
+// ---------- Dish-edit redesign: image order, Pixabay and category AI fill ----------
+
+/** PUT /admin/dishes/{dishId}/images/order: the complete new order of the gallery (cover first). */
+export const DishImageOrderBodySchema = Type.Object({
+  imageIds: Type.Array(Type.String(), { maxItems: 8 }),
+});
+export type DishImageOrderBody = Static<typeof DishImageOrderBodySchema>;
+
+/** GET /admin/images/pixabay?q=&page= (FR3.5): the search is proxied by the server, the key never leaves it. */
+export const PIXABAY_QUERY_MAX = 100;
+export const PixabaySearchQuerySchema = Type.Object({
+  q: Type.String({ minLength: 1, maxLength: PIXABAY_QUERY_MAX }),
+  page: Type.Optional(Type.Integer({ minimum: 1, maximum: 50 })),
+});
+export type PixabaySearchQuery = Static<typeof PixabaySearchQuerySchema>;
+
+export const PixabayHitSchema = Type.Object({
+  id: Type.Integer(),
+  tags: Type.String(),
+  /** Small picture for the result grid (Pixabay CDN). */
+  previewUrl: Type.String(),
+  /** The picture the server downloads on import (a Pixabay HTTPS host only). */
+  imageUrl: Type.String(),
+});
+export type PixabayHit = Static<typeof PixabayHitSchema>;
+
+export const PixabaySearchResultSchema = Type.Object({
+  hits: Type.Array(PixabayHitSchema),
+  totalHits: Type.Integer({ minimum: 0 }),
+});
+export type PixabaySearchResult = Static<typeof PixabaySearchResultSchema>;
+
+/** POST /admin/images/pixabay/import: the server downloads this URL (Pixabay hosts only) and answers the image bytes. */
+export const PixabayImportBodySchema = Type.Object({
+  url: Type.String({ minLength: 1, maxLength: 500 }),
+});
+export type PixabayImportBody = Static<typeof PixabayImportBodySchema>;
+
+/** POST /admin/categories/ai-fill (FR6.2): only the category name goes to the model. */
+export const AiFillCategoryBodySchema = Type.Object({
+  name: Type.String({ maxLength: 60 }),
+});
+export type AiFillCategoryBody = Static<typeof AiFillCategoryBodySchema>;
+
+export const AiFillCategoryResponseSchema = Type.Object({
+  description: Type.String({ maxLength: 300 }),
+  aiSuggested: Type.Literal(true),
+});
+export type AiFillCategoryResponse = Static<typeof AiFillCategoryResponseSchema>;

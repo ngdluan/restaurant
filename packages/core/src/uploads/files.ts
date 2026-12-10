@@ -32,7 +32,7 @@ const leftoverPattern = (prefix: UploadPrefix) =>
   new RegExp(`^${UPLOAD_PREFIXES[prefix]}[0-9a-f]{32}(-w\\d+)?\\.[a-z]+(\\.tmp)?$`);
 
 const WIDTH_SUFFIX = /-w\d+(?=\.)/;
-const DISH_WEBP_NAME = /^(dish-[0-9a-f]{32})\.webp$/;
+const RESIZED_WEBP_NAME = /^((?:dish|cat|ing)-[0-9a-f]{32})\.webp$/;
 
 /** `dish-<hex>.webp` -> `dish-<hex>-w400.webp`: the name of the smaller copy that is `width` px wide. */
 export function variantName(fileName: string, width: number): string {
@@ -41,7 +41,7 @@ export function variantName(fileName: string, width: number): string {
 
 /** The copy names a resized dish image may have besides the main one (the main name is the largest copy). */
 export function variantNames(fileName: string): string[] {
-  if (!DISH_WEBP_NAME.test(fileName)) return [];
+  if (!RESIZED_WEBP_NAME.test(fileName)) return [];
   return DISH_IMAGE_WIDTHS.slice(0, -1).map((w) => variantName(fileName, w));
 }
 

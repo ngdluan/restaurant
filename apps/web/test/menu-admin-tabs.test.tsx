@@ -1,0 +1,146 @@
+import { describe, expect, test } from "bun:test";
+import type { AdminCategoryView, AdminDishView } from "@app/contracts";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MenuAdminView } from "../src/components/menu-admin-view.tsx";
+import { OverflowMenu } from "../src/components/overflow-menu.tsx";
+import { TabPanel, Tabs } from "../src/components/tabs.tsx";
+import { draftFromSingle } from "../src/lib/image-draft.ts";
+
+const noop = () => {};
+const category: AdminCategoryView = {
+  categoryId: "c1",
+  name: "Noodles",
+  description: "",
+  imageUrl: null,
+  imageSrcSet: null,
+  sortOrder: 1,
+  dishCount: 1,
+};
+const dish: AdminDishView = {
+  dishId: "d1",
+  categoryId: "c1",
+  name: "Beef Pho",
+  description: "",
+  sellingPrice: 65000,
+  originalPrice: null,
+  discountPct: 0,
+  kcal: null,
+  bestPick: false,
+  imageUrl: null,
+  imageSrcSet: null,
+  hidden: false,
+  soldOut: false,
+  archived: false,
+  everOrdered: false,
+  ingredientIds: [],
+  images: [],
+  ingredients: [],
+};
+const render = (over: Partial<Parameters<typeof MenuAdminView>[0]> = {}) =>
+  renderToStaticMarkup(
+    <MenuAdminView
+      categories={[category]}
+      dishes={[dish]}
+      categoryName=""
+      categoryDescription=""
+      categoryImage={draftFromSingle(null)}
+      aiBusy={false}
+      aiError={null}
+      onCategoryDescription={noop}
+      onCategoryImage={noop}
+      onAiFillCategory={noop}
+      editingCategory={null}
+      errors={{}}
+      banner={null}
+      notice={null}
+      busy={false}
+      confirmDelete={null}
+      onCategoryName={noop}
+      onSubmitCategory={noop}
+      onEditCategory={noop}
+      onCancelCategory={noop}
+      onMove={noop}
+      onDeleteCategory={noop}
+      onToggle={noop}
+      onAddDish={noop}
+      onEditDish={noop}
+      onAskDelete={noop}
+      onConfirmDelete={noop}
+      onCancelDelete={noop}
+      {...over}
+    />,
+  );
+
+describe("FR7.1 menu admin tabs", () => {
+  test("two tabs, Categories selected first, with tab/tabpanel wiring and only that panel visible", () => {
+    const html = render();
+    expect(html).toContain('role="tablist"');
+    expect(html).toMatch(
+      /id="m4-tab-categories"[^>]*aria-selected="true"|aria-selected="true"[^>]*id="m4-tab-categories"/,
+    );
+    expect(html).toMatch(/aria-selected="false"[^>]*aria-controls="m4-panel-dishes"/);
+    expect(html).toMatch(/id="m4-panel-dishes"[^>]*hidden=""/);
+    expect(html).not.toMatch(/id="m4-panel-categories"[^>]*hidden=""/);
+  });
+
+  test("the roving tabindex puts only the selected tab in the tab order", () => {
+    const html = renderToStaticMarkup(
+      <Tabs
+        idPrefix="x"
+        value="b"
+        onValueChange={noop}
+        label="Sections"
+        tabs={[
+          { value: "a", label: "A" },
+          { value: "b", label: "B" },
+        ]}
+      >
+        <TabPanel value="a">one</TabPanel>
+        <TabPanel value="b">two</TabPanel>
+      </Tabs>,
+    );
+    expect(html).toMatch(/id="x-tab-a"[^>]*tabindex="-1"/);
+    expect(html).toMatch(/id="x-tab-b"[^>]*tabindex="0"/);
+    expect(html).toMatch(/id="x-panel-a"[^>]*hidden=""/);
+  });
+
+  test("the category form has description, image and an AI fill button; AI errors show", () => {
+    const html = render({ aiError: "AI is unavailable" });
+    expect(html).toContain('data-testid="m4-category-description"');
+    expect(html).toContain('data-testid="m4-category-image-field"');
+    expect(html).toContain('data-testid="m4-category-ai"');
+    expect(html).toContain("AI is unavailable");
+  });
+
+  test("the AI button is disabled without a name", () => {
+    const tag = (html: string) => html.match(/<button[^>]*data-testid="m4-category-ai"[^>]*>/)?.[0] ?? "";
+    expect(tag(render())).toContain('disabled=""');
+    expect(tag(render({ categoryName: "Noodles" }))).not.toContain('disabled=""');
+  });
+});
+
+describe("FR7.2 Dishes actions column", () => {
+  test("the actions never wrap and have a minimum width; wide screens show all, narrow ones fold into the ... menu", () => {
+    const html = render();
+    const cell = html.match(/<div class="[^"]*flex-nowrap[^"]*"/)?.[0] ?? "";
+    expect(cell).toContain("whitespace-nowrap");
+    expect(cell).toContain("min-w-");
+    expect(html).toContain('data-testid="m4-edit-d1"');
+    expect(html).toContain('data-testid="m4-soldout-d1"');
+    expect(html).toContain('data-testid="m4-delete-d1"');
+    expect(html).toContain('data-testid="m4-more-d1"');
+    expect(html).toContain('aria-label="More actions for Beef Pho"');
+  });
+
+  test("the overflow menu is closed by default (its items are not in the page until opened)", () => {
+    const html = renderToStaticMarkup(
+      <OverflowMenu
+        label="More"
+        testId="o"
+        items={[{ id: "a", label: "Alpha", onSelect: noop, testId: "o-a" }]}
+      />,
+    );
+    expect(html).toContain('data-testid="o"');
+    expect(html).not.toContain('data-testid="o-a"');
+  });
+});

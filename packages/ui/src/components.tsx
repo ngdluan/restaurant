@@ -20,11 +20,21 @@ const buttonVariants = cva(
         ghost: "text-foreground hover:bg-muted",
         danger: "bg-danger text-danger-foreground hover:opacity-90",
       },
-      size: { default: "", lg: "min-h-12 px-6 text-base", icon: "w-11 px-0" },
+      size: {
+        default: "",
+        // `sm` is denser but keeps the 44 px touch target; `icon-xs` is only for secondary clear/close
+        // buttons that have a keyboard alternative (e.g. the search "x", filter chips).
+        sm: "px-3",
+        lg: "min-h-12 px-6 text-base",
+        icon: "w-11 px-0",
+        "icon-xs": "min-h-6 w-6 px-0",
+      },
     },
     defaultVariants: { variant: "default", size: "default" },
   },
 );
+
+export { buttonVariants };
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,

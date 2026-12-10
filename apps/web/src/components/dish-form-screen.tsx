@@ -1,12 +1,20 @@
 import type { AdminDishView } from "@app/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { FORBIDDEN_TEXT } from "../lib/account-rules.ts";
-import { adminApi, checkDishImageFile, dishImageErrorText, fieldErrors } from "../lib/admin.ts";
+import { adminApi, dishImageErrorText, fieldErrors } from "../lib/admin.ts";
 import { type AiField, applyFill, editedFields, requestFill } from "../lib/ai-fill.ts";
 import { ApiError, errorText } from "../lib/api.ts";
 import { useAsync } from "../lib/hooks.ts";
-import { BLANK_DISH, type DishForm, DishFormView, dishBody, type PendingImage } from "./dish-form-view.tsx";
+import {
+  applyDishImages,
+  blobUrls,
+  draftFromDish,
+  emptyDraft,
+  type ImageDraft,
+  type SaveProgress,
+} from "../lib/image-draft.ts";
+import { BLANK_DISH, type DishForm, DishFormView, dishBody } from "./dish-form-view.tsx";
 
 const formOf = (d: AdminDishView): DishForm => ({
   name: d.name,
@@ -17,11 +25,21 @@ const formOf = (d: AdminDishView): DishForm => ({
   kcal: d.kcal === null ? "" : String(d.kcal),
   bestPick: d.bestPick,
   ingredientIds: d.ingredientIds,
+  quantities: Object.fromEntries(d.ingredients.map((l) => [l.ingredientId, String(l.quantity)])),
+});
+
+/** A chosen ingredient without a quantity (e.g. just picked by "Fill with AI") starts at 1. */
+const withDefaultQuantities = (form: DishForm): DishForm => ({
+  ...form,
+  quantities: {
+    ...Object.fromEntries(form.ingredientIds.map((id) => [id, "1"])),
+    ...Object.fromEntries(Object.entries(form.quantities).filter(([id]) => form.ingredientIds.includes(id))),
+  },
 });
 
 /**
- * M5 for both create (no `dishId`) and edit. The dish goes as JSON first, then the image as raw bytes; if the image
- * fails the dish stays saved and the person stays here to try the image again (an edit of the saved dish).
+ * M5 for both create (no `dishId`) and edit. The dish goes as JSON first; then the image changes made in the drawer are
+ * replayed (remove, add, order; FR3.6). If an image step fails the dish stays saved and the person stays here to retry.
  */
 export function DishFormScreen({ dishId }: { dishId?: string }) {
   const navigate = useNavigate();
@@ -34,11 +52,9 @@ export function DishFormScreen({ dishId }: { dishId?: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [images, setImages] = useState<ImageDraft>(() => emptyDraft(8));
   const [imageError, setImageError] = useState<string | null>(null);
-  const [removeImage, setRemoveImage] = useState(false);
-  const input = useRef<HTMLInputElement | null>(null);
+  const [progress, setProgress] = useState<SaveProgress | null>(null);
   // U8 (US9.3): "Fill with AI". The form is only changed on success; the labels go when a field is edited by hand.
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -65,7 +81,7 @@ export function DishFormScreen({ dishId }: { dishId?: string }) {
       return;
     }
     const applied = applyFill(formRef.current, outcome.result, categories.data ?? [], ingredients.data ?? []);
-    setForm(applied.form);
+    setForm(withDefaultQuantities(applied.form));
     setAiFilled(applied.filled);
     setAiNotInList(applied.notInList);
   }
@@ -75,41 +91,24 @@ export function DishFormScreen({ dishId }: { dishId?: string }) {
   useEffect(() => {
     if (!loaded && current) {
       setForm(formOf(current));
+      setImages(draftFromDish(current.images));
       setLoaded(true);
     }
   }, [loaded, current]);
 
-  // The preview URL is released when it is replaced or the screen closes.
+  // `blob:` URLs of chosen files are released when they leave the draft or the screen closes.
+  const held = useRef<Set<string>>(new Set());
   useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  function pick(event: ChangeEvent<HTMLInputElement>) {
-    input.current = event.target;
-    const chosen = event.target.files?.[0] ?? null;
-    setImageError(null);
-    setRemoveImage(false);
-    if (!chosen) return;
-    const problem = checkDishImageFile(chosen);
-    if (problem) {
-      setImageError(problem);
-      setFile(null);
-      setPreviewUrl(null);
-      return;
-    }
-    setFile(chosen);
-    setPreviewUrl(URL.createObjectURL(chosen));
-  }
-
-  function dropImage() {
-    setFile(null);
-    setPreviewUrl(null);
-    setImageError(null);
-    setRemoveImage(true);
-    if (input.current) input.current.value = "";
-  }
+    const now = new Set(blobUrls(images));
+    for (const url of held.current) if (!now.has(url)) URL.revokeObjectURL(url);
+    held.current = now;
+  }, [images]);
+  useEffect(
+    () => () => {
+      for (const url of held.current) URL.revokeObjectURL(url);
+    },
+    [],
+  );
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -135,21 +134,23 @@ export function DishFormScreen({ dishId }: { dishId?: string }) {
       return;
     }
     try {
-      if (file) await adminApi.setDishImage(id, file);
-      else if (removeImage && current?.imageUrl) await adminApi.clearDishImage(id);
+      const original = current?.images ?? [];
+      await applyDishImages(id, original, images, adminApi, setProgress);
     } catch (e) {
-      // The dish is saved; stay here so the image can be tried again.
+      // The dish is saved; stay here so the images can be tried again against the real state.
       setImageError(dishImageErrorText(e) ?? errorText(e));
+      setProgress(null);
       setBusy(false);
+      setLoaded(false);
       dishes.reload();
       if (!dishId) void navigate({ to: "/m5/$dishId", params: { dishId: id }, replace: true });
       return;
     }
+    setProgress(null);
     setBusy(false);
     await navigate({ to: "/m4" });
   }
 
-  const pending: PendingImage | null = file ? { name: file.name, size: file.size } : null;
   return (
     <DishFormView
       title={savedId ? "Edit dish" : "Add dish"}
@@ -159,11 +160,11 @@ export function DishFormScreen({ dishId }: { dishId?: string }) {
       errors={errors}
       banner={banner}
       busy={busy}
-      imageUrl={removeImage ? null : (current?.imageUrl ?? null)}
-      pendingImage={pending}
-      previewUrl={previewUrl}
+      images={images}
+      progress={progress}
       imageError={imageError}
       onForm={editForm}
+      onImages={setImages}
       ai={{
         loading: aiLoading,
         error: aiError,
@@ -173,8 +174,6 @@ export function DishFormScreen({ dishId }: { dishId?: string }) {
       }}
       onSubmit={submit}
       onCancel={() => void navigate({ to: "/m4" })}
-      onPickImage={pick}
-      onRemoveImage={dropImage}
     />
   );
 }

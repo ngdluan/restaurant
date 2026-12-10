@@ -1,0 +1,39 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR1.4",
+    "FR2.1",
+    "FR2.2",
+    "FR3.1",
+    "FR3.2",
+    "FR3.3",
+    "FR4.1",
+    "FR4.2",
+    "FR5.1",
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "packages/ui/src/icon-button.tsx" },
+    { "id": "FR1.2", "status": "OK", "target": "packages/ui/test/icon-button.test.tsx" },
+    { "id": "FR1.3", "status": "OK", "target": "packages/ui/src/icon-button.tsx" },
+    { "id": "FR1.4", "status": "OK", "target": "packages/ui/package.json" },
+    { "id": "FR2.1", "status": "OK", "target": "packages/ui/src/action-icons.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "apps/web/src/components/ingredients-view.tsx" },
+    { "id": "FR3.1", "status": "OK", "target": "apps/web/src/components/accounts-view.tsx" },
+    { "id": "FR3.2", "status": "OK", "target": "apps/web/src/components/menu-admin-view.tsx" },
+    { "id": "FR3.3", "status": "OK", "target": "apps/web/src/components/menu-admin-view.tsx" },
+    { "id": "FR4.1", "status": "OK", "target": "apps/web/src/components/waiter/SessionDetail.tsx" },
+    { "id": "FR4.2", "status": "OK", "target": "apps/web/src/components/orders-view.tsx" },
+    { "id": "FR5.1", "status": "N/A", "target": "Form and dialog buttons were deliberately left unchanged (text kept); nothing was built." },
+    { "id": "NFR1", "status": "OK", "target": "apps/web/test/m4.test.tsx" },
+    { "id": "NFR2", "status": "OK", "target": "apps/web/test/w1.test.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "packages/ui/src/icon-button.tsx" },
+    { "id": "NFR4", "status": "N/A", "target": "A local gate run, not a file: biome, tsc --noEmit and bun test were run green (315 pass, 0 fail)." }
+  ]
+}

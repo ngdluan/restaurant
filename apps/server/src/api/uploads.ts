@@ -32,7 +32,7 @@ export function parseUploadName(
   if (!prefixKey || !(UPLOAD_EXTENSIONS[prefixKey] as readonly string[]).includes(ext)) return null;
   if (m[3] === undefined) return { prefixKey, ext };
   const width = Number(m[3]);
-  if (prefixKey !== "dish" || ext !== "webp" || !VARIANT_WIDTHS.includes(width)) return null;
+  if (prefixKey === "logo" || ext !== "webp" || !VARIANT_WIDTHS.includes(width)) return null;
   return { prefixKey, ext, width };
 }
 

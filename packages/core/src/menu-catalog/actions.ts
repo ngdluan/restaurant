@@ -1,7 +1,7 @@
 import type { AdminActionInfo } from "../staff-access/admin.ts";
 
 /**
- * The 14 `admin.action` names of U3 (NFR14.13). A union so a misspelt name is a compile error, not a log line
+ * The `admin.action` names of U3 (NFR14.13), plus the gallery and category/ingredient image names of the dish-edit redesign. A union so a misspelt name is a compile error, not a log line
  * nobody finds. The line carries ids, field names and flag names only: never a name, description or image.
  */
 export type MenuAction =
@@ -11,7 +11,13 @@ export type MenuAction =
   | "dish.archive"
   | "dish.image.put"
   | "dish.image.delete"
+  | "dish.image.add"
+  | "dish.image.order"
   | "dish.availability"
+  | "category.image.put"
+  | "category.image.delete"
+  | "ingredient.image.put"
+  | "ingredient.image.delete"
   | "category.create"
   | "category.update"
   | "category.move"

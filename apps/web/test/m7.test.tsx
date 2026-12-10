@@ -47,6 +47,17 @@ describe("U2 M7 table setup (US1.3)", () => {
     expect(html).toContain('data-testid="m7-delete-8"');
   });
 
+  test("FR3.1 edit / delete are icon buttons with aria-label and title, keeping data-testid", () => {
+    const html = render();
+    for (const id of ["m7-edit-7", "m7-delete-7"]) {
+      const tag = html.match(new RegExp(`<button[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+      expect(tag, id).toContain("aria-label=");
+      expect(tag, id).toContain("title=");
+    }
+    expect(html).not.toContain(">Edit<");
+    expect(html).not.toContain(">Delete<");
+  });
+
   test("AC1.3.2 a taken name shows under the name field; AC1.3.3 the in-use banner has the fixed text", () => {
     const html = render({
       errors: { name: "A table with this name already exists" },
@@ -85,5 +96,22 @@ describe("U2 M7 table setup (US1.3)", () => {
       seats: 4,
       area: "Patio",
     });
+  });
+
+  test("FR2.4 the tables are a table with name, seats, area and an Area filter", () => {
+    const html = render();
+    expect(html).toMatch(/<table[^>]*data-testid="m7-tables"/);
+    expect(html).toContain('data-testid="m7-table-7"');
+    for (const head of ["Table", "Seats", "Area", "Open sessions"]) expect(html).toContain(head);
+    expect(html).toContain('aria-label="Search tables"');
+    expect(html).toContain("Add filter");
+    expect(html).toContain("4 seats");
+  });
+
+  test("FR2.4 FR1.2 a long list is paged", () => {
+    const many = Array.from({ length: 11 }, (_, i) => table({ tableId: `t${i}`, name: `T${i}` }));
+    const html = render({ tables: many });
+    expect(html).toContain("Showing 1-10 of 11");
+    expect(html).not.toContain('data-testid="m7-table-T10"');
   });
 });

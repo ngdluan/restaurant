@@ -96,6 +96,10 @@ describe("U2 contracts", () => {
         "POST /sessions/{sessionId}/orders",
         "PUT /admin/dishes/{dishId}/image",
         "PUT /admin/shop/logo",
+        // Dish-edit redesign: gallery upload, category and ingredient image.
+        "POST /admin/dishes/{dishId}/images",
+        "PUT /admin/categories/{categoryId}/image",
+        "PUT /admin/ingredients/{ingredientId}/image",
       ].sort(),
     );
     expect(LOGO_BODY_BYTES).toBe(2 * 1024 * 1024 + 64 * 1024);
@@ -103,7 +107,8 @@ describe("U2 contracts", () => {
   });
 
   test("NFR6.15 upload prefixes and error codes added by U2", () => {
-    expect(UPLOAD_PREFIXES).toEqual({ logo: "logo-", dish: "dish-" });
+    // The dish-edit redesign adds the category and ingredient prefixes.
+    expect(UPLOAD_PREFIXES).toEqual({ logo: "logo-", dish: "dish-", category: "cat-", ingredient: "ing-" });
     expect(ERROR_CODES).toContain("TABLE_NAME_TAKEN");
     expect(ERROR_STATUS.TABLE_NAME_TAKEN).toBe(409);
     expect(ERROR_MESSAGE.USERNAME_TAKEN).toBe("This username is taken.");
@@ -160,9 +165,15 @@ describe("U3 contracts", () => {
     expect(bodyLimitFor("PUT", "/admin/dishes/{dishId}/image")).toBe(DISH_IMAGE_BODY_BYTES);
     expect(HARD_BODY_CAP).toBe(6 * 1024 * 1024);
     expect(HARD_BODY_CAP).toBeGreaterThan(DISH_IMAGE_BODY_BYTES);
-    // Only the two upload routes answer "too large" as a field error; the U4 routes keep 413.
+    // Only the upload routes answer "too large" as a field error; the U4 routes keep 413.
     expect(Object.keys(TOO_LARGE_AS_FIELD).sort()).toEqual(
-      ["PUT /admin/dishes/{dishId}/image", "PUT /admin/shop/logo"].sort(),
+      [
+        "PUT /admin/dishes/{dishId}/image",
+        "PUT /admin/shop/logo",
+        "POST /admin/dishes/{dishId}/images",
+        "PUT /admin/categories/{categoryId}/image",
+        "PUT /admin/ingredients/{ingredientId}/image",
+      ].sort(),
     );
     expect(TOO_LARGE_AS_FIELD["PUT /admin/dishes/{dishId}/image"]?.field).toBe("image");
     expect(TOO_LARGE_AS_FIELD["PUT /admin/shop/logo"]?.field).toBe("logo");

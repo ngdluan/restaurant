@@ -5,6 +5,7 @@ import type {
   AdminDishView,
   AdminIngredientView,
   AdminTableView,
+  AiFillCategoryResponse,
   AvailabilityBody,
   BoardAccess,
   CreateAccountBody,
@@ -19,6 +20,7 @@ import type {
   PatchDishBody,
   PatchIngredientBody,
   PatchTableBody,
+  PixabaySearchResult,
   ShopProfile,
   StaffAccountView,
   UpdateShopBody,
@@ -30,7 +32,7 @@ import {
   LOGO_ERROR_MESSAGE,
   LOGO_MAX_BYTES,
 } from "@app/contracts";
-import { ApiError, api } from "./api.ts";
+import { ApiError, api, apiBlob } from "./api.ts";
 
 export const adminApi = {
   listAccounts: () => api<StaffAccountView[]>("GET", "/admin/accounts"),
@@ -79,6 +81,34 @@ export const adminApi = {
   setDishImage: (id: string, file: Blob) =>
     api<AdminDishView>("PUT", `/admin/dishes/${id}/image`, { raw: file, key: null }),
   clearDishImage: (id: string) => api<AdminDishView>("DELETE", `/admin/dishes/${id}/image`, { key: null }),
+  // ---- Dish-edit redesign: gallery, category / ingredient images, Pixabay, category AI fill ----
+  addDishImage: (id: string, file: Blob) =>
+    api<AdminDishView>("POST", `/admin/dishes/${id}/images`, { raw: file, key: null }),
+  removeDishImage: (id: string, imageId: string) =>
+    api<AdminDishView>("DELETE", `/admin/dishes/${id}/images/${imageId}`, { key: null }),
+  orderDishImages: (id: string, imageIds: string[]) =>
+    api<AdminDishView>("PUT", `/admin/dishes/${id}/images/order`, { body: { imageIds }, key: null }),
+  setCategoryImage: (id: string, file: Blob) =>
+    api<AdminCategoryView>("PUT", `/admin/categories/${id}/image`, { raw: file, key: null }),
+  clearCategoryImage: (id: string) =>
+    api<AdminCategoryView>("DELETE", `/admin/categories/${id}/image`, { key: null }),
+  setIngredientImage: (id: string, file: Blob) =>
+    api<AdminIngredientView>("PUT", `/admin/ingredients/${id}/image`, { raw: file, key: null }),
+  clearIngredientImage: (id: string) =>
+    api<AdminIngredientView>("DELETE", `/admin/ingredients/${id}/image`, { key: null }),
+  searchPixabay: (q: string, page = 1) =>
+    api<PixabaySearchResult>(
+      "GET",
+      `/admin/images/pixabay?${new URLSearchParams({ q, page: String(page) })}`,
+    ),
+  importPixabay: (url: string) => apiBlob("POST", "/admin/images/pixabay/import", { body: { url } }),
+  aiFillCategory: (name: string) =>
+    api<AiFillCategoryResponse>("POST", "/admin/categories/ai-fill", {
+      body: { name },
+      key: null,
+      retry: false,
+      timeoutMs: 35_000,
+    }),
   setAvailability: (id: string, body: AvailabilityBody) =>
     api<AdminDishView>("PATCH", `/dishes/${id}/availability`, { body, key: null }),
 

@@ -144,6 +144,7 @@ describe("U2 migration and table name keys", () => {
       "0003_u4_sessions_cart",
       "0004_friendly_vermin",
       "0005_chubby_reaper",
+      "0006_lively_lady_vermin",
     ]);
     db.migrate();
     expect(await pendingMigrations(db)).toEqual([]);

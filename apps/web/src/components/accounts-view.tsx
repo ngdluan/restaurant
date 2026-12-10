@@ -1,7 +1,10 @@
 import type { Role, StaffAccountView } from "@app/contracts";
-import { Badge, Banner, Button, Card, Field, Input } from "@app/ui";
+import { ACTION_ICONS, Badge, Banner, Button, Card, Field, IconButton, Input } from "@app/ui";
 import type { FormEvent } from "react";
 import { type RowActions, rowActions } from "../lib/account-rules.ts";
+import type { ColumnDef } from "./data-table.tsx";
+import type { DataTableFilterDefinition } from "./data-table-filters.tsx";
+import { QueryTable } from "./query-table.tsx";
 
 export interface AddForm {
   username: string;
@@ -12,6 +15,26 @@ export interface AddForm {
 
 const SELECT =
   "min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-primary";
+
+const FILTERS: DataTableFilterDefinition[] = [
+  {
+    id: "role",
+    label: "Role",
+    operators: ["exact"],
+    options: ["SuperAdmin", "Manager", "Waiter", "Kitchen"].map((r) => ({ label: r, value: r })),
+    placeholder: "Choose a role",
+  },
+  {
+    id: "status",
+    label: "Status",
+    operators: ["exact"],
+    options: [
+      { label: "active", value: "active" },
+      { label: "locked", value: "locked" },
+    ],
+    placeholder: "Choose a status",
+  },
+];
 
 /** Presentational A1: the account table and the "Add account" form. State lives in the route. */
 export function AccountsView({
@@ -49,8 +72,93 @@ export function AccountsView({
   resetValue: string;
   onResetValue: (v: string) => void;
 }) {
+  const columns: ColumnDef<StaffAccountView, unknown>[] = [
+    {
+      id: "displayName",
+      accessorKey: "displayName",
+      header: "Display name",
+      cell: ({ row }) => <span className="font-semibold">{row.original.displayName}</span>,
+    },
+    {
+      id: "username",
+      accessorKey: "username",
+      header: "Username",
+      cell: ({ row }) => <span className="text-sm text-slate-600">{row.original.username}</span>,
+    },
+    {
+      id: "role",
+      accessorKey: "role",
+      header: "Role",
+      cell: ({ row }) => <Badge>{row.original.role}</Badge>,
+    },
+    {
+      id: "status",
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => (
+        <Badge tone={row.original.status === "active" ? "ready" : "cancelled"}>{row.original.status}</Badge>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => {
+        const a = row.original;
+        const actions: RowActions = rowActions(viewer, a);
+        return (
+          <div className="flex flex-wrap items-center gap-2">
+            {actions.changeRole.length > 0 ? (
+              <select
+                aria-label={`Role of ${a.username}`}
+                className={`${SELECT} w-auto`}
+                value={a.role}
+                onChange={(e) => onRole(a, e.target.value as Role)}
+                data-testid={`a1-set-role-${a.username}`}
+              >
+                <option value={a.role}>{a.role}</option>
+                {actions.changeRole.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            {actions.lock ? (
+              <IconButton
+                variant="outline"
+                icon={ACTION_ICONS.lock.icon}
+                label={`${ACTION_ICONS.lock.label} ${a.username}`}
+                onClick={() => onStatus(a, "locked")}
+                data-testid={`a1-lock-${a.username}`}
+              />
+            ) : null}
+            {actions.unlock ? (
+              <IconButton
+                variant="outline"
+                icon={ACTION_ICONS.unlock.icon}
+                label={`${ACTION_ICONS.unlock.label} ${a.username}`}
+                onClick={() => onStatus(a, "active")}
+                data-testid={`a1-unlock-${a.username}`}
+              />
+            ) : null}
+            {actions.resetPassword ? (
+              <IconButton
+                variant="outline"
+                icon={ACTION_ICONS["reset-password"].icon}
+                label={`${ACTION_ICONS["reset-password"].label} ${a.username}`}
+                onClick={() => onResetting(resetting === a.staffAccountId ? null : a.staffAccountId)}
+                data-testid={`a1-reset-${a.username}`}
+              />
+            ) : null}
+          </div>
+        );
+      },
+    },
+  ];
+
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">Accounts</h1>
       {banner ? <Banner tone="error">{banner}</Banner> : null}
       {roles.length > 0 ? (
@@ -114,95 +222,45 @@ export function AccountsView({
           </form>
         </Card>
       ) : null}
-      <ul className="flex flex-col gap-2" data-testid="a1-accounts">
-        {accounts.map((a) => {
-          const actions: RowActions = rowActions(viewer, a);
+      <QueryTable
+        data={accounts}
+        columns={columns}
+        getRowId={(a) => a.staffAccountId}
+        getValue={(a, id) => a[id as keyof StaffAccountView]}
+        searchText={(a) => `${a.displayName} ${a.username}`}
+        searchLabel="Search accounts"
+        filterDefinitions={FILTERS}
+        emptyText="No accounts yet."
+        testId="a1-accounts"
+        getRowProps={(a) => ({ "data-testid": `a1-account-${a.username}` })}
+        expanded={resetting ? { [resetting]: true } : {}}
+        renderExpandedRow={(row) => {
+          const a = row.original;
           return (
-            <li key={a.staffAccountId}>
-              <Card className="flex flex-col gap-2" data-testid={`a1-account-${a.username}`}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-semibold">{a.displayName}</span>
-                  <span className="text-sm text-slate-600">{a.username}</span>
-                  <Badge className="ml-auto">{a.role}</Badge>
-                  <Badge tone={a.status === "active" ? "ready" : "cancelled"}>{a.status}</Badge>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {actions.changeRole.length > 0 ? (
-                    <select
-                      aria-label={`Role of ${a.username}`}
-                      className={`${SELECT} w-auto`}
-                      value={a.role}
-                      onChange={(e) => onRole(a, e.target.value as Role)}
-                      data-testid={`a1-set-role-${a.username}`}
-                    >
-                      <option value={a.role}>{a.role}</option>
-                      {actions.changeRole.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
-                        </option>
-                      ))}
-                    </select>
-                  ) : null}
-                  {actions.lock ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => onStatus(a, "locked")}
-                      data-testid={`a1-lock-${a.username}`}
-                    >
-                      Lock
-                    </Button>
-                  ) : null}
-                  {actions.unlock ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => onStatus(a, "active")}
-                      data-testid={`a1-unlock-${a.username}`}
-                    >
-                      Unlock
-                    </Button>
-                  ) : null}
-                  {actions.resetPassword ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => onResetting(resetting === a.staffAccountId ? null : a.staffAccountId)}
-                      data-testid={`a1-reset-${a.username}`}
-                    >
-                      Reset password
-                    </Button>
-                  ) : null}
-                </div>
-                {resetting === a.staffAccountId ? (
-                  <div className="flex flex-wrap items-end gap-2">
-                    <div className="min-w-48 flex-1">
-                      <Field
-                        controlId={`a1-new-password-${a.username}`}
-                        label="New password"
-                        error={errors.newPassword}
-                      >
-                        <Input
-                          id={`a1-new-password-${a.username}`}
-                          type="password"
-                          autoComplete="new-password"
-                          value={resetValue}
-                          onChange={(e) => onResetValue(e.target.value)}
-                          data-testid={`a1-new-password-${a.username}`}
-                        />
-                      </Field>
-                    </div>
-                    <Button
-                      onClick={() => onReset(a)}
-                      disabled={busy}
-                      data-testid={`a1-reset-save-${a.username}`}
-                    >
-                      Save password
-                    </Button>
-                  </div>
-                ) : null}
-              </Card>
-            </li>
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="min-w-48 flex-1">
+                <Field
+                  controlId={`a1-new-password-${a.username}`}
+                  label="New password"
+                  error={errors.newPassword}
+                >
+                  <Input
+                    id={`a1-new-password-${a.username}`}
+                    type="password"
+                    autoComplete="new-password"
+                    value={resetValue}
+                    onChange={(e) => onResetValue(e.target.value)}
+                    data-testid={`a1-new-password-${a.username}`}
+                  />
+                </Field>
+              </div>
+              <Button onClick={() => onReset(a)} disabled={busy} data-testid={`a1-reset-save-${a.username}`}>
+                Save password
+              </Button>
+            </div>
           );
-        })}
-      </ul>
+        }}
+      />
     </main>
   );
 }

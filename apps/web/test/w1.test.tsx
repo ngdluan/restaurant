@@ -175,6 +175,24 @@ describe("U5 W1 session detail (BR25.1, BR23.1)", () => {
     expect(html).toContain("Cancel requested");
   });
 
+  test("FR4 session detail: Cancel item and Mark served are icon-only with aria-label; Request / Withdraw keep text", () => {
+    const html = detail("Waiter", [
+      item({ orderItemId: "n", status: "New" }),
+      item({ orderItemId: "c", status: "Cooking" }),
+      item({ orderItemId: "r", status: "Ready", cancelRequested: true }),
+      item({ orderItemId: "s", status: "Ready" }),
+    ]);
+    const tag = (id: string) => html.match(new RegExp(`<button[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+    expect(tag("w1-cancel-n")).toContain('aria-label="Cancel item"');
+    expect(tag("w1-cancel-n")).toContain('title="Cancel item"');
+    expect(html).not.toContain(">Cancel item<");
+    expect(html).toContain(">Request cancel<");
+    expect(html).toContain(">Withdraw cancel request<");
+    expect(tag("w1-request-c")).toContain('aria-label="Request cancel"');
+    expect(tag("w1-withdraw-r")).toContain('aria-label="Withdraw cancel request"');
+    expect(tag("w1-item-serve-s")).toContain('aria-label="Mark served"');
+  });
+
   test("AC5.2.3 a Served or Cancelled item has no cancel button; a Waiter has Back to Ready and Remake on Served", () => {
     const html = detail("Waiter", [item({ orderItemId: "s", status: "Served" })]);
     expect(html).not.toContain("w1-cancel-s");

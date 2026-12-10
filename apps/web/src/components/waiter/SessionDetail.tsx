@@ -1,5 +1,5 @@
 import type { OrderItemView, Role } from "@app/contracts";
-import { Badge, Button, Dialog, StatusBadge, Textarea } from "@app/ui";
+import { ACTION_ICONS, Badge, Button, Dialog, IconButton, StatusBadge, Textarea } from "@app/ui";
 import { cancelActionFor, type ItemMessage } from "../../lib/kitchen.ts";
 import { CANCEL_NOTE_MAX, canCancelFromW1, canMarkServed, noteCounter } from "../../lib/waiter.ts";
 import { ItemMenu } from "../kitchen/ItemMenu.tsx";
@@ -59,43 +59,46 @@ export function SessionDetail(p: SessionDetailProps) {
                 {item.remakeCount > 0 ? <Badge tone="cooking">Remade ×{item.remakeCount}</Badge> : null}
                 {item.cancelRequested ? <Badge tone="cancelled">Cancel requested</Badge> : null}
                 {item.status === "Ready" && canMarkServed(p.role) ? (
-                  <Button
+                  <IconButton
+                    variant="default"
+                    icon={ACTION_ICONS.serve.icon}
+                    label={ACTION_ICONS.serve.label}
                     onClick={() => p.onServe(item)}
                     disabled={p.busyId === item.orderItemId}
                     data-testid={`w1-item-serve-${item.orderItemId}`}
-                  >
-                    Mark served
-                  </Button>
+                  />
                 ) : null}
                 {action === "cancel" ? (
-                  <Button
+                  <IconButton
                     variant="outline"
+                    icon={ACTION_ICONS.cancel.icon}
+                    label="Cancel item"
                     onClick={() => p.onAskCancel(item)}
                     disabled={p.busyId === item.orderItemId}
                     data-testid={`w1-cancel-${item.orderItemId}`}
-                  >
-                    Cancel item
-                  </Button>
+                  />
                 ) : null}
                 {action === "request" ? (
-                  <Button
+                  <IconButton
                     variant="outline"
+                    showLabel
+                    icon={ACTION_ICONS["request-cancel"].icon}
+                    label={ACTION_ICONS["request-cancel"].label}
                     onClick={() => p.onAskRequest(item)}
                     disabled={p.busyId === item.orderItemId}
                     data-testid={`w1-request-${item.orderItemId}`}
-                  >
-                    Request cancel
-                  </Button>
+                  />
                 ) : null}
                 {action === "withdraw" ? (
-                  <Button
+                  <IconButton
                     variant="outline"
+                    showLabel
+                    icon={ACTION_ICONS.withdraw.icon}
+                    label={ACTION_ICONS.withdraw.label}
                     onClick={() => p.onWithdraw(item)}
                     disabled={p.busyId === item.orderItemId}
                     data-testid={`w1-withdraw-${item.orderItemId}`}
-                  >
-                    Withdraw cancel request
-                  </Button>
+                  />
                 ) : null}
                 <ItemMenu
                   itemId={item.orderItemId}

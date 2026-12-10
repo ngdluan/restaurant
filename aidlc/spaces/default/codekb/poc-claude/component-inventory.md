@@ -1,40 +1,40 @@
 # Component Inventory
 
 ## apps/server
-Vỏ HTTP Elysia, SSE, host web build, cấu hình, bootstrap. Phụ thuộc: core, db, contracts, elysia, @google/adk. Chứa `main.ts` (entry, bắt `ConfigError`, đăng ký SIGINT/SIGTERM), `server.ts` (`startServer`: mở DB, từ chối khi còn migration chờ, `ensureNameKeys`, nạp web, `Bun.serve`, timer purge idempotency mỗi giờ), `web.ts` (`loadWeb`), `config.ts` (`loadConfig`, `joinBaseUrl`), `bootstrap.ts` (`createServices`), `api/routes.ts`, `api/pipeline.ts`, `api/uploads.ts`, `realtime/index.ts`. Script: `start` = `bun run src/main.ts` (không `--env-file`).
+Vỏ HTTP Elysia, SSE, host web build, cấu hình, bootstrap. Phụ thuộc: core, db, contracts, elysia, @google/adk. Chứa `main.ts`, `server.ts` (`startServer`), `web.ts`, `config.ts` (`uploadsDir`, `ASSISTANT_*`), `bootstrap.ts`, `api/routes.ts`, `api/menu-routes.ts` (categories, dishes, `PUT/DELETE /admin/dishes/{id}/image`, ingredients), `api/ai-routes.ts` (assistant, `/admin/dishes/ai-fill`), `api/uploads.ts` (`serveUpload`, `parseUploadName`), `api/pipeline.ts`, `ai/index.ts` (`loadAssistantSecrets`, `buildProviders`: DeepSeek trước, Google dự phòng), `realtime/index.ts`.
 
 ## apps/web
-Giao diện TanStack Start cho khách, phục vụ, bếp, quản lý. Vẽ QR bằng `qrcode` từ `joinUrl`. Phụ thuộc: contracts, ui (chưa có thư viện icon; `lucide-react` chưa được khai báo). Script: `dev` = `bun --bun vite dev` (proxy `/api` -> 127.0.0.1:3000), `build` = `bun --bun vite build` (ra `dist/client`, `dist/server/server.js`).
+Giao diện TanStack Start cho khách, phục vụ, bếp, quản lý. Phụ thuộc: contracts, ui, lucide-react 1.89.0, @tanstack/react-table 8.21.3, @dnd-kit/core 6.3.1, qrcode.
 
-### Thành phần bảng bếp K1 (phân tích sâu trong intent `kitchen-card-icons`)
-| Thành phần | Vai trò | Ghi chú cho intent |
+### Màn sửa món M5 và liên quan (trọng tâm intent `dish-edit-redesign`)
+| Thành phần | Tệp | Vai trò hiện tại |
 |---|---|---|
-| `KitchenScreen` (_staff.k1.tsx) | route, lấy dữ liệu bếp từ kênh `kitchen` | |
-| `KitchenBoard` | trạng thái hành động (`itemActionReducer`), kéo thả, hợp nhất override, lọc cột | gọi `sendItemCommand` cho advance/revert/remake |
-| `KitchenBoardView`/`ColumnView` | lưới cột New, Cooking, Ready, Served today, Rejected today | thứ tự trái sang phải = thứ tự trạng thái |
-| `KitchenItemCard` | một món: lề kéo, ảnh + badge, tên, thời gian, ghi chú, nút | khu vực nút (`k1-actions-*`): hiện `Button` chữ theo thứ tự advance rồi `extras` (revert, remake); đích của intent |
-| `TimeChips` (trong KitchenItemCard) | chip giờ HH:MM theo màu trạng thái | |
-| `PhotoPlaceholder` (trong KitchenItemCard) | SVG khi món không có ảnh | mẫu SVG tự viết |
-| `StatusIconBadge` | badge tròn icon + màu theo trạng thái; `statusChipClass` | icon là path SVG tự viết, không dùng thư viện |
-| `ItemMenu` | menu `..` Back/Remake trên W1, dùng `itemMenuFor` | dùng chung nhãn với K1: đổi `itemMenuFor` ảnh hưởng W1 |
-| `DecisionDialog` | hỏi lại trước Approve/Reject | |
-| `lib/kitchen.ts` | luật thuần: `NEXT_COLUMN`, `ADVANCE_LABEL`, `BACK_LABEL`, `itemMenuFor`, `canOperateBoard`, `dropAccepted`, `boardItems`, `timeChips`, `itemCommandRequest`, `sendItemCommand` | nguồn nhãn nút chữ |
-| `realtime/merge.ts` | `regroup`, `mergeItem`, `applyEvent`, `reduceKitchen` | |
+| `DishFormScreen` | components/dish-form-screen.tsx | Trạng thái form, `useAsync` cho categories/ingredients/dishes, lưu hai bước (JSON rồi ảnh), "Fill with AI" |
+| `DishFormView` + `dishBody`, `parseWhole`, `DiscountPreview`, `BLANK_DISH` | components/dish-form-view.tsx | Form một cột max-w-2xl: Name, Category (`<select>`), Description, giá bán/gốc, kcal, Best Pick, nguyên liệu (hộp kiểm), ảnh (`input file`, xem trước 160 px, Remove image); testid `m5-*` |
+| `FillWithAiButton`, `AiSuggestedTag` | components/assistant/ | Nút AI fill và nhãn "AI suggested" theo trường |
+| `lib/ai-fill.ts` | lib/ | `requestFill`, `applyFill`, `editedFields`, `AI_FIELD_LABELS` (trường: categoryId, description, kcal, ingredientIds) |
+| `MenuAdminView` (M4) | components/menu-admin-view.tsx | Bảng danh mục (Rename, ↑↓, Delete) và bảng món (Sold out, Hide, Edit, Delete); danh mục chỉ có tên |
+| `IngredientsView` (M6) | components/ingredients-view.tsx | Bảng `{name, unit}` + số món dùng, form thêm/sửa; không ảnh, không tồn kho |
+| `adminApi` | lib/admin.ts | `listCategories/Ingredients/Dishes`, `createDish`, `patchDish`, `setDishImage`, `clearDishImage`, `checkDishImageFile`, `dishImageErrorText`, `fieldErrors` |
+Thiếu so với thiết kế mới: Embla carousel, Drawer dùng chung (upload nhiều tệp + Pixabay), lưới thẻ nguyên liệu, trường tồn kho/định lượng, form danh mục giàu.
+
+### Bảng dữ liệu dùng chung (chưa commit)
+`QueryTable`, `DataTable`, `Table*`, `Popover`, `DataTableSearch`, `DataTableFilters`, `DataTablePagination`; cột `actions` dùng `IconButton` (action-icon-buttons).
+
+### Thành phần bảng bếp K1
+`KitchenScreen`, `KitchenBoard`, `KitchenItemCard`, `StatusIconBadge`, `ItemMenu`, `DecisionDialog`, `lib/kitchen.ts`, `realtime/merge.ts`.
 
 ## packages/contracts
-Schema TypeBox, sự kiện, lỗi, vai trò (`ROLES`, `X_ROLES`, `CHANNEL_ROLES`), `BOARD_COLUMNS`, `OrderItemView`. Không phụ thuộc nội bộ.
+Schema TypeBox, sự kiện, lỗi, vai trò. Liên quan: hằng ảnh (`DISH_IMAGE_*`, `UPLOAD_PREFIXES`, `UPLOAD_EXTENSIONS`), `AdminCategoryViewSchema`, `AdminIngredientViewSchema`, `AdminDishView`, `CreateDishBody`, `CreateCategoryBody`, `CreateIngredientBody`, `AiFillBodySchema`.
 
 ## packages/core
-Logic miền theo bounded context (table-sessions, checkout, ordering, kitchen-workflow, ...). Phụ thuộc: contracts, db.
+Logic miền theo bounded context. Liên quan: `menu-catalog` (`admin-dishes`, `admin-categories`, `admin-ingredients`, `dish-image` với `prepareDishImage`/`setDishImage`/`cleanupDishImage`/`makeWebpCopies` dùng `Bun.Image`, `dish-image-urls`), `uploads` (`newUploadName`, `writeUploadFiles`, `removeUploadAfterCommit`, `purgeOrphans`, `sniffImage`), `ai-assistant` (`fillDish`).
 
 ## packages/db
-Schema Drizzle SQLite và 6 migration (`drizzle/0000_noisy_epoch` .. `0005_chubby_reaper`), `openDatabase`, `pendingMigrations`, `database.migrate()`, `ensureNameKeys`, `findDuplicateNames`; `drizzle.config.ts` chỉ để `db:generate`. Không có script `build`/`migrate` riêng trong package.json của nó.
+Schema Drizzle SQLite, 6 migration (0000-0005), `openDatabase`, `ensureNameKeys`. Bảng liên quan: `category`, `dish` (`imagePath` một ảnh, `ingredientIds` JSON), `ingredient` (`name`, `nameKey`, `unit`).
 
 ## packages/ui
-Thành phần UI dùng chung và theme: `Button` (biến thể, `size: icon`), `Badge`, field.
+Viết tay kiểu shadcn (cva + `cn`). `Button` (variant default/outline/ghost/danger; size default/sm/lg/icon/icon-xs), `buttonVariants`, `Card`, `Badge`, `StatusBadge`, `Input`, `Textarea`, `Label`, `Banner`, `Field`, `IconButton`, `ACTION_ICONS` (chưa commit), `cn`; `theme.css`. Phụ thuộc: cva, clsx, lucide-react, react, tailwind-merge. Không có Dialog/Drawer/Select/Tooltip/Carousel.
 
-## scripts
-Công cụ vận hành: `demo.ts` (migrate, build nếu thiếu, cloudflared, server), `db-migrate.ts` (migrate có backup + `ensureNameKeys`), `lib/env.ts`, seed, reset-password, load-demo, scan-secrets.
-
-## spikes
-Bốn spike S1-S4, không thuộc runtime.
+## scripts, spikes
+Công cụ vận hành (`demo.ts`, `db-migrate.ts`, seed, scan-secrets...) và bốn spike S1-S4 (ngoài runtime).

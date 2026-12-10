@@ -5,6 +5,7 @@ import { Logger } from "./api/logger.ts";
 import { RateLimiter } from "./api/rate-limit.ts";
 import type { ApiServices } from "./api/services.ts";
 import type { AppConfig } from "./config.ts";
+import type { PixabayOptions } from "./pixabay.ts";
 import { Realtime, type Scheduler } from "./realtime/index.ts";
 
 export interface ServicesOptions {
@@ -19,6 +20,8 @@ export interface ServicesOptions {
   providers?: LlmProvider[];
   /** U8 tests only: shorter provider budgets than the 15 s / 30 s of BR32.1. */
   assistantChain?: { providerTimeoutMs?: number; totalTimeoutMs?: number };
+  /** Dish-edit redesign (NFR1): the Pixabay key (never in AppConfig) and a fake `fetch` in tests. */
+  pixabay?: PixabayOptions;
 }
 
 /** Wires core blocks, the realtime bus and the commit hook (events publish only after the outermost commit). */
@@ -65,6 +68,7 @@ export function createServices(options: ServicesOptions): ApiServices {
     core,
     realtime,
     rateLimiter: new RateLimiter(clock),
+    pixabay: options.pixabay ?? { apiKey: null },
     staffAccess: { authenticate: (token, db) => core.staffAccess.authenticate(token, db) },
     tableSessions: {
       // Inside a write transaction (`db` given) the device's lastSeenAt is refreshed too.

@@ -14,11 +14,12 @@
 ## Vai trò
 Khách (guest, không tài khoản, vào bằng mã QR), phục vụ (waiter), bếp (kitchen), quản lý (admin: Manager, SuperAdmin).
 
-## Người vận hành và intent `dev-prod-modes`
-Người làm (một người, cùng trợ lý AI) chạy ứng dụng trên máy của mình: lúc phát triển cần sửa mã và thấy ngay (hot reload); lúc "production" (bản demo cho khách) cần một bước build tự áp migration DB rồi chạy bằng `bun run start`. Hiện chưa có hai chế độ này: xem architecture.md mục "Chế độ chạy hiện tại" (nguồn: package.json, apps/server/src/server.ts).
+## Intent `dish-edit-redesign` (phân tích hiện tại)
+Quản lý (admin) sửa món ở màn M5 (`/m5`, `/m5/$dishId`). Hiện màn là form một cột với đúng MỘT ảnh (chọn tệp), nguyên liệu là hộp kiểm, danh mục chỉ có tên. Intent thiết kế lại: nửa trên hai cột (carousel nhiều ảnh món kèm ô "Upload image" + form thông tin cơ bản), nửa dưới lưới thẻ nguyên liệu (ảnh, tồn kho mới, định lượng dùng cho món), danh mục giàu hơn (tên, mô tả, ảnh, AI fill), và MỌI nơi tải ảnh dùng chung một Drawer (nhiều tệp + tìm ảnh Pixabay, lưu vào kho hiện tại và resize bằng Bun). Chi tiết hiện trạng: architecture.md, component-inventory.md, api-documentation.md.
 
-## Bảng bếp (K1) và intent `kitchen-kanban-redesign` (đã phân tích trước)
-Bảng bếp có bốn cột New, Cooking, Ready, Served today. Hiện gom món theo đơn (ticket, nhãn bàn + phiên); chỉ vai trò Kitchen thao tác, Manager và SuperAdmin xem chỉ-đọc, Waiter không mở K1 (nguồn: apps/web/src/lib/kitchen.ts, packages/contracts/src/roles.ts). Chi tiết: architecture.md, code-quality-assessment.md.
-
-## Liên quan đến intent `qr-localhost-link` (đã phân tích trước)
-Liên kết QR là cửa vào duy nhất của khách; nếu nó trỏ tới `http://localhost:3000` thì điện thoại không mở được và luồng đặt món không bắt đầu. Xem code-quality-assessment.md.
+## Bối cảnh các intent trước (rút gọn)
+- `dev-prod-modes`: dev hot reload, build áp migration, `bun run start` (commit 91becea); xem architecture.md mục "Chế độ chạy".
+- `kitchen-kanban-redesign`, `kitchen-card-icons`: Bảng bếp (K1) có cột New, Cooking, Ready, Served today, Rejected today; thẻ món có nút icon (commit be777b1); chỉ Kitchen thao tác.
+- `qr-localhost-link`: liên kết QR là cửa vào duy nhất của khách; trỏ localhost thì điện thoại không mở được.
+- `common-data-table`: bảng dữ liệu dùng chung (tìm kiếm, lọc, sắp xếp, phân trang) cho A1, M4, M6, M7 (chưa commit).
+- `action-icon-buttons`: chuẩn hoá nút hành động bảng thành nút icon `lucide-react` (`IconButton`, `ACTION_ICONS` trong `@app/ui`, chưa commit), giữ aria-label, title, mục tiêu chạm 44 px (NFR9.1).

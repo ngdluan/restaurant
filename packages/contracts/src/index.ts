@@ -28,6 +28,10 @@ export const DISH_IMAGE_PIXELS_MESSAGE = "Image dimensions are too large.";
 /** Widths (px) of the WebP copies made from one dish image; the last is the largest and the one `image_path` names. */
 export const DISH_IMAGE_WIDTHS = [400, 800, 1200] as const;
 export const DISH_IMAGE_WEBP_QUALITY = 80;
+/** Dish-edit redesign (FR2.3): a dish holds at most this many images; the first is the cover. */
+export const MAX_DISH_IMAGES = 8;
+/** Pixabay import (FR3.3, NFR1): the only hosts the server downloads from, over HTTPS. */
+export const PIXABAY_IMAGE_HOSTS = ["pixabay.com", "cdn.pixabay.com"] as const;
 /** Refuse a decoded image with more pixels than this (a small file can still expand into a huge bitmap). */
 export const DISH_IMAGE_MAX_PIXELS = 40_000_000;
 /** Last line of defence in Bun.serve (maxRequestBodySize); NFR6.16. U3 raised it from 4 MB to 6 MB (> 5 MB + 64 KB). */
@@ -50,6 +54,10 @@ export const BODY_LIMITS: Record<string, number> = {
   "POST /cancel-requests/{cancelRequestId}/decision": SMALL_BODY_BYTES,
   "PUT /admin/shop/logo": LOGO_BODY_BYTES,
   "PUT /admin/dishes/{dishId}/image": DISH_IMAGE_BODY_BYTES,
+  // Dish-edit redesign: the gallery and the one-image routes of categories and ingredients take the same raw body.
+  "POST /admin/dishes/{dishId}/images": DISH_IMAGE_BODY_BYTES,
+  "PUT /admin/categories/{categoryId}/image": DISH_IMAGE_BODY_BYTES,
+  "PUT /admin/ingredients/{ingredientId}/image": DISH_IMAGE_BODY_BYTES,
 };
 
 /**
@@ -59,6 +67,9 @@ export const BODY_LIMITS: Record<string, number> = {
 export const TOO_LARGE_AS_FIELD: Record<string, { field: string; message: string }> = {
   "PUT /admin/shop/logo": { field: "logo", message: LOGO_ERROR_MESSAGE },
   "PUT /admin/dishes/{dishId}/image": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
+  "POST /admin/dishes/{dishId}/images": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
+  "PUT /admin/categories/{categoryId}/image": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
+  "PUT /admin/ingredients/{ingredientId}/image": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
 };
 
 export function bodyLimitFor(method: string, template: string): number {
@@ -66,10 +77,18 @@ export function bodyLimitFor(method: string, template: string): number {
 }
 
 /** File-name prefixes in the uploads directory per owning block; serving and cleanup derive from this (NFR6.15). */
-export const UPLOAD_PREFIXES = { logo: "logo-", dish: "dish-" } as const;
+export const UPLOAD_PREFIXES = {
+  logo: "logo-",
+  dish: "dish-",
+  /** Dish-edit redesign (NFR2): category and ingredient images, made like dish images. */
+  category: "cat-",
+  ingredient: "ing-",
+} as const;
 /** File extensions the server writes and serves per prefix: a dish image is never an SVG (BR15.4, NFR6.18). */
 export const UPLOAD_EXTENSIONS = {
   logo: ["png", "jpg", "webp", "svg"],
   dish: ["png", "jpg", "webp"],
+  category: ["png", "jpg", "webp"],
+  ingredient: ["png", "jpg", "webp"],
 } as const satisfies Record<keyof typeof UPLOAD_PREFIXES, readonly string[]>;
 export const PAYMENT_METHOD = "Cash at counter" as const;

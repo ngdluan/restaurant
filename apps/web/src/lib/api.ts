@@ -108,3 +108,27 @@ export function errorText(error: unknown): string {
     return error.requestId ? `${error.message} (ref ${error.requestId})` : error.message;
   return "Something went wrong";
 }
+
+/**
+ * Like `api`, but a successful answer is the raw body as a Blob (the Pixabay import answers image bytes). Errors are the
+ * same envelope as everywhere else. Never retried: the call downloads an image and is cheap to repeat by hand.
+ */
+export async function apiBlob(method: string, path: string, options: ApiOptions = {}): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await send(method, path, options, null);
+  } catch {
+    throw new ApiError(0, "NETWORK", "Network problem. Please try again.");
+  }
+  if (res.ok) return res.blob();
+  const data: unknown = await res.json().catch(() => null);
+  notifySessionExpired(path, res.status);
+  const e = (data ?? {}) as Partial<ErrorEnvelope>;
+  throw new ApiError(
+    res.status,
+    e.code ?? "INTERNAL",
+    e.message ?? "Something went wrong",
+    e.details,
+    e.requestId,
+  );
+}

@@ -2,10 +2,14 @@ import { describe, expect, test } from "bun:test";
 import type { AdminCategoryView, AdminDishView } from "@app/contracts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { deleteDishMessage, dishCountText, MenuAdminView } from "../src/components/menu-admin-view.tsx";
+import { draftFromSingle } from "../src/lib/image-draft.ts";
 
 const category = (over: Partial<AdminCategoryView> = {}): AdminCategoryView => ({
   categoryId: "c1",
   name: "Noodles",
+  description: "",
+  imageUrl: null,
+  imageSrcSet: null,
   sortOrder: 1,
   dishCount: 2,
   ...over,
@@ -27,6 +31,8 @@ const dish = (over: Partial<AdminDishView> = {}): AdminDishView => ({
   archived: false,
   everOrdered: false,
   ingredientIds: [],
+  images: [],
+  ingredients: [],
   ...over,
 });
 const noop = () => {};
@@ -36,6 +42,13 @@ const render = (over: Partial<Parameters<typeof MenuAdminView>[0]> = {}) =>
       categories={[category(), category({ categoryId: "c2", name: "Rice", sortOrder: 2, dishCount: 1 })]}
       dishes={[dish()]}
       categoryName=""
+      categoryDescription=""
+      categoryImage={draftFromSingle(null)}
+      aiBusy={false}
+      aiError={null}
+      onCategoryDescription={noop}
+      onCategoryImage={noop}
+      onAiFillCategory={noop}
       editingCategory={null}
       errors={{}}
       banner={null}
@@ -82,10 +95,23 @@ describe("U3 M4 menu admin (AC1.4.4, AC1.4.5)", () => {
     expect(off).toContain('aria-pressed="false"');
     const on = render({ dishes: [dish({ soldOut: true, hidden: true })] });
     expect(on).toContain('aria-pressed="true"');
-    expect(on).toContain("Back in stock");
-    expect(on).toContain(">Show<");
+    expect(on).toContain('aria-label="Back in stock"');
+    expect(on).toContain('aria-label="Show"');
     expect(on).toContain(">Hidden<");
     expect(on).toContain(">Sold out<");
+    expect(off).toContain('aria-label="Sold out"');
+    expect(off).toContain('aria-label="Hide"');
+  });
+
+  test("FR3 row action buttons are icon buttons with aria-label and title, keeping their data-testid", () => {
+    const html = render();
+    for (const id of ["m4-edit-d1", "m4-delete-d1", "m4-rename-c1", "m4-delete-category-c1", "m4-up-c2"]) {
+      const tag = html.match(new RegExp(`<button[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+      expect(tag, id).toContain("aria-label=");
+      expect(tag, id).toContain("title=");
+    }
+    expect(html).not.toContain(">Edit<");
+    expect(html).not.toContain(">Rename<");
   });
 
   test("NFR10.3 touch targets: every button is a 44 px control (min-h-11) and icon buttons carry an aria-label", () => {
@@ -136,5 +162,24 @@ describe("U3 M4 menu admin (AC1.4.4, AC1.4.5)", () => {
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("<b>Bold</b>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+
+  test("FR2.2 categories and dishes are two tables; dishes have search, filters and sort, categories keep their order", () => {
+    const html = render();
+    expect(html).toMatch(/<table[^>]*data-testid="m4-categories"/);
+    expect(html).toMatch(/<table[^>]*data-testid="m4-dishes"/);
+    expect(html).toContain('aria-label="Search dishes"');
+    expect(html).toContain("Add filter");
+    // only the dish table is sortable: Dish, Category and Price headers
+    expect(html.match(/aria-sort=/g)).toHaveLength(3);
+  });
+
+  test("FR2.2 FR1.2 a long dish list is paged", () => {
+    const many = Array.from({ length: 12 }, (_, i) => dish({ dishId: `d${i}`, name: `Dish ${i}` }));
+    const html = render({ dishes: many });
+    expect(html).toContain("Showing 1-10 of 12");
+    expect(html).toContain('data-testid="m4-dish-d9"');
+    expect(html).not.toContain('data-testid="m4-dish-d10"');
+    expect(html.match(/data-testid="data-table-pagination"/g)).toHaveLength(1); // categories are not paged
   });
 });

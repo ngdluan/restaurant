@@ -47,13 +47,17 @@ describe("U3 no raw HTML in the web source (NFR6.21)", () => {
   }
 
   test("an image only ever gets its src from the dish's own imageUrl or a local blob preview", () => {
-    const dishFiles = files.filter((f) => /(dish-card|dish-form-view|menu-admin-view)\.tsx$/.test(f));
+    const dishFiles = files.filter((f) =>
+      /(dish-card|dish-form-view|menu-admin-view|dish-carousel|image-drawer|image-field|ingredient-grid)\.tsx$/.test(
+        f,
+      ),
+    );
     const srcs = dishFiles.flatMap((f) =>
       [...readFileSync(f, "utf8").matchAll(/<img[^>]*?\bsrc=\{([^}]+)\}/gs)].map(
         (m) => `${f.split("/").pop()}: ${m[1]}`,
       ),
     );
-    expect(srcs.length).toBeGreaterThanOrEqual(3);
-    for (const s of srcs) expect(s).toMatch(/imageUrl|previewUrl|shown/);
+    expect(srcs.length).toBeGreaterThanOrEqual(6);
+    for (const s of srcs) expect(s).toMatch(/imageUrl|previewUrl|shown|item\.url/);
   });
 });

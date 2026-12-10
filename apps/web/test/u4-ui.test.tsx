@@ -132,6 +132,17 @@ describe("U4 C4 cancel (BR22.4)", () => {
     expect(served).not.toContain("c4-cancel-i1");
   });
 
+  test("FR4 orders list: Cancel is icon-only with aria-label; Request cancel keeps its text", () => {
+    const cancel = ordersView([item({ status: "New" })]);
+    const tag = cancel.match(/<button[^>]*data-testid="c4-cancel-i1"[^>]*>/)?.[0] ?? "";
+    expect(tag).toContain("aria-label=");
+    expect(tag).toContain("title=");
+    expect(cancel).not.toContain(">Cancel<");
+    const request = ordersView([item()]);
+    expect(request).toContain(">Request cancel<");
+    expect(request).toMatch(/<button[^>]*aria-label="Request cancel"[^>]*data-testid="c4-request-i1"/);
+  });
+
   test("a pending request shows Cancel requested; only the requester sees Withdraw", () => {
     const pending = item({
       cancelRequested: true,

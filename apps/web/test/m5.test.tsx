@@ -6,16 +6,21 @@ import {
   type DishForm,
   DishFormView,
   dishBody,
+  parseQuantity,
   parseWhole,
+  quantityErrorKey,
 } from "../src/components/dish-form-view.tsx";
+import { draftFromDish } from "../src/lib/image-draft.ts";
 
+const cat = { description: "", imageUrl: null, imageSrcSet: null };
 const categories: AdminCategoryView[] = [
-  { categoryId: "c1", name: "Noodles", sortOrder: 1, dishCount: 2 },
-  { categoryId: "c2", name: "Rice", sortOrder: 2, dishCount: 1 },
+  { categoryId: "c1", name: "Noodles", ...cat, sortOrder: 1, dishCount: 2 },
+  { categoryId: "c2", name: "Rice", ...cat, sortOrder: 2, dishCount: 1 },
 ];
+const ing = { stockQty: 0, imageUrl: null, imageSrcSet: null };
 const ingredients: AdminIngredientView[] = [
-  { ingredientId: "i1", name: "Beef", unit: "g", usedIn: 1 },
-  { ingredientId: "i2", name: "Lime", unit: null, usedIn: 0 },
+  { ingredientId: "i1", name: "Beef", unit: "g", ...ing, usedIn: 1 },
+  { ingredientId: "i2", name: "Lime", unit: null, ...ing, usedIn: 0 },
 ];
 const noop = () => {};
 const render = (over: Partial<Parameters<typeof DishFormView>[0]> = {}) =>
@@ -28,15 +33,13 @@ const render = (over: Partial<Parameters<typeof DishFormView>[0]> = {}) =>
       errors={{}}
       banner={null}
       busy={false}
-      imageUrl={null}
-      pendingImage={null}
-      previewUrl={null}
+      images={draftFromDish([])}
+      progress={null}
       imageError={null}
       onForm={noop}
+      onImages={noop}
       onSubmit={noop}
       onCancel={noop}
-      onPickImage={noop}
-      onRemoveImage={noop}
       {...over}
     />,
   );
@@ -111,23 +114,43 @@ describe("U3 M5 dish form (AC1.4.2, AC1.4.3, AC7.1.1)", () => {
     expect(tag("i1")).not.toContain('checked=""');
   });
 
-  test("AC1.4.3 the file input accepts only JPEG, PNG and WebP; the image error shows under it with its describedby", () => {
+  test("AC1.4.3 an image error from Save shows as an alert under the images", () => {
     const html = render({ imageError: "Image must be 5 MB or smaller." });
-    expect(html).toContain('accept="image/jpeg,image/png,image/webp"');
-    expect(html).toContain('id="m5-image-error"');
-    expect(html).toContain('aria-describedby="m5-image-error"');
+    expect(html).toContain('data-testid="error-m5-image"');
     expect(html).toContain("Image must be 5 MB or smaller.");
+    expect(render()).not.toContain("error-m5-image");
   });
 
-  test("the image block shows the preview, the pending file name and Remove only when there is something to remove", () => {
-    expect(render()).not.toContain("m5-preview");
-    expect(render()).not.toContain("m5-image-remove");
-    const saved = render({ imageUrl: "/uploads/dish-a.png" });
-    expect(saved).toContain('src="/uploads/dish-a.png"');
-    expect(saved).toContain("m5-image-remove");
-    const pending = render({ pendingImage: { name: "pho.png", size: 10 }, previewUrl: "blob:x" });
-    expect(pending).toContain('src="blob:x"');
-    expect(pending).toContain("pho.png");
+  test("the images block is a carousel; with saved images it shows them and the upload tile", () => {
+    expect(render()).toContain('data-testid="dish-upload-tile"');
+    const html = render({
+      images: draftFromDish([{ imageId: "a", imageUrl: "/uploads/dish-a.webp", imageSrcSet: null }]),
+    });
+    expect(html).toContain('src="/uploads/dish-a.webp"');
+    expect(html).toContain("(1/8)");
+  });
+
+  test("FR4 a chosen ingredient shows a quantity field in its unit; an unchosen one does not", () => {
+    const html = render({ form: filled({ ingredientIds: ["i1"], quantities: { i1: "150" } }) });
+    expect(html).toContain('data-testid="ingredient-qty-i1"');
+    expect(html).toContain('value="150"');
+    expect(html).not.toContain('data-testid="ingredient-qty-i2"');
+    const bad = render({
+      form: filled({ ingredientIds: ["i1"], quantities: { i1: "0" } }),
+      errors: { "ingredient:i1": "Enter a quantity greater than 0" },
+    });
+    expect(bad).toContain("Enter a quantity greater than 0");
+  });
+
+  test("FR4 quantities: greater than 0 is sent, 0 / empty / text are reported and not sent", () => {
+    expect(parseQuantity("1,5")).toBe(1.5);
+    expect(parseQuantity("150")).toBe(150);
+    for (const bad of ["", "0", "-1", "abc", "1e3"]) expect(Number.isNaN(parseQuantity(bad))).toBe(true);
+    const ok = dishBody(filled({ ingredientIds: ["i1"], quantities: { i1: "2.5" } }));
+    expect(ok.body.ingredients).toEqual([{ ingredientId: "i1", quantity: 2.5 }]);
+    expect(ok.errors).toEqual({});
+    const missing = dishBody(filled({ ingredientIds: ["i1"], quantities: { i1: "0" } }));
+    expect(Object.keys(missing.errors)).toEqual([quantityErrorKey("i1")]);
   });
 
   test("NFR6.21 text typed into the name or description is escaped, never markup", () => {

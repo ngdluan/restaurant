@@ -1,0 +1,28 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR1.4",
+    "FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR2.5",
+    "FR3.1", "FR3.2", "FR3.3",
+    "NFR1", "NFR2", "NFR3", "NFR4", "NFR5"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "apps/web/src/components/data-table.tsx" },
+    { "id": "FR1.2", "status": "OK", "target": "apps/web/src/lib/data-table-search.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "apps/web/test/data-table.test.tsx" },
+    { "id": "FR1.4", "status": "OK", "target": "packages/ui/test/button-variants.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "apps/web/src/components/accounts-view.tsx" },
+    { "id": "FR2.2", "status": "OK", "target": "apps/web/src/components/menu-admin-view.tsx" },
+    { "id": "FR2.3", "status": "OK", "target": "apps/web/src/components/ingredients-view.tsx" },
+    { "id": "FR2.4", "status": "OK", "target": "apps/web/src/components/tables-admin-view.tsx" },
+    { "id": "FR2.5", "status": "OK", "target": "apps/web/src/components/query-table.tsx" },
+    { "id": "FR3.1", "status": "OK", "target": "apps/web/src/components/query-table.tsx" },
+    { "id": "FR3.2", "status": "OK", "target": "apps/web/src/components/accounts-view.tsx" },
+    { "id": "FR3.3", "status": "OK", "target": "apps/web/src/components/table.tsx" },
+    { "id": "NFR1", "status": "OK", "target": "apps/web/test/a1.test.tsx" },
+    { "id": "NFR2", "status": "OK", "target": "apps/web/test/data-table.test.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "apps/web/test/data-table-query.test.ts" },
+    { "id": "NFR4", "status": "OK", "target": "apps/web/test/no-raw-html.test.ts" },
+    { "id": "NFR5", "status": "OK", "target": "apps/web/src/lib/data-table-search.ts" }
+  ]
+}

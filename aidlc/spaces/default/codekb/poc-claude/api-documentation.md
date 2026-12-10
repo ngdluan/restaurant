@@ -1,36 +1,39 @@
 # API Documentation
 
-REST dưới tiền tố `/api` (Elysia), khoảng 59 route; schema trong packages/contracts/src/schemas.ts. SSE cho thời gian thực. Ghi yêu cầu header Origin nằm trong `ALLOWED_ORIGINS` (`originAllowed`, apps/server/src/api/app.ts: có Origin thì phải nằm trong danh sách; không có thì chỉ qua khi `Sec-Fetch-Site: same-origin`).
+REST dưới tiền tố `/api` (Elysia), khoảng 59 route; schema trong packages/contracts/src/schemas.ts. SSE cho thời gian thực. Ghi yêu cầu header Origin nằm trong `ALLOWED_ORIGINS` (`originAllowed`, apps/server/src/api/app.ts).
 
-## Bề mặt phục vụ web (liên quan intent `dev-prod-modes`)
-- `GET /health` (cũng `/api/health`): `scripts/lib/env.ts` `serverIsRunning` và `demo.ts` dùng để biết server còn chạy; `db:migrate` từ chối khi nó trả lời.
-- Thứ tự khớp trong `createApi`: route `/api/*` -> `app.all("/api/*")` trả 404 envelope -> `GET /uploads/:file` -> `app.all("*")`: GET/HEAD chuyển cho `web.fetch` (SSR + file tĩnh từ `apps/web/dist`), phương thức khác hoặc chưa có build trả 404 envelope.
-- Cổng 3000 mặc định (`PORT`), hostname 127.0.0.1, `idleTimeout` 60 s, `maxRequestBodySize` = `HARD_BODY_CAP`.
-- Vite dev (apps/web) chuyển `/api` sang http://127.0.0.1:3000; SSE và uploads không có proxy riêng trong vite.config.ts ngoài `/api`.
+## Bề mặt phục vụ web
+- `GET /health` (cũng `/api/health`).
+- Thứ tự khớp trong `createApi`: `/api/*` -> 404 envelope -> `GET /uploads/:file` -> `app.all("*")` (GET/HEAD cho `web.fetch`).
+- Cổng 3000 mặc định, hostname 127.0.0.1, `idleTimeout` 60 s.
 
 ## Nhóm route (apps/server/src/api)
-- Công khai: `GET /health`, `GET /shop`, `POST /auth/login`, `POST /join/{code}` (khách vào phiên), `GET /join/{code}`.
+- Công khai: `GET /health`, `GET /shop`, `POST /auth/login`, `POST|GET /join/{code}`.
 - Auth: `POST /auth/logout`, `GET /auth/me`.
-- Admin: `/admin/accounts`, `/admin/shop`, `/admin/shop/logo`, `/admin/tables`, `/admin/categories`, `/admin/dishes` (+ `/image`, `/ai-fill`), `/admin/ingredients`.
-- Phiên và giỏ: `GET /tables`, `GET|POST /sessions`, `POST /sessions/{sessionId}/join-codes`, `/sessions/{sessionId}/cart`, `.../cart/lines[/{cartLineId}]`, `.../orders`, `.../history`, `.../checkout-preview`, `.../checkout`.
-- Khác: `GET /menu`, `/dishes/{dishId}/availability`, `/recommendations/most-ordered`, `/sessions/{sessionId}/recommendations/together`, `/sessions/{sessionId}/assistant`, `GET /realtime/snapshot`, `GET /realtime/stream` (SSE), `GET /uploads/:file`.
+- Admin: `/admin/accounts`, `/admin/shop`, `/admin/shop/logo`, `/admin/tables`, `/admin/categories`, `/admin/dishes`, `/admin/ingredients`.
+- Phiên và giỏ, khác: như trước (`/sessions...`, `GET /menu`, `/recommendations/*`, `/realtime/*`).
 
-## Route bếp và quyền (routes.ts ~582-715; quyền ở packages/contracts/src/roles.ts `X_ROLES`)
-| Route | Role theo `X_ROLES` | Kiểm tra thêm ở core (kitchen-workflow/index.ts) |
-|---|---|---|
-| `GET /kitchen/board` | SA, M, K | không |
-| `POST /items/{id}/advance` | W, K | `NEXT`: New->Cooking, Cooking->Ready chỉ Kitchen; Ready->Served Kitchen và Waiter |
-| `POST /items/{id}/revert` | W, K | `BACK`: Served->Ready Kitchen/Waiter; Ready->Cooking, Cooking->New chỉ Kitchen; Waiter chỉ với `expectedStatus=Served` |
-| `POST /items/{id}/remake` | W, K | chỉ Kitchen/Waiter (Waiter từ Served) |
-| `POST /cancel-requests/{id}/decision` | K | chỉ Kitchen |
-| `POST /items/{id}/cancel-requests`, `/cancel`, `POST /cancel-requests/{id}/withdraw` | SA, M, W, G | Waiter/Manager/SuperAdmin hoặc khách của phiên |
-Thân lệnh: `ItemCommand {expectedStatus, version, note?}` (khoá lạc quan theo `version`); lỗi `STATUS_CONFLICT` kèm `details.item`. Quyền được kiểm hai lần: `authorize` rồi core.
+## Route quản trị thực đơn (vùng phân tích của intent `dish-edit-redesign`, apps/server/src/api/menu-routes.ts)
+| Route | Thân / ghi chú |
+|---|---|
+| `GET|POST /admin/categories`, `PATCH|DELETE /admin/categories/{categoryId}` | `CreateCategoryBody {name}`, `PatchCategoryBody` (`name`, `move`); `AdminCategoryView` chỉ id, tên, thứ tự... Không mô tả, không ảnh |
+| `GET|POST /admin/dishes`, `PATCH|DELETE /admin/dishes/{dishId}` | `CreateDishBody {name, categoryId, description, sellingPrice, originalPrice, kcal, bestPick, ingredientIds[]}`; `ingredientIds` là mảng id, không có định lượng |
+| `PUT /admin/dishes/{dishId}/image` | `bodyKind: "raw"`, `idempotency: false`, tối đa `DISH_IMAGE_MAX_BYTES` 5 MB (+64 KB), kiểu theo nội dung (JPEG/PNG/WebP, không SVG), tối đa `DISH_IMAGE_MAX_PIXELS`; trả `AdminDishView` có `imageUrl`. MỘT ảnh cho mỗi món |
+| `DELETE /admin/dishes/{dishId}/image` | xoá ảnh |
+| `GET|POST /admin/ingredients`, `PATCH|DELETE /admin/ingredients/{ingredientId}` | `CreateIngredientBody {name, unit}`; `AdminIngredientView` có số món dùng (BR17.2); không ảnh, không tồn kho |
+| `POST /admin/dishes/ai-fill` | `AiFillBody {name}` -> `{ingredientIds<=12, categoryId, newIngredientNames<=5, description, kcal...}`; auth staff, không write transaction, log chỉ số liệu |
+| `GET /uploads/:file` | công khai; tên khớp `^(logo-|dish-)<32hex>(-w400|-w800)?.<ext>`; kiểu theo đuôi; `Cache-Control: public, max-age=31536000, immutable`; SVG có CSP sandbox; bản `-wN` thiếu thì trả bản lớn nhất |
+Chưa tồn tại: upload nhiều ảnh, upload ảnh danh mục/nguyên liệu, route tìm ảnh Pixabay, AI fill danh mục, cập nhật tồn kho nguyên liệu, định lượng nguyên liệu theo món. Khoá `PIXABAY_API_KEY` chưa có ở `loadAssistantSecrets`/`.env.example`.
 
-## SSE bếp
-`GET /realtime/stream` kênh `kitchen`: `CHANNEL_ROLES.kitchen = [Kitchen, Manager, SuperAdmin]`. Sự kiện: `order.placed`, `item.changed`, `cancel.requested`, `cancel.decided`; mỗi envelope có `epoch`, `seq`; client bỏ trùng, tải lại snapshot khi lệch epoch hoặc hụt seq (realtime/merge.ts `applyEvent`). Khi server khởi động lại (hot reload), `epoch` mới buộc client tải lại snapshot.
+Hằng số ảnh (packages/contracts/src/index.ts): `DISH_IMAGE_MAX_BYTES` 5 MB, `DISH_IMAGE_WIDTHS` [400, 800, 1200], `DISH_IMAGE_WEBP_QUALITY` 80, `LOGO_MAX_BYTES` 2 MB, `UPLOAD_PREFIXES {logo, dish}`, `UPLOAD_EXTENSIONS`.
 
-## Hợp đồng dữ liệu bảng bếp (schemas.ts:123-180)
-`KitchenTicket {orderId, sessionId, ticketLabel, placedByLabel, orderedAt, column, items[]}`; `OrderItemView` không có `dishId` hay `imageUrl`. Ảnh món: `Dish.imageUrl`, `imageSrcSet` phục vụ bởi `GET /uploads/:file` (công khai, cache immutable, biến thể `-w400|800|1200.webp`).
+## Cách web gọi API
+- Client duy nhất: `api<T>(method, path, opts)` (apps/web/src/lib/api.ts): fetch cùng origin, cookie; ghi mang `Idempotency-Key`, lỗi mạng thử lại một lần; lỗi `ApiError {status, code, message, details, requestId}`; 401 nhân viên mở hộp thoại hết phiên.
+- `adminApi` (lib/admin.ts) bọc route admin (gồm `setDishImage`, `clearDishImage`, `patchDish`, `createDish`, `listCategories/Ingredients/Dishes`); `useAsync(load, key)` nạp một lần, có `reload()`.
+- Danh sách lấy TRỌN BỘ một lần; tìm, lọc, sắp xếp, phân trang chạy phía client.
 
-## Hợp đồng liên quan intent `qr-localhost-link` (đã phân tích trước)
-- `POST /sessions` trả 201 `{session, joinUrl, expiresAt}`; `POST /sessions/{sessionId}/join-codes` trả 201 `{joinUrl, expiresAt}`. `joinUrl` = `<joinBaseUrl>/join/<code>`. Replay Idempotency-Key trả `joinUrl` mới.
+## Route bếp và SSE (rút gọn, không đổi)
+`GET /kitchen/board` (SA, M, K); `POST /items/{id}/advance|revert|remake`, `/cancel-requests/{id}/decision` theo `X_ROLES` + `NEXT`/`BACK`; thân `ItemCommand {expectedStatus, version, note?}`, lỗi `STATUS_CONFLICT` kèm `details.item`. SSE `GET /realtime/stream` kênh `kitchen`, envelope `epoch`, `seq`. `OrderItemView` không có `dishId`/`imageUrl`; ảnh món là `Dish.imageUrl`, `imageSrcSet`.
+
+## Hợp đồng liên quan `qr-localhost-link`
+`POST /sessions` trả 201 `{session, joinUrl, expiresAt}`; `POST /sessions/{sessionId}/join-codes` trả 201 `{joinUrl, expiresAt}`; `joinUrl` = `<joinBaseUrl>/join/<code>`.

@@ -68,6 +68,17 @@ export const X_ROLES = {
   "GET /sessions/{sessionId}/recommendations/together": ["SA", "M", "W", "G"],
   "POST /sessions/{sessionId}/assistant": ["G"],
   "POST /admin/dishes/ai-fill": ["SA", "M"],
+  // Dish-edit redesign: dish gallery, category/ingredient images, Pixabay proxy, category AI fill.
+  "POST /admin/dishes/{dishId}/images": ["SA", "M"],
+  "PUT /admin/dishes/{dishId}/images/order": ["SA", "M"],
+  "DELETE /admin/dishes/{dishId}/images/{imageId}": ["SA", "M"],
+  "PUT /admin/categories/{categoryId}/image": ["SA", "M"],
+  "DELETE /admin/categories/{categoryId}/image": ["SA", "M"],
+  "PUT /admin/ingredients/{ingredientId}/image": ["SA", "M"],
+  "DELETE /admin/ingredients/{ingredientId}/image": ["SA", "M"],
+  "GET /admin/images/pixabay": ["SA", "M"],
+  "POST /admin/images/pixabay/import": ["SA", "M"],
+  "POST /admin/categories/ai-fill": ["SA", "M"],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type OperationId = keyof typeof X_ROLES;

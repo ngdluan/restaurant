@@ -1,6 +1,9 @@
 import type { AdminTableView } from "@app/contracts";
-import { Banner, Button, Card, Field, Input } from "@app/ui";
+import { ACTION_ICONS, Banner, Button, Card, Field, IconButton, Input } from "@app/ui";
 import type { FormEvent } from "react";
+import type { ColumnDef } from "./data-table.tsx";
+import type { DataTableFilterDefinition } from "./data-table-filters.tsx";
+import { QueryTable } from "./query-table.tsx";
 
 export interface TableForm {
   name: string;
@@ -58,8 +61,76 @@ export function TablesAdminView({
   onCancel: () => void;
   onDelete: (table: AdminTableView) => void;
 }) {
+  const areas = [...new Set(tables.map((t) => t.area).filter((a): a is string => !!a))].sort();
+  const areaFilters: DataTableFilterDefinition[] = [
+    {
+      id: "area",
+      label: "Area",
+      operators: ["exact"],
+      options: areas.map((a) => ({ label: a, value: a })),
+      placeholder: "Choose an area",
+    },
+  ];
+  const columns: ColumnDef<AdminTableView, unknown>[] = [
+    {
+      id: "name",
+      accessorFn: (t) => t.name,
+      header: "Table",
+      cell: ({ row }) => <span className="font-semibold">Table {row.original.name}</span>,
+    },
+    {
+      id: "seats",
+      accessorFn: (t) => t.seats ?? 0,
+      header: "Seats",
+      cell: ({ row }) => (row.original.seats ? `${row.original.seats} seats` : ""),
+    },
+    {
+      id: "area",
+      accessorFn: (t) => t.area ?? "",
+      header: "Area",
+      cell: ({ row }) => row.original.area ?? "",
+    },
+    {
+      id: "openSessionCount",
+      accessorFn: (t) => t.openSessionCount,
+      header: "Open sessions",
+      cell: ({ row }) => (
+        <span className="text-sm" data-testid={`m7-open-${row.original.name}`}>
+          {row.original.openSessionCount} open {row.original.openSessionCount === 1 ? "session" : "sessions"}
+        </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => {
+        const t = row.original;
+        return (
+          <div className="flex flex-wrap justify-end gap-2">
+            <IconButton
+              variant="outline"
+              icon={ACTION_ICONS.edit.icon}
+              label={`${ACTION_ICONS.edit.label} ${t.name}`}
+              onClick={() => onEdit(t)}
+              data-testid={`m7-edit-${t.name}`}
+            />
+            <IconButton
+              variant="danger"
+              icon={ACTION_ICONS.delete.icon}
+              label={`${ACTION_ICONS.delete.label} ${t.name}`}
+              onClick={() => onDelete(t)}
+              disabled={busy}
+              data-testid={`m7-delete-${t.name}`}
+            />
+          </div>
+        );
+      },
+    },
+  ];
+
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-4xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">Table setup</h1>
       {banner ? <Banner tone="error">{banner}</Banner> : null}
       {notice ? (
@@ -113,32 +184,18 @@ export function TablesAdminView({
           </div>
         </form>
       </Card>
-      <ul className="flex flex-col gap-2" data-testid="m7-tables">
-        {tables.map((t) => (
-          <li key={t.tableId}>
-            <Card className="flex flex-wrap items-center gap-3" data-testid={`m7-table-${t.name}`}>
-              <span className="font-semibold">Table {t.name}</span>
-              <span className="text-sm text-slate-600">
-                {t.seats ? `${t.seats} seats` : ""} {t.area ?? ""}
-              </span>
-              <span className="ml-auto text-sm" data-testid={`m7-open-${t.name}`}>
-                {t.openSessionCount} open {t.openSessionCount === 1 ? "session" : "sessions"}
-              </span>
-              <Button variant="outline" onClick={() => onEdit(t)} data-testid={`m7-edit-${t.name}`}>
-                Edit
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => onDelete(t)}
-                disabled={busy}
-                data-testid={`m7-delete-${t.name}`}
-              >
-                Delete
-              </Button>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      <QueryTable
+        data={tables}
+        columns={columns}
+        getRowId={(t) => t.tableId}
+        getValue={(t, id) => t[id as keyof AdminTableView]}
+        searchText={(t) => `${t.name} ${t.area ?? ""}`}
+        searchLabel="Search tables"
+        filterDefinitions={areaFilters}
+        emptyText="No tables yet."
+        testId="m7-tables"
+        getRowProps={(t) => ({ "data-testid": `m7-table-${t.name}` })}
+      />
     </main>
   );
 }

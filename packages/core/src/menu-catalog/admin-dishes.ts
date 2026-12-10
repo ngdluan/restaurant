@@ -6,18 +6,26 @@ import {
   type AdminDishView,
   type CreateDishBody,
   type DeleteDishResult,
+  type DishIngredientInput,
   DomainError,
   discountPct,
   type PatchDishBody,
 } from "@app/contracts";
 import type { Db, Tx } from "@app/db";
 import { displayName, nameKey } from "@app/db";
-import { category, dish, ingredient } from "@app/db/schema/menu-catalog";
+import { category, dish, dishImage, dishIngredient, ingredient } from "@app/db/schema/menu-catalog";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { assertAdmin } from "../admin-guard.ts";
 import { ulid } from "../ids.ts";
 import { removeUploadAfterCommit } from "../uploads/index.ts";
 import type { MenuActionInfo } from "./actions.ts";
+import {
+  type DishExtras,
+  EMPTY_EXTRAS,
+  galleryRows,
+  loadDishExtras,
+  replaceDishIngredients,
+} from "./dish-gallery.ts";
 import { dishImageSrcSet, dishImageUrl } from "./dish-image-urls.ts";
 
 export type DishRow = typeof dish.$inferSelect;
@@ -30,8 +38,14 @@ export const MAX_DISH_INGREDIENTS = 30;
 const NAME_TAKEN_MESSAGE = "This dish name is taken.";
 const PRICE_ORDER_MESSAGE = "Selling price cannot be higher than the original price.";
 
-/** The admin view of a dish row (BR15.6: an archived row never reaches a screen, but the flag is shown as stored). */
-export function toAdminDish(row: DishRow): AdminDishView {
+/**
+ * The admin view of a dish row (BR15.6: an archived row never reaches a screen, but the flag is shown as stored).
+ * `extras` carries the gallery and the ingredient quantities (dish-gallery.ts); the ingredients come back in the
+ * order of `ingredientIds`.
+ */
+export function toAdminDish(row: DishRow, extras: DishExtras = EMPTY_EXTRAS): AdminDishView {
+  const order = new Map(row.ingredientIds.map((id, i) => [id, i]));
+  const rank = (id: string) => order.get(id) ?? Number.MAX_SAFE_INTEGER;
   return {
     dishId: row.dishId,
     categoryId: row.categoryId,
@@ -49,7 +63,14 @@ export function toAdminDish(row: DishRow): AdminDishView {
     archived: row.archived,
     everOrdered: row.everOrdered,
     ingredientIds: row.ingredientIds,
+    images: extras.images,
+    ingredients: [...extras.ingredients].sort((a, b) => rank(a.ingredientId) - rank(b.ingredientId)),
   };
+}
+
+/** The admin view of one dish with its gallery and quantities read from the database. */
+export function adminDish(db: Db, row: DishRow): AdminDishView {
+  return toAdminDish(row, loadDishExtras(db, [row.dishId]).get(row.dishId) ?? EMPTY_EXTRAS);
 }
 
 /** A dish that exists and is not archived; an archived dish is gone for every admin operation (BR15.4-BR15.6). */
@@ -70,7 +91,11 @@ export interface ValidDishInput {
   kcal?: number | null;
   bestPick?: boolean;
   ingredientIds?: string[];
+  /** The ingredients with their quantity, in order; set from `ingredients`, or from `ingredientIds` (quantity 1). */
+  ingredients?: DishIngredientInput[];
 }
+
+export const QUANTITY_MAX = 1_000_000;
 
 const isMoney = (v: unknown): v is number =>
   typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= PRICE_MAX;
@@ -142,7 +167,44 @@ export function validateDishInput(
     if (found) out.categoryId = id;
     else fields.categoryId = "Choose a category";
   }
-  if (given.ingredientIds !== undefined) {
+  if (given.ingredients !== undefined) {
+    // FR4.2, FR4.3: each chosen ingredient carries a quantity > 0 in its own unit; wins over `ingredientIds`.
+    const items = given.ingredients;
+    const valid =
+      Array.isArray(items) &&
+      items.every(
+        (x) =>
+          typeof x === "object" &&
+          x !== null &&
+          typeof (x as DishIngredientInput).ingredientId === "string" &&
+          typeof (x as DishIngredientInput).quantity === "number",
+      );
+    if (!valid) fields.ingredients = "Choose ingredients from the list";
+    else {
+      const list = items as DishIngredientInput[];
+      const ids = list.map((i) => i.ingredientId);
+      if (list.length > MAX_DISH_INGREDIENTS)
+        fields.ingredients = `Up to ${MAX_DISH_INGREDIENTS} ingredients`;
+      else if (new Set(ids).size !== ids.length)
+        fields.ingredients = "Each ingredient can be added only once";
+      else if (list.some((i) => !Number.isFinite(i.quantity) || i.quantity <= 0 || i.quantity > QUANTITY_MAX))
+        fields.ingredients = "Enter a quantity greater than 0 for every ingredient";
+      else {
+        const found = ids.length
+          ? db
+              .select({ ingredientId: ingredient.ingredientId })
+              .from(ingredient)
+              .where(inArray(ingredient.ingredientId, ids))
+              .all().length
+          : 0;
+        if (found !== ids.length) fields.ingredients = "An ingredient no longer exists";
+        else {
+          out.ingredients = list.map((i) => ({ ingredientId: i.ingredientId, quantity: i.quantity }));
+          out.ingredientIds = ids;
+        }
+      }
+    }
+  } else if (given.ingredientIds !== undefined) {
     const ids = given.ingredientIds;
     if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) {
       fields.ingredientIds = "Choose ingredients from the list";
@@ -159,7 +221,24 @@ export function validateDishInput(
             .all().length
         : 0;
       if (found !== ids.length) fields.ingredientIds = "An ingredient no longer exists";
-      else out.ingredientIds = [...ids];
+      else {
+        out.ingredientIds = [...ids];
+        // Legacy input without quantities: a quantity already stored is kept, a new ingredient starts at 1 (A1).
+        const known = current
+          ? new Map(
+              db
+                .select()
+                .from(dishIngredient)
+                .where(eq(dishIngredient.dishId, current.dishId))
+                .all()
+                .map((r) => [r.ingredientId, r.quantity]),
+            )
+          : new Map<string, number>();
+        out.ingredients = ids.map((ingredientId) => ({
+          ingredientId,
+          quantity: known.get(ingredientId) ?? 1,
+        }));
+      }
     }
   }
 
@@ -195,13 +274,14 @@ function assertNameFree(db: Db, key: string, exceptDishId?: string): void {
 
 /** GET /admin/dishes: every dish that is not archived, by name, with what M4 and M5 need (one query). */
 export function listAdminDishes(db: Db): AdminDishView[] {
-  return db
+  const rows = db
     .select()
     .from(dish)
     .where(eq(dish.archived, false))
     .orderBy(asc(dish.nameKey), asc(dish.dishId))
-    .all()
-    .map(toAdminDish);
+    .all();
+  const extras = loadDishExtras(db, null);
+  return rows.map((row) => toAdminDish(row, extras.get(row.dishId) ?? EMPTY_EXTRAS));
 }
 
 export function createDish(
@@ -240,7 +320,8 @@ export function createDish(
     embedding: null, // BR15.8: always empty
   };
   tx.db.insert(dish).values(row).run();
-  return { dish: toAdminDish(row), info: { action: "dish.create", targetId: row.dishId } };
+  replaceDishIngredients(tx.db, row.dishId, v.ingredients ?? []);
+  return { dish: adminDish(tx.db, row), info: { action: "dish.create", targetId: row.dishId } };
 }
 
 /**
@@ -279,7 +360,22 @@ export function patchDish(
   if (v.originalPrice !== undefined) note("originalPrice", v.originalPrice, "originalPrice");
   if (v.kcal !== undefined) note("kcal", v.kcal, "kcal");
   if (v.bestPick !== undefined) note("bestPick", v.bestPick, "bestPick");
-  if (v.ingredientIds !== undefined) note("ingredientIds", v.ingredientIds, "ingredientIds");
+  let newItems: DishIngredientInput[] | null = null;
+  if (v.ingredients !== undefined && v.ingredientIds !== undefined) {
+    const before = JSON.stringify(
+      loadDishExtras(tx.db, [dishId])
+        .get(dishId)
+        ?.ingredients.map((i) => [i.ingredientId, i.quantity])
+        .sort() ?? [],
+    );
+    const after = JSON.stringify(v.ingredients.map((i) => [i.ingredientId, i.quantity]).sort());
+    const orderChanged = JSON.stringify(row.ingredientIds) !== JSON.stringify(v.ingredientIds);
+    if (before !== after || orderChanged) {
+      newItems = v.ingredients;
+      set.ingredientIds = v.ingredientIds;
+      changed.push("ingredientIds");
+    }
+  }
   if (set.sellingPrice !== undefined || set.originalPrice !== undefined)
     set.discountPct = discountPct(
       set.originalPrice !== undefined ? set.originalPrice : row.originalPrice,
@@ -288,8 +384,9 @@ export function patchDish(
   else if (row.discountPct === null && changed.length > 0) set.discountPct = 0;
 
   if (Object.keys(set).length > 0) tx.db.update(dish).set(set).where(eq(dish.dishId, dishId)).run();
+  if (newItems) replaceDishIngredients(tx.db, dishId, newItems);
   return {
-    dish: toAdminDish({ ...row, ...set }),
+    dish: adminDish(tx.db, { ...row, ...set }),
     info: changed.length > 0 ? { action: "dish.update", targetId: dishId, fields: changed } : null,
   };
 }
@@ -311,6 +408,12 @@ export function deleteDish(
   const row = activeDish(tx.db, dishId);
   const inCart = dishInAnyCart(tx.db, dishId);
   removeUploadAfterCommit(tx, "dish", uploadsDir, row.imagePath);
+  // The whole gallery goes with the dish (the rows now, the files after the commit); the quantities too, so the
+  // foreign keys hold and an ingredient is never kept "in use" by a dish that is gone.
+  for (const image of galleryRows(tx.db, dishId))
+    removeUploadAfterCommit(tx, "dish", uploadsDir, image.imagePath);
+  tx.db.delete(dishImage).where(eq(dishImage.dishId, dishId)).run();
+  tx.db.delete(dishIngredient).where(eq(dishIngredient.dishId, dishId)).run();
   if (row.everOrdered || inCart) {
     tx.db.update(dish).set({ archived: true, imagePath: null }).where(eq(dish.dishId, dishId)).run();
     return { result: { result: "archived" }, info: { action: "dish.archive", targetId: dishId } };

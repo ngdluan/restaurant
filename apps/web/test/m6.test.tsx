@@ -7,11 +7,15 @@ import {
   ingredientBody,
   usedInText,
 } from "../src/components/ingredients-view.tsx";
+import { draftFromSingle } from "../src/lib/image-draft.ts";
 
 const ingredient = (over: Partial<AdminIngredientView> = {}): AdminIngredientView => ({
   ingredientId: "i1",
   name: "Beef",
   unit: "g",
+  stockQty: 0,
+  imageUrl: null,
+  imageSrcSet: null,
   usedIn: 2,
   ...over,
 });
@@ -26,6 +30,8 @@ const render = (over: Partial<Parameters<typeof IngredientsView>[0]> = {}) =>
       banner={null}
       notice={null}
       busy={false}
+      image={draftFromSingle(null)}
+      onImage={noop}
       onForm={noop}
       onSubmit={noop}
       onEdit={noop}
@@ -42,6 +48,17 @@ describe("U3 M6 ingredients (AC8.1.1-AC8.1.3)", () => {
     expect(usedInText(0)).toBe("Used in 0 dishes");
   });
 
+  test("FR3.1 edit / delete are icon buttons with aria-label and title, keeping data-testid", () => {
+    const html = render();
+    for (const id of ["m6-edit-i1", "m6-delete-i1"]) {
+      const tag = html.match(new RegExp(`<button[^>]*data-testid="${id}"[^>]*>`))?.[0] ?? "";
+      expect(tag, id).toContain("aria-label=");
+      expect(tag, id).toContain("title=");
+    }
+    expect(html).not.toContain(">Edit<");
+    expect(html).not.toContain(">Delete<");
+  });
+
   test("AC8.1.3 the refused delete shows the server's text in an alert banner", () => {
     const html = render({ banner: "Used in 2 dishes" });
     expect(html).toContain('role="alert"');
@@ -56,10 +73,21 @@ describe("U3 M6 ingredients (AC8.1.1-AC8.1.3)", () => {
   });
 
   test("an empty unit becomes none; editing switches the form and offers Cancel", () => {
-    expect(ingredientBody({ name: "Salt", unit: " " })).toEqual({ name: "Salt", unit: null });
-    expect(ingredientBody({ name: "Salt", unit: "g" })).toEqual({ name: "Salt", unit: "g" });
+    expect(ingredientBody({ name: "Salt", unit: " ", stockQty: "" }).body).toEqual({
+      name: "Salt",
+      unit: null,
+      stockQty: 0,
+    });
+    expect(ingredientBody({ name: "Salt", unit: "g", stockQty: "2,5" }).body).toEqual({
+      name: "Salt",
+      unit: "g",
+      stockQty: 2.5,
+    });
+    expect(ingredientBody({ name: "Salt", unit: "g", stockQty: "-1" }).errors).toEqual({
+      stockQty: "Enter a number of 0 or more",
+    });
     expect(render()).toContain("Add ingredient");
-    const edit = render({ editing: "i1", form: { name: "Beef", unit: "g" } });
+    const edit = render({ editing: "i1", form: { name: "Beef", unit: "g", stockQty: "3" } });
     expect(edit).toContain("Edit ingredient");
     expect(edit).toContain('data-testid="m6-cancel"');
   });
@@ -75,5 +103,22 @@ describe("U3 M6 ingredients (AC8.1.1-AC8.1.3)", () => {
 
   test("NFR10.3 every button is a 44 px control", () => {
     for (const button of render().match(/<button[^>]*>/g) ?? []) expect(button).toContain("min-h-11");
+  });
+
+  test("FR2.3 the list is a sortable table with a name search", () => {
+    const html = render();
+    expect(html).toMatch(/<table[^>]*data-testid="m6-ingredients"/);
+    expect(html).toContain('data-testid="m6-ingredient-i1"');
+    expect(html).toContain('aria-label="Search ingredients"');
+    expect(html.match(/aria-sort=/g)).toHaveLength(4); // Name, Stock, Unit, Used in
+  });
+
+  test("FR2.3 FR1.2 a long list is paged", () => {
+    const many = Array.from({ length: 11 }, (_, i) =>
+      ingredient({ ingredientId: `i${i}`, name: `Item ${i}` }),
+    );
+    const html = render({ ingredients: many });
+    expect(html).toContain("Showing 1-10 of 11");
+    expect(html).not.toContain('data-testid="m6-ingredient-i10"');
   });
 });

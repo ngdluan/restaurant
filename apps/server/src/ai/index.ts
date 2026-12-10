@@ -20,6 +20,14 @@ export function loadAssistantSecrets(
   return { deepseekKey: read("DEEPSEEK_API_KEY"), googleKey: read("GOOGLE_AI_STUDIO_API_KEY") };
 }
 
+/**
+ * Dish-edit redesign (NFR1): the Pixabay key is read from the environment only and kept out of AppConfig like the AI
+ * keys. A blank value counts as "not set"; the Pixabay routes then answer a clear "not configured" error.
+ */
+export function loadPixabayKey(env: Record<string, string | undefined> = process.env): string | null {
+  return env.PIXABAY_API_KEY?.trim() || null;
+}
+
 /** The key values, for the Logger to scrub from anything it prints (NFR14.32). */
 export function assistantSecretValues(secrets: AssistantSecrets): string[] {
   return [secrets.deepseekKey, secrets.googleKey].filter((v): v is string => v !== null);
