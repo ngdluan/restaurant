@@ -1,20 +1,29 @@
 # Code Quality Assessment
 
 ## Chỉ số
-- Test: `bun test` ở apps/server/test (43 mục), apps/web/test (31+ tệp), packages/ui/test, scripts/test. Không đặt ngưỡng coverage (chủ ý của team).
+- Test: `bun test` ở apps/server/test, apps/web/test (nhiều tệp), packages/ui/test, scripts/test. Không đặt ngưỡng coverage (chủ ý của team).
 - Lint/format: Biome; type-check `tsc --noEmit` strict. Cổng cục bộ `bun run verify`.
 - CI/CD: không có. Tài liệu: docs/RUNNING-AND-MANUAL-TESTING.md; comment đầu tệp gắn mã BR/AC.
 - Bí mật: scripts/scan-secrets.ts và scripts/public-env.txt.
 
-## Phát hiện liên quan intent `dish-edit-redesign`
-1. Mô hình dữ liệu chưa đủ: `dish.imagePath` một ảnh; `dish.ingredientIds` là cột JSON (không khoá ngoại, không định lượng); `category` chỉ `name`; `ingredient` chỉ `name`/`unit` (không ảnh, không tồn kho). Cần migration và có thể di chuyển dữ liệu từ `ingredientIds` sang bảng liên kết (packages/db/src/schema/menu-catalog.ts).
-2. Đường ảnh đã chắc: nhận diện loại từ nội dung (`sniffImage`), giới hạn byte/điểm ảnh, WebP 400/800/1200 qua `Bun.Image`, ghi tạm rồi đổi tên, xoá sau commit, dọn mồ côi theo prefix. Chỉ prefix `dish-`/`logo-`; ảnh danh mục/nguyên liệu/nhiều ảnh cần prefix và `UPLOAD_EXTENSIONS` mới, `parseUploadName` (chỉ `dish` có biến thể `-wN`) và `purgeOrphans` phải biết các prefix và bảng tham chiếu mới (nếu không, ảnh mới bị coi là mồ côi và bị xoá lúc khởi động).
-3. Route ảnh hiện gắn vào một món (`PUT /admin/dishes/{id}/image`); Drawer dùng chung cho mọi upload cần route upload chung hoặc theo từng đối tượng, thân thô một tệp mỗi lần (giới hạn `DISH_IMAGE_BODY_BYTES`); nhiều tệp = nhiều request. Tìm Pixabay phải ở server (khoá bí mật), tải ảnh về qua server, chống SSRF (chỉ host Pixabay) và qua cùng `sniffImage`/resize.
-4. `DishFormScreen` lưu hai bước (JSON rồi ảnh); khi ảnh lỗi món vẫn đã lưu. Với nhiều ảnh và định lượng cần giữ nguyên ngữ nghĩa lỗi từng phần.
-5. AI fill chỉ cho món (`AiFillBodySchema {name}`); AI fill danh mục là endpoint/schema mới; nên theo mẫu `ai-routes.ts` (không write transaction, log chỉ số liệu, `ASSISTANT_UNAVAILABLE` khi lỗi).
-6. UI thiếu: Drawer, carousel, Dialog/Select chung; viết tay kiểu shadcn nên thêm component theo cùng mẫu (cva + `cn`), `data-testid` giữ ổn định. Test cũ khoá `m5-*` (m5.test.tsx, u8-fill.test.tsx) và `m4`, `m6`: cần cập nhật có chủ đích.
-7. Chuỗi UI tiếng Anh cứng (team.md); không i18n.
-8. Một số tệp bảng, `IconButton`, `ACTION_ICONS` và các view sửa vẫn chưa commit (git status); thay đổi chồng lên.
+## Phát hiện liên quan intent `category-edit-form`
+1. LỖI form danh mục bị xoá trắng sau khi chọn ảnh Pixabay (nguyên nhân gốc, độ tin cậy cao, chưa tái hiện bằng chạy thực):
+   - `<form onSubmit={onSubmitCategory}>` ở menu-admin-view.tsx:357 chứa `ImageField` (dòng 404); `ImageField` render `ImageDrawer` (image-field.tsx:86-95), mà `DrawerContent` render qua `DrawerPrimitive.Portal` (drawer.tsx:37).
+   - `PixabayPanel` có `<form onSubmit>` riêng (image-drawer.tsx:276-282) với nút `type="submit"` "Search" (291-298); handler chỉ `preventDefault`, không `stopPropagation`. React nổi bọt `submit` qua Portal theo React tree lên `onSubmitCategory`.
+   - `submitCategory` (_staff.m4.tsx:66-88) lưu/tạo danh mục rồi `resetCategoryForm()` (57-64, gọi ở 87) xoá `name`, `description`, `editing`, `editingImage`, `image`. Với tên rỗng thì ra lỗi validation thay vì lưu.
+   - Cùng mẫu tiềm ẩn ở `IngredientsView` (ingredients-view.tsx:176, 209); M5 an toàn vì `ImageDrawer` nằm ngoài form (dish-form-view.tsx:326-336).
+2. Hành vi UI cần đổi: tab mặc định `categories` (menu-admin-view.tsx:94) -> `dishes`; form danh mục luôn hiện (355-427) -> chỉ hiện sau "Add category" (chưa có nút) hoặc icon sửa (`m4-rename-*`, 169-175), đóng sau thêm/lưu (`resetCategoryForm`) hoặc Cancel. Cần cờ "form mở" mới (ở `MenuAdminScreen` hoặc `MenuAdminView`), và `onEditCategory` phải mở form và chuyển sang tab Categories nếu cần.
+3. Test không bắt được lỗi: m4.test.tsx, menu-admin-tabs.test.tsx, image-drawer.test.tsx dùng `renderToStaticMarkup`; không có test tương tác cho submit lồng. Test hiện khoá hành vi cũ: `menu-admin-tabs.test.tsx:75-83` (Categories chọn đầu tiên, panel dishes `hidden`), `:109-111` (form danh mục luôn render `m4-category-description`, `m4-category-image-field`, `m4-category-ai`), `m4.test.tsx:150-154` ("New category" khi `editingCategory` null). Cần cập nhật có chủ đích và thêm test hồi quy (cấu trúc: Drawer không nằm trong form, hoặc mô phỏng submit nổi bọt).
+4. `suggestedQuery` của `PixabayPanel` chỉ là giá trị khởi tạo `useState` (image-drawer.tsx:238); đổi tên danh mục khi drawer mở không cập nhật ô tìm kiếm (nhỏ).
+
+## Phát hiện liên quan intent `dish-edit-redesign` (lần quét trước, rút gọn; một phần đã xử lý ở bda241b)
+1. Mô hình dữ liệu lúc đó chưa đủ: `dish.imagePath` một ảnh; `dish.ingredientIds` JSON; `category` chỉ `name`; `ingredient` chỉ `name`/`unit` (packages/db/src/schema/menu-catalog.ts, chưa kiểm lại).
+2. Đường ảnh chắc: nhận diện loại từ nội dung (`sniffImage`), giới hạn byte/điểm ảnh, WebP 400/800/1200 qua `Bun.Image`, ghi tạm rồi đổi tên, xoá sau commit, dọn mồ côi theo prefix; ảnh mới cần prefix/`UPLOAD_EXTENSIONS`/`purgeOrphans` đúng.
+3. Pixabay ở server (khoá bí mật), tải ảnh qua server, chống SSRF theo `PIXABAY_IMAGE_HOSTS` (pixabay.ts:34-42), qua cùng `sniffImage`/resize.
+4. `DishFormScreen` lưu hai bước (JSON rồi ảnh); khi ảnh lỗi món vẫn đã lưu.
+5. UI viết tay kiểu shadcn (cva + `cn`), `data-testid` giữ ổn định; test cũ khoá `m5-*`, `m4`, `m6`.
+6. Chuỗi UI tiếng Anh cứng (team.md); không i18n.
+7. Một số tệp bảng, `IconButton`, `ACTION_ICONS` và các view sửa có thể vẫn chưa commit (git status); thay đổi chồng lên.
 
 ## Phát hiện từ các intent trước (rút gọn)
 - `action-icon-buttons`: nút hành động bảng chuyển icon, cần `aria-label` + `title`, giữ `data-testid`, giữ `aria-pressed` ở toggle M4; hai kiểu import lucide cùng tồn tại.
@@ -24,7 +33,7 @@
 - `qr-localhost-link`: `joinBaseUrl` rơi về localhost âm thầm.
 
 ## Nợ kỹ thuật
-- Dữ liệu nguyên liệu của món là JSON không ràng buộc; một ảnh/món.
+- Thiếu test tương tác cho form có Drawer/Portal; lỗi nổi bọt submit qua Portal tái diễn được ở M6.
 - Không CI; phụ thuộc kỷ luật chạy `verify`.
 - Quyền bếp lặp ba nơi; sắp xếp lặp giữa server và web.
 - Danh sách còn lại (orders, cart, W1, M3, M1) chưa dùng bảng chung.

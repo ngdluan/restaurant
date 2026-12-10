@@ -14,8 +14,11 @@
 ## Vai trò
 Khách (guest, không tài khoản, vào bằng mã QR), phục vụ (waiter), bếp (kitchen), quản lý (admin: Manager, SuperAdmin).
 
-## Intent `dish-edit-redesign` (phân tích hiện tại)
-Quản lý (admin) sửa món ở màn M5 (`/m5`, `/m5/$dishId`). Hiện màn là form một cột với đúng MỘT ảnh (chọn tệp), nguyên liệu là hộp kiểm, danh mục chỉ có tên. Intent thiết kế lại: nửa trên hai cột (carousel nhiều ảnh món kèm ô "Upload image" + form thông tin cơ bản), nửa dưới lưới thẻ nguyên liệu (ảnh, tồn kho mới, định lượng dùng cho món), danh mục giàu hơn (tên, mô tả, ảnh, AI fill), và MỌI nơi tải ảnh dùng chung một Drawer (nhiều tệp + tìm ảnh Pixabay, lưu vào kho hiện tại và resize bằng Bun). Chi tiết hiện trạng: architecture.md, component-inventory.md, api-documentation.md.
+## Intent `category-edit-form` (phân tích hiện tại)
+Quản lý (admin) dùng màn thực đơn M4 (`/m4`) để quản lý danh mục và món. Lỗi đang điều tra: sửa một danh mục có sẵn nạp dữ liệu vào form, bấm "Add image" rồi chọn ảnh từ Pixabay thì mọi trường của form bị xoá trắng (nguyên nhân gốc được ghi ở architecture.md và code-quality-assessment.md: submit của form tìm Pixabay lồng trong Drawer nổi bọt qua Portal lên form danh mục). Hành vi mong muốn: thêm/sửa ảnh danh mục chạy đúng; tab chính của M4 là Dishes (mặc định) thay vì Categories; form danh mục không tự mở, chỉ hiện sau khi bấm "Add category" hoặc icon sửa, và đóng sau khi thêm/lưu.
+
+## Intent `dish-edit-redesign` (đã triển khai, commit bda241b)
+Quản lý sửa món ở màn M5 (`/m5`, `/m5/$dishId`). Lúc phân tích, màn là form một cột với đúng MỘT ảnh, nguyên liệu là hộp kiểm, danh mục chỉ có tên. Intent thiết kế lại: nửa trên hai cột (carousel nhiều ảnh món kèm ô "Upload image" + form thông tin cơ bản), nửa dưới lưới thẻ nguyên liệu (ảnh, tồn kho mới, định lượng dùng cho món), danh mục giàu hơn (tên, mô tả, ảnh, AI fill), và MỌI nơi tải ảnh dùng chung một Drawer (nhiều tệp + tìm ảnh Pixabay, lưu vào kho hiện tại và resize bằng Bun). Nay form danh mục và nguyên liệu đã dùng `ImageField` + Drawer dùng chung (xem component-inventory.md).
 
 ## Bối cảnh các intent trước (rút gọn)
 - `dev-prod-modes`: dev hot reload, build áp migration, `bun run start` (commit 91becea); xem architecture.md mục "Chế độ chạy".

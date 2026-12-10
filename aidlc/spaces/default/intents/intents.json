@@ -70,5 +70,13 @@
     "scope": "express",
     "status": "in-flight",
     "request": "d67a6e15"
+  },
+  {
+    "uuid": "01a25f57-6d04-75e6-bbe0-2e657ae8e2c1",
+    "slug": "category-edit-form",
+    "dirName": "261210-category-edit-form",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "11ad4170"
   }
 ]
