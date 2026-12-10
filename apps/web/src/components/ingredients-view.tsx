@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import type { ImageDraft } from "../lib/image-draft.ts";
 import type { ColumnDef } from "./data-table.tsx";
 import { ImageField } from "./image-field.tsx";
+import { ImageFormLayout } from "./image-form-layout.tsx";
 import { QueryTable } from "./query-table.tsx";
 
 export interface IngredientForm {
@@ -188,44 +189,49 @@ export function IngredientsView({
         <Card>
           <form onSubmit={onSubmit} className="flex flex-col gap-3" data-testid="m6-form">
             <h2 className="text-lg font-semibold">{editing ? "Edit ingredient" : "Add ingredient"}</h2>
-            <Field controlId="m6-name" label="Name" error={errors.name}>
-              <Input
-                id="m6-name"
-                value={form.name}
-                maxLength={60}
-                onChange={(e) => onForm({ ...form, name: e.target.value })}
-                aria-describedby={errors.name ? "m6-name-error" : undefined}
-                data-testid="m6-name"
-                required
-              />
-            </Field>
-            <Field controlId="m6-unit" label="Unit (optional)" error={errors.unit}>
-              <Input
-                id="m6-unit"
-                value={form.unit}
-                maxLength={20}
-                onChange={(e) => onForm({ ...form, unit: e.target.value })}
-                aria-describedby={errors.unit ? "m6-unit-error" : undefined}
-                data-testid="m6-unit"
-              />
-            </Field>
-            <Field controlId="m6-stock" label="Stock quantity (in the unit above)" error={errors.stockQty}>
-              <Input
-                id="m6-stock"
-                inputMode="decimal"
-                value={form.stockQty}
-                onChange={(e) => onForm({ ...form, stockQty: e.target.value })}
-                aria-describedby={errors.stockQty ? "m6-stock-error" : undefined}
-                data-testid="m6-stock"
-              />
-            </Field>
-            <ImageField
-              label="Ingredient image"
-              draft={image}
-              onDraft={onImage}
-              suggestedQuery={form.name}
-              idPrefix="m6-image"
-            />
+            <ImageFormLayout
+              image={
+                <ImageField
+                  label="Ingredient image"
+                  draft={image}
+                  onDraft={onImage}
+                  suggestedQuery={form.name}
+                  idPrefix="m6-image"
+                />
+              }
+            >
+              <Field controlId="m6-name" label="Name" error={errors.name}>
+                <Input
+                  id="m6-name"
+                  value={form.name}
+                  maxLength={60}
+                  onChange={(e) => onForm({ ...form, name: e.target.value })}
+                  aria-describedby={errors.name ? "m6-name-error" : undefined}
+                  data-testid="m6-name"
+                  required
+                />
+              </Field>
+              <Field controlId="m6-unit" label="Unit (optional)" error={errors.unit}>
+                <Input
+                  id="m6-unit"
+                  value={form.unit}
+                  maxLength={20}
+                  onChange={(e) => onForm({ ...form, unit: e.target.value })}
+                  aria-describedby={errors.unit ? "m6-unit-error" : undefined}
+                  data-testid="m6-unit"
+                />
+              </Field>
+              <Field controlId="m6-stock" label="Stock quantity (in the unit above)" error={errors.stockQty}>
+                <Input
+                  id="m6-stock"
+                  inputMode="decimal"
+                  value={form.stockQty}
+                  onChange={(e) => onForm({ ...form, stockQty: e.target.value })}
+                  aria-describedby={errors.stockQty ? "m6-stock-error" : undefined}
+                  data-testid="m6-stock"
+                />
+              </Field>
+            </ImageFormLayout>
             {errors.image ? (
               <p role="alert" className="text-sm text-rose-800" data-testid="error-m6-image">
                 {errors.image}

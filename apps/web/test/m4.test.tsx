@@ -160,7 +160,7 @@ describe("U3 M4 menu admin (AC1.4.4, AC1.4.5)", () => {
       categoryName: "Noodles",
       categoryDescription: "Hot soups",
     });
-    expect(html).toContain("Rename category");
+    expect(html).toContain("Edit category");
     expect(html).toContain('value="Noodles"');
     expect(html).toContain("Hot soups");
     expect(html).toContain('data-testid="m4-category-cancel"');
@@ -168,7 +168,7 @@ describe("U3 M4 menu admin (AC1.4.4, AC1.4.5)", () => {
 
   test("FR3.5 the create form also offers Cancel", () => {
     const html = render({ categoryFormOpen: true });
-    expect(html).toContain("New category");
+    expect(html).toContain("Add category");
     expect(html).toContain('data-testid="m4-category-cancel"');
   });
 
