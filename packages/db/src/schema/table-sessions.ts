@@ -58,6 +58,8 @@ export const joinCode = sqliteTable(
       .notNull()
       .references(() => tableSession.sessionId),
     tokenHash: text("token_hash").notNull(),
+    /** Six easy-to-type characters: another handle to the same one-time code (null on rows made before it existed). */
+    shortCode: text("short_code"),
     createdByKind: text("created_by_kind", { enum: ["staff", "device"] }).notNull(),
     createdById: id("created_by_id").notNull(),
     createdAt: instant("created_at").notNull(),
@@ -66,5 +68,9 @@ export const joinCode = sqliteTable(
     usedByDeviceId: id("used_by_device_id").references(() => guestDevice.guestDeviceId),
     invalidatedAt: instant("invalidated_at"),
   },
-  (t) => [uniqueIndex("join_code_token_hash").on(t.tokenHash), index("join_code_session").on(t.sessionId)],
+  (t) => [
+    uniqueIndex("join_code_token_hash").on(t.tokenHash),
+    uniqueIndex("join_code_short_code").on(t.shortCode),
+    index("join_code_session").on(t.sessionId),
+  ],
 );

@@ -8,6 +8,8 @@ import type { Clock } from "@app/core";
  */
 export const WRITES_PER_MINUTE = 120;
 export const JOIN_CODES_PER_MINUTE = 10;
+/** Looking up a short code (typed by hand, so guessable in principle): ceiling for the whole server per minute. */
+export const SHORT_CODE_LOOKUPS_PER_MINUTE = 30;
 /** U5 (NFR6.32): ceiling of the item status-change group, per staff account per minute. */
 export const ITEM_STATUS_PER_MINUTE = 240;
 /** The routes of that group: they count against `item-status:<account>` instead of the general write key. */

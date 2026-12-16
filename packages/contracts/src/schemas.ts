@@ -451,11 +451,17 @@ export type OpenSessionBody = Static<typeof OpenSessionBodySchema>;
 export const OpenSessionResultSchema = Type.Object({
   session: SessionSchema,
   joinUrl: Type.String(),
+  shortCode: Type.String(),
   expiresAt: Type.String(),
 });
 export type OpenSessionResult = Static<typeof OpenSessionResultSchema>;
 
-export const JoinCodeResultSchema = Type.Object({ joinUrl: Type.String(), expiresAt: Type.String() });
+export const JoinCodeResultSchema = Type.Object({
+  joinUrl: Type.String(),
+  /** Six easy-to-type characters for the same one-time code. */
+  shortCode: Type.String(),
+  expiresAt: Type.String(),
+});
 export type JoinCodeResult = Static<typeof JoinCodeResultSchema>;
 
 /** GET /join/{code}. U1 addition: currentSessionLabel (nullable) drives the switch question (BR3.7). */

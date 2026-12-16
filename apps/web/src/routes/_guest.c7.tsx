@@ -52,6 +52,7 @@ function InviteScreen() {
       <InviteView
         state={state}
         qr={qr}
+        join={code}
         remainingMs={remaining}
         busy={busy}
         onNew={() => void create()}

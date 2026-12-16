@@ -39,7 +39,7 @@ import {
   setAvatar,
   shopProfile,
 } from "@app/core";
-import { sha256 } from "@app/core/ids";
+import { SHORT_CODE_MAX_INPUT, sha256 } from "@app/core/ids";
 import type { Tx } from "@app/db";
 import { joinBaseUrl } from "../config.ts";
 import { aiRoutes } from "./ai-routes.ts";
@@ -47,6 +47,7 @@ import { clearCookie, isUuid, setCookie } from "./http.ts";
 import { readLimited, tooLargeError } from "./limited-body.ts";
 import { menuRoutes } from "./menu-routes.ts";
 import { type AnyRoute, defineRoute, type RouteCtx } from "./pipeline.ts";
+import { rateLimited, SHORT_CODE_LOOKUPS_PER_MINUTE } from "./rate-limit.ts";
 import type { ApiServices } from "./services.ts";
 
 function actorOf(ctx: RouteCtx<unknown>): Actor {
@@ -69,7 +70,14 @@ export function buildRoutes(services: ApiServices): AnyRoute[] {
   /** A fresh QR link for a replayed "open session" / "new QR" request (the raw code is never stored). */
   const replayWithNewCode = (tx: Tx, sessionId: string, actor: Actor) => {
     const issued = core.tableSessions.createJoinCode(tx, actor, sessionId);
-    return { joinUrl: joinUrl(issued.code), expiresAt: issued.expiresAt };
+    return { joinUrl: joinUrl(issued.code), shortCode: issued.shortCode, expiresAt: issued.expiresAt };
+  };
+
+  /** A short code is typed by hand, so its lookups are capped for the whole server (429 with Retry-After). */
+  const limitShortLookups = (code: string | undefined) => {
+    if ((code ?? "").length > SHORT_CODE_MAX_INPUT) return;
+    const decision = services.rateLimiter.hit("short-code-lookup", SHORT_CODE_LOOKUPS_PER_MINUTE);
+    if (!decision.ok) throw rateLimited(decision.retryAfterSeconds);
   };
 
   const routes: AnyRoute[] = [
@@ -125,11 +133,14 @@ export function buildRoutes(services: ApiServices): AnyRoute[] {
       path: "/join/{code}",
       op: "GET /join/{code}",
       auth: "public",
-      handle: (ctx) => ({
-        status: 200,
-        // GET never consumes the code (BR3.4); the device cookie only tells whether it is already in a session.
-        body: read((db) => core.tableSessions.getJoinInfo(db, ctx.params.code ?? "", ctx.deviceToken)),
-      }),
+      handle: (ctx) => {
+        limitShortLookups(ctx.params.code);
+        return {
+          status: 200,
+          // GET never consumes the code (BR3.4); the device cookie only tells whether it is already in a session.
+          body: read((db) => core.tableSessions.getJoinInfo(db, ctx.params.code ?? "", ctx.deviceToken)),
+        };
+      },
     }),
     defineRoute({
       method: "POST",
@@ -413,6 +424,7 @@ export function buildRoutes(services: ApiServices): AnyRoute[] {
           body: {
             session: opened.session,
             joinUrl: joinUrl(opened.joinCode.code),
+            shortCode: opened.joinCode.shortCode,
             expiresAt: opened.joinCode.expiresAt,
           },
         };
@@ -434,7 +446,7 @@ export function buildRoutes(services: ApiServices): AnyRoute[] {
         const issued = core.tableSessions.createJoinCode(tx, actorOf(ctx), ctx.params.sessionId ?? "");
         return {
           status: 201,
-          body: { joinUrl: joinUrl(issued.code), expiresAt: issued.expiresAt },
+          body: { joinUrl: joinUrl(issued.code), shortCode: issued.shortCode, expiresAt: issued.expiresAt },
           opLog: { op: "invite.create", sessionId: ctx.params.sessionId ?? "" },
         };
       },

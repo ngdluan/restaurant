@@ -15,7 +15,16 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Clock } from "../clock.ts";
 import { emit } from "../context.ts";
 import * as floorPlan from "../floor-plan/index.ts";
-import { newToken, type RandomBytes, secureRandomBytes, sha256, ulid } from "../ids.ts";
+import {
+  newShortCode,
+  newToken,
+  normalizeShortCode,
+  type RandomBytes,
+  SHORT_CODE_MAX_INPUT,
+  secureRandomBytes,
+  sha256,
+  ulid,
+} from "../ids.ts";
 import { deviceLabels } from "../labels.ts";
 import { getShop } from "../shop-profile/index.ts";
 
@@ -54,6 +63,8 @@ export function smallestFreeLetter(used: Set<string>): string {
 
 export interface IssuedJoinCode {
   code: string;
+  /** Six easy-to-type characters for the same one-time code. */
+  shortCode: string;
   expiresAt: string;
 }
 
@@ -208,6 +219,10 @@ export class TableSessions {
   private issueJoinCode(tx: Tx, actor: Actor, sessionId: string): IssuedJoinCode {
     const now = this.now();
     const code = newToken(16, this.random);
+    let shortCode = newShortCode(this.random);
+    // The unique index is the last word; checking first keeps a collision (rare) from failing the request.
+    for (let tries = 0; tries < 10 && this.shortCodeTaken(tx.db, shortCode); tries += 1)
+      shortCode = newShortCode(this.random);
     const expiresAt = new Date(now.getTime() + JOIN_CODE_TTL_MS).toISOString();
     tx.db
       .insert(joinCode)
@@ -215,21 +230,29 @@ export class TableSessions {
         joinCodeId: ulid(now.getTime()),
         sessionId,
         tokenHash: sha256(code),
+        shortCode,
         createdByKind: actor.kind === "device" ? "device" : "staff",
         createdById: actor.id,
         createdAt: now.toISOString(),
         expiresAt,
       })
       .run();
-    return { code, expiresAt };
+    return { code, shortCode, expiresAt };
   }
 
+  private shortCodeTaken(db: Db, shortCode: string): boolean {
+    return Boolean(
+      db.select({ id: joinCode.joinCodeId }).from(joinCode).where(eq(joinCode.shortCode, shortCode)).get(),
+    );
+  }
+
+  /** The link code, or the short code a person typed (short input), finds the same row. */
   private findCode(db: Db, code: string) {
-    return db
-      .select()
-      .from(joinCode)
-      .where(eq(joinCode.tokenHash, sha256(code)))
-      .get();
+    const where =
+      code.length <= SHORT_CODE_MAX_INPUT
+        ? eq(joinCode.shortCode, normalizeShortCode(code))
+        : eq(joinCode.tokenHash, sha256(code));
+    return db.select().from(joinCode).where(where).get();
   }
 
   /** GET /join/{code}: never consumes the code (BR3.4). */

@@ -28,7 +28,7 @@ async function createBeforeUsers(path: string): Promise<{ hash: string }> {
   const journal = JSON.parse(readFileSync(resolve(MIGRATIONS_DIR, "meta/_journal.json"), "utf8")) as {
     entries: { tag: string }[];
   };
-  const older = journal.entries.filter((e) => !e.tag.startsWith("0007"));
+  const older = journal.entries.filter((e) => e.tag < "0007");
   for (const e of older) cpSync(resolve(MIGRATIONS_DIR, `${e.tag}.sql`), join(scratch, `${e.tag}.sql`));
   writeFileSync(join(scratch, "meta/_journal.json"), JSON.stringify({ ...journal, entries: older }));
   const sqlite = new Database(path, { create: true, strict: true });

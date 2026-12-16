@@ -1,6 +1,8 @@
 // The QR link is shown on the staff screen only; it is kept in sessionStorage (this tab), never in the URL.
 export interface StoredJoin {
   joinUrl: string;
+  /** Absent in entries saved before the short code existed; such an entry is replaced by a new code. */
+  shortCode?: string;
   expiresAt: string;
 }
 

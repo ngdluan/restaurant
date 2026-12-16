@@ -1,8 +1,9 @@
 import type { OpenSessionResult, TableView } from "@app/contracts";
 import { Badge, Banner, Button, Card } from "@app/ui";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ConnectionBanner } from "../components/connection-banner.tsx";
+import { InviteQrDialog } from "../components/waiter/InviteQrDialog.tsx";
 import { api, errorText } from "../lib/api.ts";
 import { cancelBadgeText } from "../lib/badge.ts";
 import { useAsync } from "../lib/hooks.ts";
@@ -14,22 +15,28 @@ export const Route = createFileRoute("/_staff/m1")({ component: TablesScreen });
 /** M1: table grid with open sessions, and "Open session" for Manager and SuperAdmin (US2.1). */
 function TablesScreen() {
   const me = useStaff();
-  const navigate = useNavigate();
   const { model, status } = useRealtime(["staff"]);
   const version = model.channels.staff?.seq ?? 0;
   const tables = useAsync(() => api<TableView[]>("GET", "/tables"), `tables-${version}`);
   const [error, setError] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
+  const [invite, setInvite] = useState<{ sessionId: string; label: string } | null>(null);
 
   async function openSession(tableId: string) {
     setOpening(tableId);
     setError(null);
     try {
       const result = await api<OpenSessionResult>("POST", "/sessions", { body: { tableId } });
-      saveJoin(result.session.sessionId, { joinUrl: result.joinUrl, expiresAt: result.expiresAt });
-      await navigate({ to: "/m2/$sessionId", params: { sessionId: result.session.sessionId } });
+      // Saved first, so the dialog shows this very code instead of making a second one.
+      saveJoin(result.session.sessionId, {
+        joinUrl: result.joinUrl,
+        shortCode: result.shortCode,
+        expiresAt: result.expiresAt,
+      });
+      setInvite({ sessionId: result.session.sessionId, label: result.session.label });
     } catch (e) {
       setError(errorText(e));
+    } finally {
       setOpening(null);
     }
   }
@@ -64,14 +71,14 @@ function TablesScreen() {
                         {cancelBadgeText(s.pendingCancelRequests)}
                       </Badge>
                     ) : null}
-                    <Link
-                      to="/m2/$sessionId"
-                      params={{ sessionId: s.sessionId }}
+                    <button
+                      type="button"
+                      onClick={() => setInvite({ sessionId: s.sessionId, label: s.label })}
                       className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-muted"
                       data-testid={`m1-qr-${s.label}`}
                     >
                       QR
-                    </Link>
+                    </button>
                     {canManageSessions(me.role) ? (
                       <Link
                         to="/m3/$sessionId"
@@ -100,6 +107,9 @@ function TablesScreen() {
           </li>
         ))}
       </ul>
+      {invite ? (
+        <InviteQrDialog sessionId={invite.sessionId} label={invite.label} onClose={() => setInvite(null)} />
+      ) : null}
     </main>
   );
 }

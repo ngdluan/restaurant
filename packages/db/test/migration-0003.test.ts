@@ -39,6 +39,7 @@ describe("U4 migration 0003", () => {
       "0005_chubby_reaper",
       "0006_lively_lady_vermin",
       "0007_user_permissions",
+      "0008_ambiguous_sinister_six",
     ]);
     expect(columns(db).some((c) => c.name === "note")).toBe(false);
     db.migrate();

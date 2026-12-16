@@ -53,6 +53,31 @@ export function newToken(bytes: number, random: RandomBytes = secureRandomBytes)
   return base64url(random(bytes));
 }
 
+/** Letters and digits without the look-alikes 0/O and 1/I/L: 31 characters. */
+export const SHORT_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const SHORT_CODE_LENGTH = 6;
+
+/** A short code to type by hand. Unbiased: bytes at or above the largest multiple of the alphabet size are skipped. */
+export function newShortCode(random: RandomBytes = secureRandomBytes): string {
+  const size = SHORT_CODE_ALPHABET.length;
+  const limit = 256 - (256 % size);
+  let out = "";
+  while (out.length < SHORT_CODE_LENGTH) {
+    for (const byte of random(SHORT_CODE_LENGTH * 2)) {
+      if (byte < limit && out.length < SHORT_CODE_LENGTH) out += SHORT_CODE_ALPHABET.charAt(byte % size);
+    }
+  }
+  return out;
+}
+
+/** What a person typed, made comparable: upper case, without spaces and dashes. */
+export function normalizeShortCode(input: string): string {
+  return input.replace(/[\s-]/g, "").toUpperCase();
+}
+
+/** A link code is 22 characters; anything this short is looked up as a short code. */
+export const SHORT_CODE_MAX_INPUT = 12;
+
 /** One-way SHA-256 hex digest; only hashes of tokens and QR codes are stored. */
 export function sha256(value: string): string {
   return new Bun.CryptoHasher("sha256").update(value).digest("hex");
