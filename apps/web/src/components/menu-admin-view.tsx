@@ -21,7 +21,8 @@ import { ImageField } from "./image-field.tsx";
 import { ImageFormLayout } from "./image-form-layout.tsx";
 import { OverflowMenu } from "./overflow-menu.tsx";
 import { QueryTable } from "./query-table.tsx";
-import { TabPanel, Tabs } from "./tabs.tsx";
+import { TabList, TabPanel, Tabs } from "./tabs.tsx";
+import { ToolbarRow } from "./toolbar-row.tsx";
 
 export function dishCountText(count: number): string {
   return count === 1 ? "1 dish" : `${count} dishes`;
@@ -359,13 +360,13 @@ export function MenuAdminView({
         ]}
       >
         <TabPanel value="categories" className="flex flex-col gap-2" data-testid="m4-panel-categories">
-          {categoryFormOpen ? null : (
-            <div className="flex items-center gap-3">
+          <ToolbarRow lead={<TabList />}>
+            {categoryFormOpen ? null : (
               <Button className="ml-auto" onClick={onAddCategory} data-testid="m4-add-category">
                 Add category
               </Button>
-            </div>
-          )}
+            )}
+          </ToolbarRow>
           {categoryFormOpen ? (
             <Card>
               <form
@@ -461,12 +462,13 @@ export function MenuAdminView({
         </TabPanel>
 
         <TabPanel value="dishes" className="flex flex-col gap-2" data-testid="m4-panel-dishes">
-          <div className="flex items-center gap-3">
-            <Button className="ml-auto" onClick={onAddDish} data-testid="m4-add-dish">
-              Add dish
-            </Button>
-          </div>
           <QueryTable
+            toolbarLead={<TabList />}
+            toolbarExtra={
+              <Button className="ml-auto" onClick={onAddDish} data-testid="m4-add-dish">
+                Add dish
+              </Button>
+            }
             data={dishes}
             columns={dishColumns}
             getRowId={(d) => d.dishId}

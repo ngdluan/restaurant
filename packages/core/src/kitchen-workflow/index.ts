@@ -15,16 +15,16 @@ import {
   type OrderItemView,
   type PendingCancelInfo,
   type RequestCancelFn,
-  ROLES,
   sessionChannel,
 } from "@app/contracts";
 import type { Db, Tx } from "@app/db";
-import { cancelRequest, itemProgress, kitchenBoardAccess } from "@app/db/schema/kitchen-workflow";
+import { cancelRequest, itemProgress } from "@app/db/schema/kitchen-workflow";
 import { and, asc, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
 import { type Clock, vnDayStart } from "../clock.ts";
 import { emit } from "../context.ts";
 import { ulid } from "../ids.ts";
 import { actorLabel, deviceLabels } from "../labels.ts";
+import type { PermissionStore } from "../staff-access/permissions.ts";
 
 type ProgressRow = typeof itemProgress.$inferSelect;
 
@@ -99,7 +99,7 @@ export class KitchenWorkflow {
   /** Session-open check provided by TableSessions (C10) via the core composition. */
   assertSessionOpen: (db: Db, sessionId: string) => void = () => {};
 
-  constructor(private readonly deps: { clock: Clock }) {}
+  constructor(private readonly deps: { clock: Clock; permissions: PermissionStore }) {}
 
   /**
    * Derived cancel data per item (BR21.5, BR21.9) from ONE query over the items' CancelRequest rows:
@@ -281,38 +281,17 @@ export class KitchenWorkflow {
   }
 
   /**
-   * FR4.2: the per-role switches for operating the kitchen board. A role without a row is allowed (default on), so
-   * a fresh database needs no seed.
+   * FR4.2: the per-role switches for operating the kitchen board. They are the permission `kitchen.operate` of the
+   * role x permission matrix; a role without a stored row has the default (on for the four staff roles).
    */
   getBoardAccess(db: Db): BoardAccess {
-    const access: BoardAccess = { Waiter: true, Kitchen: true, Manager: true, SuperAdmin: true };
-    for (const row of db.select().from(kitchenBoardAccess).all()) access[row.role] = row.allowed;
-    return access;
+    return this.deps.permissions.boardAccess(db);
   }
 
   /** FR4.4, FR4.6, NFR3: the one server-side check behind every item move and cancel decision. */
   private assertCanOperate(db: Db, actor: Actor): void {
-    if (actor.kind !== "staff" || !this.getBoardAccess(db)[actor.role]) throw new DomainError("FORBIDDEN");
-  }
-
-  /**
-   * FR4.3, FR4.7: Manager and SuperAdmin set the four switches. Upserts one row per role in the caller's write
-   * transaction and tells the open kitchen and staff screens after the commit.
-   */
-  setBoardAccess(tx: Tx, actor: Actor, access: BoardAccess): BoardAccess {
-    if (actor.kind !== "staff" || !["Manager", "SuperAdmin"].includes(actor.role))
+    if (actor.kind !== "staff" || !this.deps.permissions.allows(db, actor.role, "kitchen.operate"))
       throw new DomainError("FORBIDDEN");
-    const updatedAt = this.deps.clock.now().toISOString();
-    for (const role of ROLES) {
-      tx.db
-        .insert(kitchenBoardAccess)
-        .values({ role, allowed: access[role], updatedAt })
-        .onConflictDoUpdate({ target: kitchenBoardAccess.role, set: { allowed: access[role], updatedAt } })
-        .run();
-    }
-    const saved = this.getBoardAccess(tx.db);
-    emit(tx, "kitchen.access_changed", ["staff", "kitchen"], { access: saved });
-    return saved;
   }
 
   /** C11 advance (BR6.1, BR6.2). Allowed for any staff role whose board switch is on (FR4.4). */

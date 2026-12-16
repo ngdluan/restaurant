@@ -11,7 +11,18 @@ export interface TabDef {
   testId?: string;
 }
 
-const TabsContext = React.createContext<{ idPrefix: string; value: string } | null>(null);
+interface TabsContextValue {
+  idPrefix: string;
+  value: string;
+  tabs: TabDef[];
+  label: string;
+  onValueChange: (value: string) => void;
+  /** Called by the tab list when a key moved the selection, so focus follows into the new panel. */
+  requestFocus: () => void;
+}
+
+const TabsContext = React.createContext<TabsContextValue | null>(null);
+const PanelContext = React.createContext<boolean>(false);
 
 type TabsProps = {
   idPrefix: string;
@@ -25,7 +36,48 @@ type TabsProps = {
 };
 
 function Tabs({ idPrefix, value, onValueChange, tabs, label, children, className }: TabsProps) {
-  const refs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
+  const focusPending = React.useRef(false);
+
+  // The tab buttons live inside the panel, so a new panel builds new buttons: focus the selected one afterwards.
+  React.useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    document.getElementById(`${idPrefix}-tab-${value}`)?.focus();
+  }, [idPrefix, value]);
+
+  const ctx = React.useMemo<TabsContextValue>(
+    () => ({
+      idPrefix,
+      value,
+      tabs,
+      label,
+      onValueChange,
+      requestFocus: () => {
+        focusPending.current = true;
+      },
+    }),
+    [idPrefix, value, tabs, label, onValueChange],
+  );
+
+  return (
+    <TabsContext.Provider value={ctx}>
+      <div className={cn("flex flex-col gap-3", className)} data-slot="tabs">
+        {children}
+      </div>
+    </TabsContext.Provider>
+  );
+}
+
+/**
+ * The tab buttons. Put it in the toolbar row of each panel; it only renders inside the selected panel, so the page
+ * always holds exactly one tablist.
+ */
+function TabList({ className }: { className?: string }) {
+  const ctx = React.useContext(TabsContext);
+  const active = React.useContext(PanelContext);
+  if (!ctx) throw new Error("TabList must be used inside <Tabs>");
+  if (!active) return null;
+  const { idPrefix, value, tabs, label, onValueChange, requestFocus } = ctx;
 
   function onKeyDown(event: React.KeyboardEvent) {
     const at = tabs.findIndex((t) => t.value === value);
@@ -38,51 +90,40 @@ function Tabs({ idPrefix, value, onValueChange, tabs, label, children, className
     event.preventDefault();
     const target = tabs[next];
     if (!target) return;
+    requestFocus();
     onValueChange(target.value);
-    refs.current.get(target.value)?.focus();
   }
 
   return (
-    <TabsContext.Provider value={{ idPrefix, value }}>
-      <div className={cn("flex flex-col gap-3", className)} data-slot="tabs">
-        <div
-          role="tablist"
-          aria-label={label}
-          onKeyDown={onKeyDown}
-          className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1"
-        >
-          {tabs.map((tab) => {
-            const selected = tab.value === value;
-            return (
-              <button
-                key={tab.value}
-                ref={(el) => {
-                  if (el) refs.current.set(tab.value, el);
-                  else refs.current.delete(tab.value);
-                }}
-                type="button"
-                role="tab"
-                id={`${idPrefix}-tab-${tab.value}`}
-                aria-selected={selected}
-                aria-controls={`${idPrefix}-panel-${tab.value}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => onValueChange(tab.value)}
-                data-testid={tab.testId}
-                className={cn(
-                  "min-h-11 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary",
-                  selected
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-slate-600 hover:text-foreground",
-                )}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-        {children}
-      </div>
-    </TabsContext.Provider>
+    <div
+      role="tablist"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      className={cn("inline-flex w-fit gap-1 rounded-lg bg-muted p-1", className)}
+    >
+      {tabs.map((tab) => {
+        const selected = tab.value === value;
+        return (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            id={`${idPrefix}-tab-${tab.value}`}
+            aria-selected={selected}
+            aria-controls={`${idPrefix}-panel-${tab.value}`}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onValueChange(tab.value)}
+            data-testid={tab.testId}
+            className={cn(
+              "min-h-11 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary",
+              selected ? "bg-background text-foreground shadow-sm" : "text-slate-600 hover:text-foreground",
+            )}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -90,18 +131,19 @@ function Tabs({ idPrefix, value, onValueChange, tabs, label, children, className
 function TabPanel({ value, className, children, ...props }: { value: string } & React.ComponentProps<"div">) {
   const ctx = React.useContext(TabsContext);
   if (!ctx) throw new Error("TabPanel must be used inside <Tabs>");
+  const active = ctx.value === value;
   return (
     <div
       role="tabpanel"
       id={`${ctx.idPrefix}-panel-${value}`}
       aria-labelledby={`${ctx.idPrefix}-tab-${value}`}
-      hidden={ctx.value !== value}
+      hidden={!active}
       className={className}
       {...props}
     >
-      {children}
+      <PanelContext.Provider value={active}>{children}</PanelContext.Provider>
     </div>
   );
 }
 
-export { TabPanel, Tabs };
+export { TabList, TabPanel, Tabs };

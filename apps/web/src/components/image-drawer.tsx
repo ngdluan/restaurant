@@ -24,7 +24,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "./drawer.tsx";
-import { TabPanel, Tabs } from "./tabs.tsx";
+import { TabList, TabPanel, Tabs } from "./tabs.tsx";
 
 type SearchFn = (q: string, page: number) => Promise<PixabaySearchResult>;
 
@@ -418,10 +418,12 @@ export function ImageDrawerBody({
           { value: "pixabay", label: "Pixabay", testId: `${idPrefix}-tab-pixabay` },
         ]}
       >
-        <TabPanel value="upload">
+        <TabPanel value="upload" className="flex flex-col gap-3">
+          <TabList />
           <UploadPanel draft={draft} onDraft={onDraft} idPrefix={idPrefix} onErrors={setErrors} />
         </TabPanel>
-        <TabPanel value="pixabay">
+        <TabPanel value="pixabay" className="flex flex-col gap-3">
+          <TabList />
           <PixabayPanel
             draft={draft}
             onDraft={onDraft}

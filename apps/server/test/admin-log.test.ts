@@ -18,6 +18,7 @@ describe("U2 admin.action log (NFR14.8, NFR14.9)", () => {
     const body = {
       username: "log.test",
       displayName: "Marker Display",
+      email: "log.test@example.test",
       role: "Waiter",
       password: "marker-password-1",
     };
@@ -74,7 +75,7 @@ describe("U2 admin.action log (NFR14.8, NFR14.9)", () => {
     await h.call("PATCH", `/api/admin/accounts/${h.fx.accounts.kitchen.id}`, {
       cookie: manager,
       key: null,
-      body: { newPassword: "marker-reset-pw-2" },
+      body: { displayName: "Marker Renamed" },
     });
     expect(adminLines().map((l) => l.action)).toEqual([
       "account.create",
@@ -86,7 +87,7 @@ describe("U2 admin.action log (NFR14.8, NFR14.9)", () => {
       "table.delete",
       "account.lock",
       "account.unlock",
-      "account.password-reset",
+      "account.profile-updated",
     ]);
     for (const l of adminLines()) {
       expect(l.requestId).toBeString();
@@ -104,6 +105,7 @@ describe("U2 admin.action log (NFR14.8, NFR14.9)", () => {
       body: {
         username: "log.two",
         displayName: "Marker Display",
+        email: "marker-create@example.test",
         role: "Kitchen",
         password: "marker-password-1",
       },
@@ -121,12 +123,14 @@ describe("U2 admin.action log (NFR14.8, NFR14.9)", () => {
     await h.call("PATCH", `/api/admin/accounts/${h.fx.accounts.kitchen.id}`, {
       cookie: manager,
       key: null,
-      body: { newPassword: "marker-reset-pw-2" },
+      body: { displayName: "Marker Renamed", email: "marker-edit@example.test" },
     });
     const all = h.logs.join("\n");
     for (const secret of [
       "marker-password-1",
-      "marker-reset-pw-2",
+      "marker-create@example.test",
+      "marker-edit@example.test",
+      "Marker Renamed",
       "0911 222 333",
       "Marker Street",
       "Marker Shop",

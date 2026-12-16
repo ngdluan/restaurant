@@ -1,0 +1,1 @@
+"Phần table setup phần add table mình muốn để consistant với các màn khác. (form ẩn đi chỉ hiện thị khi click button add table) \nphần khác mình muốn update là các page như menu/Ingredients/Table setup/User gần như giống nhau về design. mình muốn phần tab/search/add button đều ở trên cùng 1 line display flex (hiện tại nó đang hiển thị mỗi cái một line khá nhiều white space)"

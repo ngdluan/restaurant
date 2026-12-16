@@ -34,6 +34,8 @@ export const ERROR_CODES = [
   "CANCEL_ALREADY_REQUESTED",
   "CANCEL_REQUEST_CLOSED",
   "IMAGE_SEARCH_UNAVAILABLE",
+  "EMAIL_TAKEN",
+  "INVALID_EMAIL",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -74,6 +76,9 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   CANCEL_REQUEST_CLOSED: 409,
   // Dish-edit redesign (NFR1, NFR5): Pixabay missing its key, down, or answering something unusable.
   IMAGE_SEARCH_UNAVAILABLE: 502,
+  // Profile redesign (FR1.6, FR2.2)
+  EMAIL_TAKEN: 409,
+  INVALID_EMAIL: 400,
 };
 
 /** Default English message shown to users (BR9.2). */
@@ -107,6 +112,8 @@ export const ERROR_MESSAGE: Record<ErrorCode, string> = {
   CANCEL_ALREADY_REQUESTED: "A cancel request is already pending for this item",
   CANCEL_REQUEST_CLOSED: "This cancel request is already closed",
   IMAGE_SEARCH_UNAVAILABLE: "Image search is unavailable right now. You can still upload images.",
+  EMAIL_TAKEN: "This email is already used by another account.",
+  INVALID_EMAIL: "Enter a valid email address.",
 };
 
 /** Error envelope `{ code, message, details? }` (BR9.2). `requestId` lets users report an error. */

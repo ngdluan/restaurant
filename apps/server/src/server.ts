@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { HARD_BODY_CAP } from "@app/contracts";
-import { menuCatalog, shopProfile } from "@app/core";
+import { menuCatalog, purgeOrphanAvatars, shopProfile } from "@app/core";
 import { type AppDatabase, ensureNameKeys, openDatabase, pendingMigrations } from "@app/db";
 import { assistantSecretValues, buildProviders, loadAssistantSecrets, loadPixabayKey } from "./ai/index.ts";
 import { createApi } from "./api/app.ts";
@@ -98,6 +98,7 @@ export async function startServer(options: StartOptions) {
       ["dish", menuCatalog.purgeOrphanDishImages(database.db, uploadsDir, warn)],
       ["category", menuCatalog.purgeOrphanCategoryImages(database.db, uploadsDir, warn)],
       ["ingredient", menuCatalog.purgeOrphanIngredientImages(database.db, uploadsDir, warn)],
+      ["avatar", purgeOrphanAvatars(database.db, uploadsDir, warn)],
     ] as const)
       if (removed.length > 0) logger.info("uploads.purged", { prefix, count: removed.length });
   }

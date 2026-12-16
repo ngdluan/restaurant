@@ -7,6 +7,7 @@ import {
   isDomainError,
   type OperationId,
   type PublicOperationId,
+  permissionFor,
   policyAllows,
   STAFF_COOKIE,
 } from "@app/contracts";
@@ -154,11 +155,27 @@ export function authenticate(services: ApiServices, mode: AuthMode, ctx: RouteCt
   fail("UNAUTHENTICATED");
 }
 
-/** Step 5: coarse role check from x-roles, plus guest path binding (BR3.6). */
-export function authorize(op: RouteDef["op"], actor: Actor | null, params: Record<string, string>): void {
+/**
+ * Step 5: the role check, plus guest path binding (BR3.6). An operation that a permission decides (FR1.4) is allowed
+ * when the staff caller's role holds that permission in the role x permission matrix RIGHT NOW (read from the
+ * database, from `db` when called inside the write transaction); every other operation uses the `x-roles` table.
+ */
+export function authorize(
+  services: ApiServices,
+  op: RouteDef["op"],
+  actor: Actor | null,
+  params: Record<string, string>,
+  db?: Db,
+): void {
   if (!actor) return;
-  if (!policyAllows(actor.role === "SuperAdmin" ? "SuperAdmin" : actor.role, op as OperationId))
-    fail("FORBIDDEN");
+  const permission = permissionFor(op as OperationId);
+  if (permission !== undefined) {
+    if (
+      actor.kind !== "staff" ||
+      !services.core.permissions.allows(db ?? services.database.db, actor.role, permission)
+    )
+      fail("FORBIDDEN");
+  } else if (!policyAllows(actor.role, op as OperationId)) fail("FORBIDDEN");
   if (actor.kind === "device" && params.sessionId !== undefined && params.sessionId !== actor.sessionId)
     fail("FORBIDDEN");
 }
@@ -243,7 +260,7 @@ export async function runRoute(
       deviceToken: cookies[DEVICE_COOKIE],
     };
     ctx.actor = authenticate(services, route.auth, ctx);
-    authorize(route.op, ctx.actor, params);
+    authorize(services, route.op, ctx.actor, params);
     if (route.write && ctx.actor) enforceRateLimit(services, route, ctx.actor, requestId);
     if ((route.bodyKind ?? "json") === "json") {
       const raw = await readBody(request, route);
@@ -258,7 +275,7 @@ export async function runRoute(
         result = runIdempotent(services, route, ctx, (tx) => {
           // NFR5.1: re-read the actor (staff session / guest device + session status) INSIDE the transaction.
           ctx.actor = authenticate(services, route.auth, ctx, tx.db);
-          authorize(route.op, ctx.actor, params);
+          authorize(services, route.op, ctx.actor, params, tx.db);
           return write(tx, ctx);
         });
       } catch (error) {

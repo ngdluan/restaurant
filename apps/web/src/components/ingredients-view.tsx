@@ -170,7 +170,7 @@ export function IngredientsView({
   ];
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">Ingredients</h1>
       {banner ? <Banner tone="error">{banner}</Banner> : null}
       {notice ? (
@@ -178,13 +178,6 @@ export function IngredientsView({
           {notice}
         </Banner>
       ) : null}
-      {formOpen ? null : (
-        <div className="flex items-center gap-3">
-          <Button className="ml-auto" onClick={onAdd} data-testid="m6-add">
-            Add ingredient
-          </Button>
-        </div>
-      )}
       {formOpen ? (
         <Card>
           <form onSubmit={onSubmit} className="flex flex-col gap-3" data-testid="m6-form">
@@ -249,6 +242,13 @@ export function IngredientsView({
         </Card>
       ) : null}
       <QueryTable
+        toolbarExtra={
+          formOpen ? null : (
+            <Button className="ml-auto" onClick={onAdd} data-testid="m6-add">
+              Add ingredient
+            </Button>
+          )
+        }
         data={ingredients}
         columns={columns}
         getRowId={(i) => i.ingredientId}

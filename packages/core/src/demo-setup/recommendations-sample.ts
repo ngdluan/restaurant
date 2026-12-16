@@ -4,6 +4,7 @@ import { nameKey, schema } from "@app/db";
 import { and, eq, lt } from "drizzle-orm";
 import { type Clock, systemClock } from "../clock.ts";
 import { createCore } from "../index.ts";
+import { isStaffRole } from "../staff-access/index.ts";
 import { SEED_DISHES } from "./data.ts";
 
 export class RecommendationsSampleError extends Error {}
@@ -91,7 +92,7 @@ export function runRecommendationsSample(
     .from(schema.staffAccount)
     .where(eq(schema.staffAccount.username, "manager"))
     .get();
-  if (!managerRow)
+  if (!managerRow || !isStaffRole(managerRow.role))
     throw new RecommendationsSampleError('Account manager not found; run "bun run seed" first');
   const manager: Actor = {
     kind: "staff",

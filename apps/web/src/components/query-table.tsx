@@ -48,6 +48,8 @@ export type QueryTableProps<T> = {
   renderExpandedRow?: DataTableProps<T>["renderExpandedRow"];
   /** Extra controls placed after the search box and filters (e.g. an "Add" button). */
   toolbarExtra?: React.ReactNode;
+  /** Controls placed before the search box on the same row (e.g. the tab list). */
+  toolbarLead?: React.ReactNode;
   initialQuery?: Partial<TableQuery>;
 };
 
@@ -73,6 +75,7 @@ export function QueryTable<T>({
   expanded,
   renderExpandedRow,
   toolbarExtra,
+  toolbarLead,
   initialQuery,
 }: QueryTableProps<T>) {
   const { query, setSearch, setFilters, setSorting, setPage, setPageSize } = useTableQuery({
@@ -85,12 +88,13 @@ export function QueryTable<T>({
   });
   const narrowed = query.search.trim() !== "" || query.filters.length > 0;
   const shownColumns = sortable ? columns : columns.map((c) => ({ ...c, enableSorting: false }));
-  const hasToolbar = Boolean(searchText || filterDefinitions?.length || toolbarExtra);
+  const hasToolbar = Boolean(searchText || filterDefinitions?.length || toolbarExtra || toolbarLead);
 
   return (
     <div className="flex flex-col gap-3">
       {hasToolbar ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-slot="toolbar">
+          {toolbarLead}
           {searchText ? (
             <DataTableSearch
               value={query.search}

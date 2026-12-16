@@ -21,13 +21,28 @@
 | Test | `bun test` (bunfig.toml: timeout 10 s, preload test/setup.ts) | |
 | Tunnel | cloudflared (ngoài repo) | |
 
-## UI cho intent `ingredient-category-form`
-- Có sẵn mọi thứ cần cho bố cục hai cột: Tailwind 4 (grid, `lg:grid-cols-*`), `Card`, `Field`, `Input`, `Textarea`, `ImagePlus` của lucide-react. Không cần phụ thuộc mới.
-- Không i18n: nhãn tiếng Anh cứng trong TSX (team.md: chuỗi giao diện bằng tiếng Anh); không thư viện form, không react-query (`api()` + `useAsync`). Không `components.json`, không Radix.
-- Token Tailwind: `primary`, `border`, `muted`, `card`, `background`, `danger`; placeholder ảnh hiện dùng `bg-muted text-slate-500 rounded-lg`, ô viền đứt `border-2 border-dashed border-border`.
-- Biome: 2 space, lineWidth 110, double quote, semicolons, `organizeImports`; cấm `dangerouslySetInnerHTML` (test `no-raw-html.test.ts` quét cả `menu-admin-view`, `image-field`, `image-drawer`...); cấm import @app/server, @app/db, @app/core từ web.
-- Kiểm thử UI: `renderToStaticMarkup` + `expect(html).toContain(...)`, khoá bằng `data-testid`.
-- Nếu thêm cột `title`: migration Drizzle (`bun run db:generate`, áp bằng `db:migrate` có backup SQLite theo team.md).
+## UI khách và theme (đã kiểm ở intent `customer-ui-polish`)
+- Tailwind 4 qua `apps/web/src/styles.css`: `@import "tailwindcss"; @import "@app/ui/theme.css"; @source ../../../packages/ui/src` (quét cả package UI); chỉ có CSS tuỳ chỉnh cho `body`. Token `@theme` (packages/ui/src/theme.css): `background #fffdf9`, `foreground`, `card`, `muted #f3ede6`, `border #ded3c8`, `primary #b4532a`, `danger`, font `Nunito Sans`.
+- Màu chủ đạo theo quán: `ShopProfile.primaryColor` được `applyTheme` ghi vào `--color-primary` trên `document.documentElement` (lib/shop.tsx), nên mọi tiện ích `primary` đổi theo cấu hình quán.
+- Bố cục khách thuần Tailwind: header `sticky top-0 z-10`, nav `fixed inset-x-0 bottom-0 z-10`, khung nội dung `mx-auto max-w-2xl px-4`, thẻ là `Card`; nút `-`/`+` là `Button outline size="icon"` (`w-11`, `min-h-11`).
+- Thông báo: `Banner` (info/warning/error) trong luồng; hộp thoại là `Dialog` (`<dialog open>` không modal). Không có thư viện toast, không Radix, không portal cho hộp xác nhận khách. Thông báo giữa hai màn dùng `sessionStorage` (`lib/flash.ts`).
+- Tiền: `formatMoney` = `Intl.NumberFormat("en-US")` + " ₫" (số nguyên VND, ném `RangeError` nếu không nguyên).
+- Không i18n: nhãn tiếng Anh cứng trong TSX (team.md: chuỗi giao diện bằng tiếng Anh); `<html lang="en">`.
+
+## UI admin (intent `admin-page-layout`, quét trước)
+- Thanh công cụ admin dùng thuần Tailwind flex: `flex flex-wrap items-center gap-2` (`QueryTable`), `flex items-center gap-3` + `ml-auto` (hàng nút Add), tablist `inline-flex w-fit gap-1 rounded-lg bg-muted p-1`. `Tabs`/`TabPanel` viết tay theo WAI-ARIA.
+- `DataTableSearch` dùng `lucide-react` (`Search`, `X`); `w-full sm:max-w-sm`.
+- Biểu mẫu: `Card`, `Field` (label/hint/error), `Input`, `<select>` viết tay, `Banner`, `Button` (mặc định `type="button"`).
+- Không thư viện form, không react-query (`api()` + `useAsync`), không `components.json`.
+- Biome: 2 space, lineWidth 110, double quote, semicolons, `organizeImports`; cấm `dangerouslySetInnerHTML` (test `no-raw-html.test.ts`); web không import @app/server, @app/db, @app/core.
+- Kiểm thử UI: `renderToStaticMarkup` + `expect(html).toContain(...)`, khoá bằng `data-testid`; không test tương tác. Mục tiêu chạm tối thiểu `min-h-11` (NFR9.1).
+
+## Xác thực, hồ sơ và lưu trữ (lần quét trước, `profile-account-redesign`)
+- Băm mật khẩu: `Bun.password` argon2id. Token phiên: 32 byte ngẫu nhiên, chỉ lưu SHA-256; phiên 12 giờ trong `staff_session`; không JWT. Cookie `staff_session`/`guest_device`: HttpOnly, Secure, SameSite=Lax.
+- DB: SQLite qua drizzle; id ULID text, thời điểm ISO 8601 text, boolean integer 0/1. Migration 0000-0007; kế tiếp là 0008 (`bun run db:generate`, áp bằng `db:migrate` có backup `VACUUM INTO`).
+- Chưa có thư viện OAuth/OIDC/JWT/gửi email trong repo. `@google/adk` chỉ dùng cho AI.
+- Ảnh/avatar: `UPLOADS_DIR`, tên do server sinh.
+- Test: `bun test`, `test/setup.ts` đặt `ALLOWED_ORIGINS`, `SEED_STAFF_PASSWORD`, xoá khoá AI/Pixabay thật.
 
 ## Công cụ chạy / build / migrate
 - Chạy server: `bun --env-file=.env run apps/server/src/main.ts`; dev hot reload, build áp migration, `start` gốc.

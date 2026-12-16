@@ -86,5 +86,37 @@
     "scope": "express",
     "status": "complete",
     "request": "b37dbd6d"
+  },
+  {
+    "uuid": "01a25fa5-d5bf-7dce-a4e0-2c78c870ca08",
+    "slug": "user-management-permissi",
+    "dirName": "261210-user-management-permissi",
+    "scope": "express",
+    "status": "complete",
+    "request": "8e8c1d89"
+  },
+  {
+    "uuid": "01a27a60-084d-7b96-8e97-bc10351a2eca",
+    "slug": "profile-account-redesign",
+    "dirName": "261215-profile-account-redesign",
+    "scope": "express",
+    "status": "complete",
+    "request": "feda5da7"
+  },
+  {
+    "uuid": "01a27f7a-f395-761d-8d6a-6198bd12b18f",
+    "slug": "admin-page-layout",
+    "dirName": "261216-admin-page-layout",
+    "scope": "express",
+    "status": "complete",
+    "request": "c63b3c34"
+  },
+  {
+    "uuid": "01a27faf-32f0-757b-85c2-bd4f8212e2b5",
+    "slug": "customer-ui-polish",
+    "dirName": "261216-customer-ui-polish",
+    "scope": "express",
+    "status": "complete",
+    "request": "bf79b2fc"
   }
 ]

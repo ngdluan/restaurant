@@ -34,7 +34,7 @@ export function assertDemoDatabase(database: AppDatabase): void {
   if (accounts.length === 0)
     throw new LargeSeedError("this is not the demo database (no demo accounts; run `bun run seed` first)");
   const known = new Map(SEED_ACCOUNTS.map((a) => [a.username, a.displayName]));
-  const stranger = accounts.find((a) => known.get(a.username) !== a.displayName);
+  const stranger = accounts.find((a) => known.get(a.username ?? "") !== a.displayName);
   if (stranger)
     throw new LargeSeedError("this is not the demo database (it has an account the demo seed did not make)");
 }

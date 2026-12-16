@@ -1,0 +1,42 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1","FR1.2","FR1.3","FR1.4","FR1.5",
+    "FR2.1","FR2.2","FR2.3",
+    "FR3.1","FR3.2","FR3.3","FR3.4",
+    "FR4.1","FR4.2","FR4.3","FR4.4",
+    "FR5.1","FR5.2",
+    "FR6.1","FR6.2","FR6.3","FR6.4",
+    "NFR1","NFR2","NFR3","NFR4","NFR5","NFR6"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "packages/contracts/src/roles.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "packages/contracts/src/roles.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "packages/core/src/staff-access/permissions.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "apps/server/src/api/pipeline.ts" },
+    { "id": "FR1.5", "status": "OK", "target": "packages/core/test/user-permissions.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "apps/web/src/components/accounts-screen.tsx" },
+    { "id": "FR2.2", "status": "OK", "target": "apps/web/src/components/permissions-matrix-view.tsx" },
+    { "id": "FR2.3", "status": "OK", "target": "packages/db/test/user-migration.test.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "apps/web/src/components/profile-view.tsx" },
+    { "id": "FR3.2", "status": "OK", "target": "apps/server/test/user-management-routes.test.ts" },
+    { "id": "FR3.3", "status": "OK", "target": "packages/core/test/user-permissions.test.ts" },
+    { "id": "FR3.4", "status": "OK", "target": "packages/core/test/user-permissions.test.ts" },
+    { "id": "FR4.1", "status": "OK", "target": "packages/core/src/uploads/files.ts" },
+    { "id": "FR4.2", "status": "OK", "target": "packages/contracts/src/avatar.ts" },
+    { "id": "FR4.3", "status": "OK", "target": "packages/core/src/staff-access/avatar.ts" },
+    { "id": "FR4.4", "status": "OK", "target": "apps/server/test/user-management-routes.test.ts" },
+    { "id": "FR5.1", "status": "OK", "target": "apps/web/src/components/user-menu.tsx" },
+    { "id": "FR5.2", "status": "OK", "target": "packages/core/src/staff-access/index.ts" },
+    { "id": "FR6.1", "status": "OK", "target": "packages/db/src/schema/staff-access.ts" },
+    { "id": "FR6.2", "status": "OK", "target": "packages/db/src/schema/staff-access.ts" },
+    { "id": "FR6.3", "status": "OK", "target": "packages/db/src/schema/table-sessions.ts" },
+    { "id": "FR6.4", "status": "OK", "target": "packages/db/drizzle/0007_user_permissions.sql" },
+    { "id": "NFR1", "status": "OK", "target": "packages/core/src/staff-access/index.ts" },
+    { "id": "NFR2", "status": "OK", "target": "apps/server/test/user-management-routes.test.ts" },
+    { "id": "NFR3", "status": "OK", "target": "packages/core/src/uploads/files.ts" },
+    { "id": "NFR4", "status": "OK", "target": "packages/db/test/user-migration.test.ts" },
+    { "id": "NFR5", "status": "OK", "target": "packages/core/test/user-permissions.test.ts" },
+    { "id": "NFR6", "status": "OK", "target": "apps/web/src/components/user-menu.tsx" }
+  ]
+}

@@ -3,7 +3,7 @@ import type { AdminCategoryView, AdminDishView } from "@app/contracts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MenuAdminView } from "../src/components/menu-admin-view.tsx";
 import { OverflowMenu } from "../src/components/overflow-menu.tsx";
-import { TabPanel, Tabs } from "../src/components/tabs.tsx";
+import { TabList, TabPanel, Tabs } from "../src/components/tabs.tsx";
 import { draftFromSingle } from "../src/lib/image-draft.ts";
 
 const noop = () => {};
@@ -108,13 +108,37 @@ describe("FR7.1 menu admin tabs", () => {
           { value: "b", label: "B" },
         ]}
       >
-        <TabPanel value="a">one</TabPanel>
-        <TabPanel value="b">two</TabPanel>
+        <TabPanel value="a">
+          <TabList />
+        </TabPanel>
+        <TabPanel value="b">
+          <TabList />
+        </TabPanel>
       </Tabs>,
     );
     expect(html).toMatch(/id="x-tab-a"[^>]*tabindex="-1"/);
     expect(html).toMatch(/id="x-tab-b"[^>]*tabindex="0"/);
     expect(html).toMatch(/id="x-panel-a"[^>]*hidden=""/);
+  });
+
+  test("FR2.4 FR2.1 the tab list sits in the selected panel's toolbar row, before Add dish; one tablist only", () => {
+    const html = render();
+    expect(html.match(/role="tablist"/g)).toHaveLength(1);
+    const dishes = html.slice(html.indexOf('id="m4-panel-dishes"'));
+    const row = dishes.slice(dishes.indexOf('data-slot="toolbar"'));
+    expect(row.indexOf('role="tablist"')).toBeLessThan(row.indexOf('aria-label="Search dishes"'));
+    expect(row.indexOf('aria-label="Search dishes"')).toBeLessThan(row.indexOf('data-testid="m4-add-dish"'));
+  });
+
+  test("FR2.3 FR3.1 the Categories panel has a toolbar row with Add and no search; shell is max-w-6xl; testids kept", () => {
+    const html = render();
+    const cats = html.slice(html.indexOf('id="m4-panel-categories"'), html.indexOf('id="m4-panel-dishes"'));
+    expect(cats).toContain('data-slot="toolbar"');
+    expect(cats).toContain('data-testid="m4-add-category"');
+    expect(cats).not.toContain('aria-label="Search');
+    expect(html).toContain("max-w-6xl");
+    expect(html).toContain('data-testid="m4-tab-dishes"');
+    expect(html).toContain('data-testid="m4-tab-categories"');
   });
 
   test("the category form has description, image and an AI fill button; AI errors show", () => {

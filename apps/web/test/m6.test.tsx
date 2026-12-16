@@ -105,6 +105,22 @@ describe("U3 M6 ingredients (AC8.1.1-AC8.1.3)", () => {
     expect(create).toContain('data-testid="m6-cancel"');
   });
 
+  test("FR2.3 FR2.6 FR3.1 search then Add share one toolbar row; no separate Add row; shell is max-w-6xl", () => {
+    const html = render({ formOpen: false });
+    const row = html.slice(html.indexOf('data-slot="toolbar"'));
+    expect(row.indexOf('aria-label="Search ingredients"')).toBeLessThan(row.indexOf('data-testid="m6-add"'));
+    // the Add button is not alone in its own wrapper any more
+    expect(html).not.toMatch(/<div class="flex items-center gap-3"><button[^>]*m6-add/);
+    expect(html).toContain("max-w-6xl");
+    expect(html).not.toContain("max-w-4xl");
+  });
+
+  test("edge: an empty list still offers Add in the toolbar", () => {
+    const html = render({ ingredients: [], formOpen: false });
+    expect(html).toContain("No ingredients yet.");
+    expect(html).toContain('data-testid="m6-add"');
+  });
+
   test("NFR6.21 an ingredient name with markup is shown as text", () => {
     const html = render({
       ingredients: [ingredient({ name: "<script>alert(1)</script>", unit: "<i>g</i>" })],

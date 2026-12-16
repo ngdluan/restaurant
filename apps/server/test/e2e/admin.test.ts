@@ -62,6 +62,7 @@ describe("U2 e2e: staff and shop administration", () => {
     const made = await call("POST", "/api/admin/accounts", manager, {
       username: "e2e.waiter",
       displayName: "E2E Waiter",
+      email: "e2e.waiter@example.test",
       role: "Waiter",
       password: "e2e-password-01",
     });
@@ -108,9 +109,7 @@ describe("U2 e2e: staff and shop administration", () => {
     ]);
     expect(ended).toBe(true);
     expect((await call("GET", "/api/auth/me", waiter)).status).toBe(401);
-    expect(
-      fx.database.sqlite.query("SELECT status FROM staff_account WHERE username = 'e2e.waiter'").get(),
-    ).toEqual({
+    expect(fx.database.sqlite.query("SELECT status FROM user WHERE username = 'e2e.waiter'").get()).toEqual({
       status: "locked",
     });
   });

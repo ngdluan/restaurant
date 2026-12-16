@@ -8,6 +8,17 @@ export const ROLES = ["SuperAdmin", "Manager", "Waiter", "Kitchen"] as const;
 export type Role = (typeof ROLES)[number];
 export const RoleSchema = Type.Union(ROLES.map((r) => Type.Literal(r)));
 
+/**
+ * Every role a `user` row can have. `Customer` exists in the data model (FR6.1) but no customer flow is built:
+ * a customer cannot sign in, appears in no staff list and has no permissions. `Role` stays the four staff roles.
+ */
+export const USER_ROLES = [...ROLES, "Customer"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+/** Where an avatar came from (FR4.3): a file the user uploaded, or a photo from a sign-in provider (later). */
+export const AVATAR_SOURCES = ["uploaded", "provider"] as const;
+export type AvatarSource = (typeof AVATAR_SOURCES)[number];
+
 export const ITEM_STATUSES = ["New", "Cooking", "Ready", "Served", "Cancelled"] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 export const ItemStatusSchema = Type.Union(ITEM_STATUSES.map((s) => Type.Literal(s)));
@@ -272,13 +283,53 @@ export const MeSchema = Type.Object({
   displayName: Type.String(),
   role: RoleSchema,
   home: Type.Union(HOME_SCREENS.map((h) => Type.Literal(h))),
+  /** FR6.1 (profile redesign): the sign-in name, read-only on the Profile page. */
+  username: Type.String(),
+  /** FR6.1: the account email (null for accounts created before email became required). */
+  email: Nullable(Type.String()),
+  /** FR5.2: the avatar (null source and url when none; the web then draws the initials). */
+  avatarSource: Nullable(Type.Union(AVATAR_SOURCES.map((s) => Type.Literal(s)))),
+  avatarUrl: Nullable(Type.String()),
+  /** FR5.2: the permissions of the caller's role right now; the web only uses them to show or hide navigation. */
+  permissions: Type.Array(Type.String()),
 });
 export type Me = Static<typeof MeSchema>;
+
+/** FR1.3: the role x permission matrix, `matrix[role][permission]`. */
+export const PermissionMatrixSchema = Type.Record(Type.String(), Type.Record(Type.String(), Type.Boolean()));
+export type PermissionMatrixData = Static<typeof PermissionMatrixSchema>;
+
+/** GET and PUT /admin/permissions answer: the catalogue, the roles and the current matrix. */
+export const PermissionsViewSchema = Type.Object({
+  roles: Type.Array(RoleSchema),
+  permissions: Type.Array(Type.String()),
+  matrix: PermissionMatrixSchema,
+});
+export type PermissionsView = Static<typeof PermissionsViewSchema>;
+
+/** PUT /admin/permissions body: the full matrix of the four staff roles (the server checks the keys). */
+export const SetPermissionsBodySchema = Type.Object(
+  { matrix: PermissionMatrixSchema },
+  { additionalProperties: false },
+);
+export type SetPermissionsBody = Static<typeof SetPermissionsBodySchema>;
+
+/** FR3.2: PUT /me/password. The new password follows the same strength rule as creating an account. */
+export const ChangePasswordBodySchema = Type.Object(
+  {
+    currentPassword: Type.String({ minLength: 1, maxLength: 128 }),
+    newPassword: Type.String({ minLength: 8, maxLength: 128 }),
+  },
+  { additionalProperties: false },
+);
+export type ChangePasswordBody = Static<typeof ChangePasswordBodySchema>;
 
 export const StaffAccountViewSchema = Type.Object({
   staffAccountId: Type.String(),
   username: Type.String(),
   displayName: Type.String(),
+  /** FR6.2: shown in the accounts table (null for older accounts). */
+  email: Nullable(Type.String()),
   role: RoleSchema,
   status: Type.Union([Type.Literal("active"), Type.Literal("locked")]),
   isOwner: Type.Boolean(),
@@ -291,10 +342,28 @@ export type StaffAccountView = Static<typeof StaffAccountViewSchema>;
 /** BR11.9: the username is trimmed and lower-cased by the server first, then must match this. */
 export const USERNAME_PATTERN = "^[a-z0-9._]{3,40}$";
 
+/** FR2.2: email addresses are trimmed and lower-cased by the server first, then must match this and fit the limit. */
+export const EMAIL_PATTERN = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$";
+export const EMAIL_MAX_LENGTH = 254;
+
+/** Trim and lower-case an email the way the server stores it. */
+export function normalizeEmail(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+/** True when the (already normalised) email has a valid shape and length. */
+export function isValidEmail(email: string): boolean {
+  return email.length <= EMAIL_MAX_LENGTH && new RegExp(EMAIL_PATTERN).test(email);
+}
+
+const EmailFieldSchema = Type.String({ minLength: 1, maxLength: EMAIL_MAX_LENGTH });
+
+/** FR2.1: email is required for a new account; the admin sets the initial password at creation (FR4.2). */
 export const CreateAccountBodySchema = Type.Object(
   {
     username: Type.String({ minLength: 1, maxLength: 80 }),
     displayName: Type.String({ minLength: 1, maxLength: 80 }),
+    email: EmailFieldSchema,
     role: RoleSchema,
     password: Type.String({ minLength: 8, maxLength: 128 }),
   },
@@ -302,7 +371,7 @@ export const CreateAccountBodySchema = Type.Object(
 );
 export type CreateAccountBody = Static<typeof CreateAccountBodySchema>;
 
-/** BR11.10: exactly one of role, status, newPassword. */
+/** FR5: exactly one of role, status, or a profile edit (displayName and/or email). No password branch (FR4.2). */
 export const PatchAccountBodySchema = Type.Union([
   Type.Object({ role: RoleSchema }, { additionalProperties: false }),
   Type.Object(
@@ -310,11 +379,24 @@ export const PatchAccountBodySchema = Type.Union([
     { additionalProperties: false },
   ),
   Type.Object(
-    { newPassword: Type.String({ minLength: 8, maxLength: 128 }) },
-    { additionalProperties: false },
+    {
+      displayName: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })),
+      email: Type.Optional(EmailFieldSchema),
+    },
+    { additionalProperties: false, minProperties: 1 },
   ),
 ]);
 export type PatchAccountBody = Static<typeof PatchAccountBodySchema>;
+
+/** FR1.2: PUT /me/profile replaces both editable fields of the caller's own profile. */
+export const UpdateProfileBodySchema = Type.Object(
+  {
+    displayName: Type.String({ minLength: 1, maxLength: 80 }),
+    email: EmailFieldSchema,
+  },
+  { additionalProperties: false },
+);
+export type UpdateProfileBody = Static<typeof UpdateProfileBodySchema>;
 
 /** BR12.1: PUT replaces all four fields; an empty phone or address clears the value. */
 export const UpdateShopBodySchema = Type.Object(

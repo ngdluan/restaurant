@@ -42,6 +42,7 @@ describe("U3 migration 0002", () => {
       "0004_friendly_vermin",
       "0005_chubby_reaper",
       "0006_lively_lady_vermin",
+      "0007_user_permissions",
     ]);
     db.migrate();
     expect(await pendingMigrations(db)).toEqual([]);

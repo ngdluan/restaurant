@@ -1,9 +1,9 @@
 import {
   type Actor,
   AddCartLineBodySchema,
-  BoardAccessSchema,
   bodyLimitFor,
   CancelDecisionBodySchema,
+  ChangePasswordBodySchema,
   CheckoutBodySchema,
   CreateAccountBodySchema,
   CreateTableBodySchema,
@@ -18,13 +18,27 @@ import {
   PatchAccountBodySchema,
   PatchCartLineBodySchema,
   PatchTableBodySchema,
+  PERMISSIONS,
   PlaceOrderBodySchema,
   ROLES,
+  SetPermissionsBodySchema,
   STAFF_COOKIE,
   STAFF_SESSION_HOURS,
+  UpdateProfileBodySchema,
   UpdateShopBodySchema,
 } from "@app/contracts";
-import { floorPlan, hashPassword, menuCatalog, shopProfile } from "@app/core";
+import {
+  cleanupAvatar,
+  clearAvatar,
+  floorPlan,
+  hashPassword,
+  menuCatalog,
+  type PreparedAvatar,
+  type PreparedPasswordChange,
+  prepareAvatar,
+  setAvatar,
+  shopProfile,
+} from "@app/core";
 import { sha256 } from "@app/core/ids";
 import type { Tx } from "@app/db";
 import { joinBaseUrl } from "../config.ts";
@@ -219,6 +233,7 @@ export function buildRoutes(services: ApiServices): AnyRoute[] {
         const { account, info } = core.staffAdmin.createAccount(tx, actorOf(ctx), {
           username: ctx.body.username,
           displayName: ctx.body.displayName,
+          email: ctx.body.email,
           role: ctx.body.role,
           passwordHash,
         });
@@ -232,15 +247,13 @@ export function buildRoutes(services: ApiServices): AnyRoute[] {
       auth: "staff",
       body: PatchAccountBodySchema,
       idempotency: false,
-      prepare: (ctx) => hashPrepared("newPassword" in ctx.body ? ctx.body.newPassword : undefined),
+      // FR4.2: no password branch any more; nothing to hash before the transaction.
       write: (tx, ctx) => {
-        const { passwordHash } = ctx.prepared as { passwordHash: string | undefined };
         const { account, info } = core.staffAdmin.patchAccount(
           tx,
           actorOf(ctx),
           ctx.params.staffAccountId ?? "",
           ctx.body,
-          passwordHash,
         );
         return { status: 200, body: account, adminAction: info };
       },
@@ -600,30 +613,116 @@ export function buildRoutes(services: ApiServices): AnyRoute[] {
         if (actor.kind !== "staff") throw new DomainError("FORBIDDEN");
         return {
           status: 200,
-          body: { canOperate: read((db) => core.kitchen.getBoardAccess(db))[actor.role] },
+          body: { canOperate: read((db) => core.permissions.allows(db, actor.role, "kitchen.operate")) },
+        };
+      },
+    }),
+    // ---------- role x permission matrix (FR1.3); it replaced /admin/kitchen-access ----------
+    defineRoute({
+      method: "GET",
+      path: "/admin/permissions",
+      op: "GET /admin/permissions",
+      auth: "staff",
+      handle: () => ({ status: 200, body: read((db) => core.permissions.view(db)) }),
+    }),
+    defineRoute({
+      method: "PUT",
+      path: "/admin/permissions",
+      op: "PUT /admin/permissions",
+      auth: "staff",
+      body: SetPermissionsBodySchema,
+      idempotency: false,
+      write: (tx, ctx) => {
+        const before = core.permissions.matrix(tx.db);
+        const view = core.permissions.setMatrix(tx, actorOf(ctx), ctx.body.matrix);
+        const changed = ROLES.flatMap((role) =>
+          PERMISSIONS.filter((p) => before[role][p] !== view.matrix[role]?.[p]).map((p) => `${role}.${p}`),
+        );
+        return { status: 200, body: view, adminAction: { action: "permissions.update", fields: changed } };
+      },
+    }),
+
+    // ---------- profile: details, password and avatar of the caller (FR3, FR4) ----------
+    defineRoute({
+      method: "PUT",
+      path: "/me/profile",
+      op: "PUT /me/profile",
+      auth: "staff",
+      body: UpdateProfileBodySchema,
+      idempotency: false,
+      // Always the caller's own row: the actor comes from the session, there is no id in the path or body (NFR1).
+      write: (tx, ctx) => {
+        const { me, fields } = core.staffAccess.updateOwnProfile(tx, actorOf(ctx), ctx.body);
+        return {
+          status: 200,
+          body: me,
+          ...(fields.length > 0 ? { adminAction: { action: "me.profile-update", fields } } : {}),
         };
       },
     }),
     defineRoute({
-      method: "GET",
-      path: "/admin/kitchen-access",
-      op: "GET /admin/kitchen-access",
+      method: "PUT",
+      path: "/me/password",
+      op: "PUT /me/password",
       auth: "staff",
-      handle: () => ({ status: 200, body: read((db) => core.kitchen.getBoardAccess(db)) }),
+      body: ChangePasswordBodySchema,
+      // No Idempotency record: its request hash would hold the plaintext passwords (same reason as account create).
+      idempotency: false,
+      // argon2 runs here, before the transaction; the transaction only stores the hash and revokes other sessions.
+      prepare: (ctx) =>
+        core.staffAccess.prepareChangePassword(actorOf(ctx), ctx.body.currentPassword, ctx.body.newPassword),
+      write: (tx, ctx) => {
+        core.staffAccess.applyChangePassword(
+          tx,
+          actorOf(ctx),
+          ctx.prepared as PreparedPasswordChange,
+          ctx.staffToken,
+        );
+        return { status: 204, adminAction: { action: "me.password-change" } };
+      },
     }),
     defineRoute({
       method: "PUT",
-      path: "/admin/kitchen-access",
-      op: "PUT /admin/kitchen-access",
+      path: "/me/avatar",
+      op: "PUT /me/avatar",
       auth: "staff",
-      body: BoardAccessSchema,
+      bodyKind: "raw",
       idempotency: false,
+      prepare: async (ctx) => {
+        let bytes: Uint8Array<ArrayBuffer>;
+        try {
+          bytes = await readLimited(ctx.request, bodyLimitFor("PUT", "/me/avatar"));
+        } catch (error) {
+          throw isDomainError(error) && error.code === "PAYLOAD_TOO_LARGE"
+            ? tooLargeError("PUT /me/avatar")
+            : error;
+        }
+        return prepareAvatar(database.db, actorOf(ctx), bytes, config.uploadsDir);
+      },
+      cleanup: (prepared) => cleanupAvatar(prepared as PreparedAvatar),
       write: (tx, ctx) => {
-        const access = core.kitchen.setBoardAccess(tx, actorOf(ctx), ctx.body);
+        const actor = actorOf(ctx);
+        setAvatar(tx, services.clock, actor, ctx.prepared as PreparedAvatar);
         return {
           status: 200,
-          body: access,
-          adminAction: { action: "kitchen.access.update", fields: ROLES.filter((r) => !access[r]) },
+          body: core.staffAccess.me(actor as Actor & { kind: "staff" }, tx.db),
+          adminAction: { action: "me.avatar.put" },
+        };
+      },
+    }),
+    defineRoute({
+      method: "DELETE",
+      path: "/me/avatar",
+      op: "DELETE /me/avatar",
+      auth: "staff",
+      idempotency: false,
+      write: (tx, ctx) => {
+        const actor = actorOf(ctx);
+        const changed = clearAvatar(tx, services.clock, actor, config.uploadsDir);
+        return {
+          status: 200,
+          body: core.staffAccess.me(actor as Actor & { kind: "staff" }, tx.db),
+          ...(changed ? { adminAction: { action: "me.avatar.delete" } } : {}),
         };
       },
     }),

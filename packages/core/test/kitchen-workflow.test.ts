@@ -9,6 +9,7 @@ import {
   type OpenedSession,
   openWithGuest,
   placeOrder,
+  setBoardAccess,
 } from "./scenario.ts";
 
 let fx: CoreFixture;
@@ -102,14 +103,7 @@ describe("U1 KitchenWorkflow", () => {
     expect(board()).toHaveLength(1);
     const [item] = board()[0]?.items ?? [];
     if (!item) throw new Error("no item");
-    fx.database.writeTx((tx) =>
-      fx.core.kitchen.setBoardAccess(tx, fx.actors.owner, {
-        Waiter: true,
-        Kitchen: true,
-        Manager: false,
-        SuperAdmin: true,
-      }),
-    );
+    setBoardAccess(fx, { Waiter: true, Kitchen: true, Manager: false, SuperAdmin: true });
     expectDomainError(() => advance(fx, fx.actors.manager, item), "FORBIDDEN");
     expect(board()[0]?.items[0]?.status).toBe("New"); // nothing changed
   });

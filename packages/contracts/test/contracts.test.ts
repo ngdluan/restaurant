@@ -14,8 +14,10 @@ import {
   ERROR_MESSAGE,
   ERROR_STATUS,
   HARD_BODY_CAP,
+  isValidEmail,
   LOGO_BODY_BYTES,
   MAX_BODY_BYTES,
+  normalizeEmail,
   PatchAccountBodySchema,
   PatchCategoryBodySchema,
   PatchDishBodySchema,
@@ -25,6 +27,7 @@ import {
   TOO_LARGE_AS_FIELD,
   UPLOAD_EXTENSIONS,
   UPLOAD_PREFIXES,
+  UpdateProfileBodySchema,
   UpdateShopBodySchema,
   USERNAME_PATTERN,
   X_ROLES,
@@ -53,19 +56,52 @@ describe("U2 contracts", () => {
     expect(PUBLIC_OPERATIONS).toContain("GET /uploads/{file}");
   });
 
-  test("BR11.10 PatchAccountBody accepts exactly one of role, status, newPassword", () => {
+  test("FR4.2 FR5 PatchAccountBody accepts role, status or a profile edit, and no longer a password", () => {
     const ok = (v: unknown) => Value.Check(PatchAccountBodySchema, v);
     expect(ok({ role: "Waiter" })).toBe(true);
     expect(ok({ status: "locked" })).toBe(true);
-    expect(ok({ newPassword: "long-enough-1" })).toBe(true);
+    expect(ok({ displayName: "New Name" })).toBe(true);
+    expect(ok({ email: "a@example.test" })).toBe(true);
+    expect(ok({ displayName: "New Name", email: "a@example.test" })).toBe(true);
     expect(ok({})).toBe(false);
     expect(ok({ role: "Waiter", status: "locked" })).toBe(false);
     expect(ok({ role: "Admin" })).toBe(false);
-    expect(ok({ newPassword: "short" })).toBe(false);
+    expect(ok({ newPassword: "long-enough-1" })).toBe(false);
+    expect(ok({ displayName: "X", newPassword: "long-enough-1" })).toBe(false);
+  });
+
+  test("FR1.2 FR2 NFR2 profile and create bodies require an email; email helpers normalise and validate", () => {
+    expect(Value.Check(UpdateProfileBodySchema, { displayName: "A", email: "a@example.test" })).toBe(true);
+    expect(Value.Check(UpdateProfileBodySchema, { displayName: "A" })).toBe(false);
+    expect(
+      Value.Check(UpdateProfileBodySchema, { displayName: "A", email: "a@example.test", role: "M" }),
+    ).toBe(false);
+    expect([...X_ROLES["PUT /me/profile"]]).toEqual(["SA", "M", "W", "K"]);
+    const create = {
+      username: "alice",
+      displayName: "Alice",
+      email: "alice@example.test",
+      role: "Waiter",
+      password: "12345678",
+    };
+    expect(Value.Check(CreateAccountBodySchema, create)).toBe(true);
+    expect(Value.Check(CreateAccountBodySchema, { ...create, email: undefined })).toBe(false);
+    expect(normalizeEmail("  Alice@Example.TEST ")).toBe("alice@example.test");
+    expect(isValidEmail("alice@example.test")).toBe(true);
+    expect(isValidEmail("not-an-email")).toBe(false);
+    expect(isValidEmail(`${"a".repeat(250)}@x.co`)).toBe(false);
+    expect(ERROR_STATUS.EMAIL_TAKEN).toBe(409);
+    expect(ERROR_STATUS.INVALID_EMAIL).toBe(400);
   });
 
   test("BR11.9 BR12.1 BR13.1 body schemas bound the shapes and the sizes", () => {
-    const create = { username: "Alice", displayName: "Alice", role: "Waiter", password: "12345678" };
+    const create = {
+      username: "Alice",
+      displayName: "Alice",
+      email: "alice@example.test",
+      role: "Waiter",
+      password: "12345678",
+    };
     expect(Value.Check(CreateAccountBodySchema, create)).toBe(true);
     expect(Value.Check(CreateAccountBodySchema, { ...create, password: "1234567" })).toBe(false);
     expect(Value.Check(CreateAccountBodySchema, { ...create, extra: 1 })).toBe(false);
@@ -100,6 +136,7 @@ describe("U2 contracts", () => {
         "POST /admin/dishes/{dishId}/images",
         "PUT /admin/categories/{categoryId}/image",
         "PUT /admin/ingredients/{ingredientId}/image",
+        "PUT /me/avatar",
       ].sort(),
     );
     expect(LOGO_BODY_BYTES).toBe(2 * 1024 * 1024 + 64 * 1024);
@@ -108,7 +145,14 @@ describe("U2 contracts", () => {
 
   test("NFR6.15 upload prefixes and error codes added by U2", () => {
     // The dish-edit redesign adds the category and ingredient prefixes.
-    expect(UPLOAD_PREFIXES).toEqual({ logo: "logo-", dish: "dish-", category: "cat-", ingredient: "ing-" });
+    // The user-management work adds the avatar prefix.
+    expect(UPLOAD_PREFIXES).toEqual({
+      logo: "logo-",
+      dish: "dish-",
+      category: "cat-",
+      ingredient: "ing-",
+      avatar: "avatar-",
+    });
     expect(ERROR_CODES).toContain("TABLE_NAME_TAKEN");
     expect(ERROR_STATUS.TABLE_NAME_TAKEN).toBe(409);
     expect(ERROR_MESSAGE.USERNAME_TAKEN).toBe("This username is taken.");
@@ -173,6 +217,7 @@ describe("U3 contracts", () => {
         "POST /admin/dishes/{dishId}/images",
         "PUT /admin/categories/{categoryId}/image",
         "PUT /admin/ingredients/{ingredientId}/image",
+        "PUT /me/avatar",
       ].sort(),
     );
     expect(TOO_LARGE_AS_FIELD["PUT /admin/dishes/{dishId}/image"]?.field).toBe("image");

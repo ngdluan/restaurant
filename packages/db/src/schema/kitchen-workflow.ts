@@ -63,9 +63,5 @@ export const cancelRequest = sqliteTable(
   ],
 );
 
-// Per-role switch for operating the kitchen board (FR4.2). A missing row means allowed (default on).
-export const kitchenBoardAccess = sqliteTable("kitchen_board_access", {
-  role: text("role", { enum: ["Waiter", "Kitchen", "Manager", "SuperAdmin"] }).primaryKey(),
-  allowed: flag("allowed").notNull().default(true),
-  updatedAt: instant("updated_at").notNull(),
-});
+// The per-role kitchen board switch (table `kitchen_board_access`) moved into `role_permission` as the permission
+// `kitchen.operate` in migration 0007 (FR2.3); the old table no longer exists.

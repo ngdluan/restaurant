@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import type { BoardAccess } from "@app/contracts";
+import { type BoardAccess, ROLES } from "@app/contracts";
 import { schema } from "@app/db";
 import { eq } from "drizzle-orm";
 import { type CoreFixture, createCoreFixture } from "./fixtures.ts";
@@ -20,8 +20,14 @@ beforeEach(async () => {
 
 const ALL_ON: BoardAccess = { Waiter: true, Kitchen: true, Manager: true, SuperAdmin: true };
 
-const setAccess = (actor: CoreFixture["actors"]["manager"], access: BoardAccess) =>
-  fx.database.writeTx((tx) => fx.core.kitchen.setBoardAccess(tx, actor, access));
+/** The board switches are the permission `kitchen.operate` of the matrix; save them through the matrix. */
+const setAccess = (actor: CoreFixture["actors"]["manager"], access: BoardAccess): BoardAccess =>
+  fx.database.writeTx((tx) => {
+    const matrix = fx.core.permissions.matrix(tx.db);
+    for (const role of ROLES) matrix[role]["kitchen.operate"] = access[role];
+    fx.core.permissions.setMatrix(tx, actor, matrix);
+    return fx.core.kitchen.getBoardAccess(tx.db);
+  });
 
 describe("kitchen board access: repository", () => {
   test("FR4.2 with no rows every role is allowed", () => {
@@ -36,9 +42,9 @@ describe("kitchen board access: repository", () => {
       Manager: false,
       SuperAdmin: true,
     });
-    // A second save updates the same rows instead of adding new ones.
+    // A second save updates the same rows instead of adding new ones (4 roles x 9 permissions).
     setAccess(fx.actors.owner, ALL_ON);
-    expect(fx.database.db.select().from(schema.kitchenBoardAccess).all()).toHaveLength(4);
+    expect(fx.database.db.select().from(schema.rolePermission).all()).toHaveLength(36);
     expect(fx.core.kitchen.getBoardAccess(fx.database.db)).toEqual(ALL_ON);
   });
 

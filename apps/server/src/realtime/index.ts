@@ -55,7 +55,7 @@ interface AccessRow {
   revokedAt: string | null;
   accountId: string;
   status: "active" | "locked";
-  role: Role;
+  role: Role | "Customer";
   displayName: string;
 }
 
@@ -202,6 +202,8 @@ export class Realtime {
     if (row.status !== "active") return "locked";
     if (row.revokedAt || this.deps.clock.now().getTime() >= new Date(row.expiresAt).getTime())
       return "session-ended";
+    // A customer row has no staff channels at all.
+    if (row.role === "Customer") return "role-changed";
     // The role is read fresh: the channels must still be open to it (same table as when they were opened).
     const fresh: Actor = { kind: "staff", id: row.accountId, role: row.role, displayName: row.displayName };
     if (!sub.channels.every((c) => this.deps.core.tableSessions.canSubscribe(fresh, c)))

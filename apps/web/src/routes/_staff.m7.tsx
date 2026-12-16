@@ -25,6 +25,7 @@ function TablesAdminScreen() {
   const [banner, setBanner] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
 
   function fail(e: unknown) {
     setErrors(fieldErrors(e));
@@ -58,6 +59,7 @@ function TablesAdminScreen() {
     if (ok) {
       setForm(BLANK_TABLE);
       setEditing(null);
+      setFormOpen(false);
     }
   }
 
@@ -85,14 +87,23 @@ function TablesAdminScreen() {
       banner={banner ?? (tables.error ? errorText(tables.error) : null)}
       notice={notice}
       busy={busy}
+      formOpen={formOpen}
+      onAdd={() => {
+        setEditing(null);
+        setForm(BLANK_TABLE);
+        setErrors({});
+        setFormOpen(true);
+      }}
       onForm={setForm}
       onSubmit={submit}
       onEdit={(t) => {
+        setFormOpen(true);
         setEditing(t.tableId);
         setForm({ name: t.name, seats: t.seats === null ? "" : String(t.seats), area: t.area ?? "" });
         setErrors({});
       }}
       onCancel={() => {
+        setFormOpen(false);
         setEditing(null);
         setForm(BLANK_TABLE);
         setErrors({});

@@ -7,7 +7,7 @@ import type {
   AdminTableView,
   AiFillCategoryResponse,
   AvailabilityBody,
-  BoardAccess,
+  ChangePasswordBody,
   CreateAccountBody,
   CreateCategoryBody,
   CreateDishBody,
@@ -15,14 +15,18 @@ import type {
   CreateTableBody,
   DeleteDishResult,
   DeleteTableResult,
+  Me,
   PatchAccountBody,
   PatchCategoryBody,
   PatchDishBody,
   PatchIngredientBody,
   PatchTableBody,
+  PermissionMatrixData,
+  PermissionsView,
   PixabaySearchResult,
   ShopProfile,
   StaffAccountView,
+  UpdateProfileBody,
   UpdateShopBody,
 } from "@app/contracts";
 import {
@@ -50,9 +54,17 @@ export const adminApi = {
   },
   clearLogo: () => api<ShopProfile>("DELETE", "/admin/shop/logo", { key: null }),
 
-  getKitchenAccess: () => api<BoardAccess>("GET", "/admin/kitchen-access"),
-  setKitchenAccess: (body: BoardAccess) =>
-    api<BoardAccess>("PUT", "/admin/kitchen-access", { body, key: null }),
+  /** The role x permission matrix (it replaced the kitchen access table). */
+  getPermissions: () => api<PermissionsView>("GET", "/admin/permissions"),
+  setPermissions: (matrix: PermissionMatrixData) =>
+    api<PermissionsView>("PUT", "/admin/permissions", { body: { matrix }, key: null }),
+
+  // ---- Profile: the caller's own details, password and avatar ----
+  updateProfile: (body: UpdateProfileBody) => api<Me>("PUT", "/me/profile", { body, key: null }),
+  changePassword: (body: ChangePasswordBody) => api<void>("PUT", "/me/password", { body, key: null }),
+  /** The picture goes as raw bytes; the server reads the type from the content. */
+  setAvatar: (file: Blob) => api<Me>("PUT", "/me/avatar", { raw: file, key: null }),
+  clearAvatar: () => api<Me>("DELETE", "/me/avatar", { key: null }),
 
   listTables: () => api<AdminTableView[]>("GET", "/admin/tables"),
   createTable: (body: CreateTableBody, key?: string) =>

@@ -4,6 +4,7 @@ import { nameKey, schema, tableNameKey } from "@app/db";
 import { and, eq } from "drizzle-orm";
 import { type Clock, systemClock } from "../clock.ts";
 import { createCore } from "../index.ts";
+import { isStaffRole } from "../staff-access/index.ts";
 import { SEED_DISHES, SEED_TABLES } from "./data.ts";
 
 export class SampleOrdersError extends Error {}
@@ -54,7 +55,8 @@ export function runSampleOrders(database: AppDatabase, clock: Clock = systemCloc
 
   const staff = (username: string): Actor => {
     const row = db.select().from(schema.staffAccount).where(eq(schema.staffAccount.username, username)).get();
-    if (!row) throw new SampleOrdersError(`Account ${username} not found; run "bun run seed" first`);
+    if (!row || !isStaffRole(row.role))
+      throw new SampleOrdersError(`Account ${username} not found; run "bun run seed" first`);
     return { kind: "staff", id: row.staffAccountId, role: row.role, displayName: row.displayName };
   };
   const manager = staff("manager");

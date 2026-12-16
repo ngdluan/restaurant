@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { STAFF_SESSION_HOURS } from "@app/contracts";
-import { hashPassword } from "@app/core";
 import { createHarness, type Harness, sseReader } from "./helpers.ts";
 
 let h: Harness;
@@ -24,12 +23,8 @@ const closedLogs = () =>
     .map((l) => JSON.parse(l) as Record<string, unknown>)
     .filter((l) => l.msg === "realtime.channel-closed");
 
-const patch = (
-  id: string,
-  change: Parameters<typeof h.services.core.staffAdmin.patchAccount>[3],
-  hash?: string,
-) =>
-  h.fx.database.writeTx((tx) => h.services.core.staffAdmin.patchAccount(tx, ownerActor(), id, change, hash));
+const patch = (id: string, change: Parameters<typeof h.services.core.staffAdmin.patchAccount>[3]) =>
+  h.fx.database.writeTx((tx) => h.services.core.staffAdmin.patchAccount(tx, ownerActor(), id, change));
 
 function ownerActor() {
   const a = h.fx.accounts.owner;
@@ -70,22 +65,18 @@ describe("U2 realtime revocation (NFR5.2, NFR6.13)", () => {
     expect(h.services.realtime.connections).toBe(2); // the Waiter-on-kitchen stream and the Manager stream
   });
 
-  test("BR11.6 a password reset ends the session, so the stream closes as session-ended or locked-out", async () => {
+  test("FR5 an administrator's name or email edit keeps the session and the stream open", async () => {
     const waiter = await open(await h.login("waiter"), "staff");
-    patch(
-      h.fx.accounts.waiter.id,
-      { newPassword: "another-secret-9" },
-      await hashPassword("another-secret-9"),
-    );
+    patch(h.fx.accounts.waiter.id, { displayName: "Waiter Renamed", email: "renamed@example.test" });
     await waiter.drain();
-    expect(waiter.closed).toBe(true);
-    expect(closedLogs().map((l) => l.reason)).toEqual(["session-ended"]);
+    expect(waiter.closed).toBe(false);
+    expect(closedLogs()).toEqual([]);
   });
 
   test("NFR5.2 the heartbeat is the backstop: a change whose event was missed still closes the stream", async () => {
     const reader = await open(await h.login("waiter"), "staff");
     // Bypass the block, as if the event had been lost: no AccountAccessChanged is published.
-    h.fx.database.sqlite.run("UPDATE staff_account SET status = 'locked' WHERE username = 'waiter'");
+    h.fx.database.sqlite.run("UPDATE user SET status = 'locked' WHERE username = 'waiter'");
     expect(h.services.realtime.connections).toBe(1);
     h.timers[0]?.fn();
     await reader.drain();

@@ -1,4 +1,4 @@
-// StaffAccess administration (U2, screen A1): list, create, and change role / lock / reset password.
+// StaffAccess administration (U2, screen A1): list, create, and change role / lock / display name / email (FR2, FR5).
 // Every check reads the target row INSIDE the write transaction (BR11.10), and all authority rules live in the
 // pure function `canManage` so one data table can test every operator x target x change combination.
 import {
@@ -10,11 +10,14 @@ import {
   USERNAME_PATTERN,
 } from "@app/contracts";
 import type { Db, Tx } from "@app/db";
-import { staffAccount, staffSession } from "@app/db/schema/staff-access";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { user } from "@app/db/schema/staff-access";
+import { asc, eq, inArray } from "drizzle-orm";
 import { type Clock, iso } from "../clock.ts";
 import { emit } from "../context.ts";
 import { ulid } from "../ids.ts";
+import { resolveDisplayName, resolveEmail } from "./email.ts";
+import { isStaffRole } from "./index.ts";
+import { revokeSessions } from "./sessions.ts";
 
 export type StaffActor = Extract<Actor, { kind: "staff" }>;
 
@@ -28,7 +31,7 @@ export type Change =
   | { kind: "create"; role: Role }
   | { kind: "role"; role: Role }
   | { kind: "status"; status: "active" | "locked" }
-  | { kind: "password" };
+  | { kind: "profile" };
 
 export type Verdict = "allow" | "FORBIDDEN" | "NOT_FOUND";
 
@@ -61,7 +64,10 @@ export function canManage(
     // The owner is protected from every role change and every lock/unlock, even by the owner (BR11.3).
     if (target.isOwner) return "FORBIDDEN";
   }
-  if (target.id === operator.id) return "FORBIDDEN"; // nobody changes their own role, status or password (BR11.4)
+  // An administrator may correct the display name and email of anyone in view, the owner included (FR5.1);
+  // passwords are never changed by someone else (FR4.2), so there is no such change kind any more.
+  if (change.kind === "profile") return "allow";
+  if (target.id === operator.id) return "FORBIDDEN"; // nobody changes their own role or status (BR11.4)
   if (change.kind === "role") {
     if (!allowedRoles.includes(change.role)) return "FORBIDDEN"; // new role out of scope (and never SuperAdmin)
     if (target.role === "SuperAdmin") return "FORBIDDEN"; // a SuperAdmin keeps the role
@@ -78,14 +84,17 @@ export function assertCanManage(
   if (verdict !== "allow") throw new DomainError(verdict);
 }
 
-type AccountRow = typeof staffAccount.$inferSelect;
+type AccountRow = typeof user.$inferSelect;
+/** A user row of one of the four staff roles (a `Customer` row never reaches the staff screens). */
+type StaffRow = AccountRow & { role: Role };
 
 /** Only the allowed fields ever leave the block (NFR6.12): never the hash. */
-export function toAccountView(row: AccountRow): StaffAccountView {
+export function toAccountView(row: StaffRow): StaffAccountView {
   return {
     staffAccountId: row.staffAccountId,
-    username: row.username,
+    username: row.username ?? "",
     displayName: row.displayName,
+    email: row.email,
     role: row.role,
     status: row.status,
     isOwner: row.isOwner,
@@ -112,6 +121,7 @@ export function hashPassword(password: string): Promise<string> {
 export interface CreateAccountInput {
   username: string;
   displayName: string;
+  email: string;
   role: Role;
   passwordHash: string;
 }
@@ -131,10 +141,11 @@ export function createStaffAdmin(deps: { clock: Clock }) {
     if (roles.length === 0) throw new DomainError("FORBIDDEN");
     return db
       .select()
-      .from(staffAccount)
-      .where(inArray(staffAccount.role, [...roles]))
-      .orderBy(asc(staffAccount.username))
+      .from(user)
+      .where(inArray(user.role, [...roles]))
+      .orderBy(asc(user.username))
       .all()
+      .filter((row): row is StaffRow => isStaffRole(row.role))
       .map(toAccountView);
   }
 
@@ -153,53 +164,52 @@ export function createStaffAdmin(deps: { clock: Clock }) {
       fields.username = "Use 3-40 characters: a-z, 0-9, dot and underscore";
     if (displayName.length < 1 || displayName.length > 60) fields.displayName = "Enter 1-60 characters";
     if (Object.keys(fields).length > 0) throw new DomainError("VALIDATION_FAILED", { fields });
-    if (tx.db.select().from(staffAccount).where(eq(staffAccount.username, username)).get())
+    if (tx.db.select().from(user).where(eq(user.username, username)).get())
       throw new DomainError("USERNAME_TAKEN", { fields: { username: "This username is taken." } });
-    const row: AccountRow = {
+    const email = resolveEmail(tx, input.email);
+    const row: StaffRow = {
       staffAccountId: ulid(clock.now().getTime()),
       username,
       displayName,
       passwordHash: input.passwordHash,
+      email,
       role: input.role,
       status: "active",
       isOwner: false,
+      avatarSource: null,
+      avatarUrl: null,
       createdAt: iso(clock.now()),
+      updatedAt: null,
     };
-    tx.db.insert(staffAccount).values(row).run();
+    tx.db.insert(user).values(row).run();
     return {
       account: toAccountView(row),
       info: { action: "account.create", targetId: row.staffAccountId, role: row.role },
     };
   }
 
-  function revokeSessions(tx: Tx, staffAccountId: string): void {
-    tx.db
-      .update(staffSession)
-      .set({ revokedAt: iso(clock.now()) })
-      .where(and(eq(staffSession.staffAccountId, staffAccountId), isNull(staffSession.revokedAt)))
-      .run();
-  }
-
   /**
-   * PATCH /admin/accounts/{id}: exactly one of role, status, newPassword (BR11.10). `passwordHash` is the hash
-   * of `newPassword`, made before the transaction. Role changes need no session revocation (BR11.5: the role is
-   * read on every request); lock and password reset revoke every session in this transaction (BR11.6, BR11.7).
+   * PATCH /admin/accounts/{id}: exactly one of role, status, or a profile edit (displayName and/or email)
+   * (BR11.10, FR5). There is no password branch: an administrator never changes another person's password (FR4.2).
+   * Role changes need no session revocation (BR11.5: the role is read on every request); lock revokes every
+   * session in this transaction (BR11.6). A profile edit never logs a value, only the changed field names (NFR3).
    */
   function patchAccount(
     tx: Tx,
     actor: Actor,
     targetId: string,
     change: PatchAccountBody,
-    passwordHash?: string,
   ): { account: StaffAccountView; info: AdminActionInfo } {
     const operator = operatorOf(actor);
-    const target = tx.db.select().from(staffAccount).where(eq(staffAccount.staffAccountId, targetId)).get();
+    const found = tx.db.select().from(user).where(eq(user.staffAccountId, targetId)).get();
+    // A customer is not a staff account: it is as good as not found here.
+    const target = found && isStaffRole(found.role) ? { ...found, role: found.role } : undefined;
     const manage: Change =
       "role" in change
         ? { kind: "role", role: change.role }
         : "status" in change
           ? { kind: "status", status: change.status }
-          : { kind: "password" };
+          : { kind: "profile" };
     assertCanManage(
       operator,
       target ? { id: target.staffAccountId, role: target.role, isOwner: target.isOwner } : null,
@@ -209,36 +219,38 @@ export function createStaffAdmin(deps: { clock: Clock }) {
 
     let info: AdminActionInfo;
     if ("role" in change) {
-      tx.db
-        .update(staffAccount)
-        .set({ role: change.role })
-        .where(eq(staffAccount.staffAccountId, targetId))
-        .run();
+      tx.db.update(user).set({ role: change.role }).where(eq(user.staffAccountId, targetId)).run();
       info = { action: "account.role-change", targetId, before: target.role, after: change.role };
       emit(tx, "AccountAccessChanged", [], { staffAccountId: targetId });
     } else if ("status" in change) {
-      tx.db
-        .update(staffAccount)
-        .set({ status: change.status })
-        .where(eq(staffAccount.staffAccountId, targetId))
-        .run();
+      tx.db.update(user).set({ status: change.status }).where(eq(user.staffAccountId, targetId)).run();
       if (change.status === "locked") {
-        revokeSessions(tx, targetId);
+        revokeSessions(tx, clock, targetId);
         emit(tx, "AccountAccessChanged", [], { staffAccountId: targetId });
         info = { action: "account.lock", targetId };
       } else {
         info = { action: "account.unlock", targetId };
       }
     } else {
-      if (!passwordHash) throw new Error("patchAccount: newPassword needs its hash");
-      tx.db.update(staffAccount).set({ passwordHash }).where(eq(staffAccount.staffAccountId, targetId)).run();
-      revokeSessions(tx, targetId);
+      const set: { displayName?: string; email?: string; updatedAt: string } = {
+        updatedAt: iso(clock.now()),
+      };
+      const fields: string[] = [];
+      if (change.displayName !== undefined) {
+        set.displayName = resolveDisplayName(change.displayName);
+        fields.push("displayName");
+      }
+      if (change.email !== undefined) {
+        set.email = resolveEmail(tx, change.email, targetId);
+        fields.push("email");
+      }
+      tx.db.update(user).set(set).where(eq(user.staffAccountId, targetId)).run();
       emit(tx, "AccountAccessChanged", [], { staffAccountId: targetId });
-      info = { action: "account.password-reset", targetId };
+      info = { action: "account.profile-updated", targetId, fields };
     }
-    const updated = tx.db.select().from(staffAccount).where(eq(staffAccount.staffAccountId, targetId)).get();
-    if (!updated) throw new DomainError("NOT_FOUND");
-    return { account: toAccountView(updated), info };
+    const updated = tx.db.select().from(user).where(eq(user.staffAccountId, targetId)).get();
+    if (!updated || !isStaffRole(updated.role)) throw new DomainError("NOT_FOUND");
+    return { account: toAccountView({ ...updated, role: updated.role }), info };
   }
 
   return { listAccounts, createAccount, patchAccount };

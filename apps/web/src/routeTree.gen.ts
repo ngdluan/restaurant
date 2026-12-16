@@ -26,6 +26,7 @@ import { Route as StaffM6RouteImport } from './routes/_staff.m6'
 import { Route as StaffM7RouteImport } from './routes/_staff.m7'
 import { Route as StaffM8RouteImport } from './routes/_staff.m8'
 import { Route as StaffM9RouteImport } from './routes/_staff.m9'
+import { Route as StaffProfileRouteImport } from './routes/_staff.profile'
 import { Route as StaffW1RouteImport } from './routes/_staff.w1'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as GuestC2DishIdRouteImport } from './routes/_guest.c2.$dishId'
@@ -116,6 +117,11 @@ const StaffM9Route = StaffM9RouteImport.update({
   path: '/m9',
   getParentRoute: () => StaffRoute,
 } as any)
+const StaffProfileRoute = StaffProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => StaffRoute,
+} as any)
 const StaffW1Route = StaffW1RouteImport.update({
   id: '/w1',
   path: '/w1',
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/m7': typeof StaffM7Route
   '/m8': typeof StaffM8Route
   '/m9': typeof StaffM9Route
+  '/profile': typeof StaffProfileRoute
   '/w1': typeof StaffW1Route
   '/join/$code': typeof JoinCodeRoute
   '/c2/$dishId': typeof GuestC2DishIdRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/m7': typeof StaffM7Route
   '/m8': typeof StaffM8Route
   '/m9': typeof StaffM9Route
+  '/profile': typeof StaffProfileRoute
   '/w1': typeof StaffW1Route
   '/join/$code': typeof JoinCodeRoute
   '/c2/$dishId': typeof GuestC2DishIdRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/_staff/m7': typeof StaffM7Route
   '/_staff/m8': typeof StaffM8Route
   '/_staff/m9': typeof StaffM9Route
+  '/_staff/profile': typeof StaffProfileRoute
   '/_staff/w1': typeof StaffW1Route
   '/join/$code': typeof JoinCodeRoute
   '/_guest/c2/$dishId': typeof GuestC2DishIdRoute
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/m7'
     | '/m8'
     | '/m9'
+    | '/profile'
     | '/w1'
     | '/join/$code'
     | '/c2/$dishId'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/m7'
     | '/m8'
     | '/m9'
+    | '/profile'
     | '/w1'
     | '/join/$code'
     | '/c2/$dishId'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/_staff/m7'
     | '/_staff/m8'
     | '/_staff/m9'
+    | '/_staff/profile'
     | '/_staff/w1'
     | '/join/$code'
     | '/_guest/c2/$dishId'
@@ -422,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffM9RouteImport
       parentRoute: typeof StaffRoute
     }
+    '/_staff/profile': {
+      id: '/_staff/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof StaffProfileRouteImport
+      parentRoute: typeof StaffRoute
+    }
     '/_staff/w1': {
       id: '/_staff/w1'
       path: '/w1'
@@ -495,6 +514,7 @@ interface StaffRouteChildren {
   StaffM7Route: typeof StaffM7Route
   StaffM8Route: typeof StaffM8Route
   StaffM9Route: typeof StaffM9Route
+  StaffProfileRoute: typeof StaffProfileRoute
   StaffW1Route: typeof StaffW1Route
   StaffM2SessionIdRoute: typeof StaffM2SessionIdRoute
   StaffM3SessionIdRoute: typeof StaffM3SessionIdRoute
@@ -511,6 +531,7 @@ const StaffRouteChildren: StaffRouteChildren = {
   StaffM7Route: StaffM7Route,
   StaffM8Route: StaffM8Route,
   StaffM9Route: StaffM9Route,
+  StaffProfileRoute: StaffProfileRoute,
   StaffW1Route: StaffW1Route,
   StaffM2SessionIdRoute: StaffM2SessionIdRoute,
   StaffM3SessionIdRoute: StaffM3SessionIdRoute,

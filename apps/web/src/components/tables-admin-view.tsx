@@ -42,12 +42,17 @@ export function TablesAdminView({
   banner,
   notice,
   busy,
+  formOpen,
+  onAdd,
   onForm,
   onSubmit,
   onEdit,
   onCancel,
   onDelete,
 }: {
+  /** The add / edit form is only in the page while this is true. */
+  formOpen: boolean;
+  onAdd: () => void;
   tables: AdminTableView[];
   form: TableForm;
   editing: string | null;
@@ -130,7 +135,7 @@ export function TablesAdminView({
   ];
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">Table setup</h1>
       {banner ? <Banner tone="error">{banner}</Banner> : null}
       {notice ? (
@@ -138,53 +143,60 @@ export function TablesAdminView({
           {notice}
         </Banner>
       ) : null}
-      <Card>
-        <form onSubmit={onSubmit} className="flex flex-col gap-3" data-testid="m7-form">
-          <h2 className="text-lg font-semibold">{editing ? "Edit table" : "Add table"}</h2>
-          <Field controlId="m7-name" label="Table name" error={errors.name}>
-            <Input
-              id="m7-name"
-              value={form.name}
-              maxLength={20}
-              onChange={(e) => onForm({ ...form, name: e.target.value })}
-              aria-describedby={errors.name ? "m7-name-error" : undefined}
-              data-testid="m7-name"
-              required
-            />
-          </Field>
-          <Field controlId="m7-seats" label="Seats" error={errors.seats}>
-            <Input
-              id="m7-seats"
-              inputMode="numeric"
-              value={form.seats}
-              onChange={(e) => onForm({ ...form, seats: e.target.value })}
-              aria-describedby={errors.seats ? "m7-seats-error" : undefined}
-              data-testid="m7-seats"
-            />
-          </Field>
-          <Field controlId="m7-area" label="Area" error={errors.area}>
-            <Input
-              id="m7-area"
-              value={form.area}
-              maxLength={40}
-              onChange={(e) => onForm({ ...form, area: e.target.value })}
-              aria-describedby={errors.area ? "m7-area-error" : undefined}
-              data-testid="m7-area"
-            />
-          </Field>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={busy} data-testid="m7-save">
-              {editing ? "Save table" : "Add table"}
-            </Button>
-            {editing ? (
+      {formOpen ? (
+        <Card>
+          <form onSubmit={onSubmit} className="flex flex-col gap-3" data-testid="m7-form">
+            <h2 className="text-lg font-semibold">{editing ? "Edit table" : "Add table"}</h2>
+            <Field controlId="m7-name" label="Table name" error={errors.name}>
+              <Input
+                id="m7-name"
+                value={form.name}
+                maxLength={20}
+                onChange={(e) => onForm({ ...form, name: e.target.value })}
+                aria-describedby={errors.name ? "m7-name-error" : undefined}
+                data-testid="m7-name"
+                required
+              />
+            </Field>
+            <Field controlId="m7-seats" label="Seats" error={errors.seats}>
+              <Input
+                id="m7-seats"
+                inputMode="numeric"
+                value={form.seats}
+                onChange={(e) => onForm({ ...form, seats: e.target.value })}
+                aria-describedby={errors.seats ? "m7-seats-error" : undefined}
+                data-testid="m7-seats"
+              />
+            </Field>
+            <Field controlId="m7-area" label="Area" error={errors.area}>
+              <Input
+                id="m7-area"
+                value={form.area}
+                maxLength={40}
+                onChange={(e) => onForm({ ...form, area: e.target.value })}
+                aria-describedby={errors.area ? "m7-area-error" : undefined}
+                data-testid="m7-area"
+              />
+            </Field>
+            <div className="flex gap-2">
+              <Button type="submit" disabled={busy} data-testid="m7-save">
+                {editing ? "Save table" : "Add table"}
+              </Button>
               <Button variant="outline" onClick={onCancel} data-testid="m7-cancel">
                 Cancel
               </Button>
-            ) : null}
-          </div>
-        </form>
-      </Card>
+            </div>
+          </form>
+        </Card>
+      ) : null}
       <QueryTable
+        toolbarExtra={
+          formOpen ? null : (
+            <Button className="ml-auto" onClick={onAdd} data-testid="m7-add">
+              Add table
+            </Button>
+          )
+        }
         data={tables}
         columns={columns}
         getRowId={(t) => t.tableId}

@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { index, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { id, instant } from "./columns.ts";
 import { diningTable } from "./floor-plan.ts";
-import { staffAccount } from "./staff-access.ts";
+import { user } from "./staff-access.ts";
 
 // TableSessions block (BR3.x).
 export const tableSession = sqliteTable(
@@ -20,7 +20,7 @@ export const tableSession = sqliteTable(
     openedAt: instant("opened_at").notNull(),
     openedBy: id("opened_by")
       .notNull()
-      .references(() => staffAccount.staffAccountId),
+      .references(() => user.staffAccountId),
     closedAt: instant("closed_at"),
   },
   (t) => [
@@ -41,6 +41,8 @@ export const guestDevice = sqliteTable(
     joinedAt: instant("joined_at").notNull(),
     lastSeenAt: instant("last_seen_at").notNull(),
     leftAt: instant("left_at"),
+    // A registered customer behind this device (FR6.3); null for the anonymous QR flow, which is unchanged.
+    userId: id("user_id").references(() => user.staffAccountId),
   },
   (t) => [
     uniqueIndex("guest_device_token_hash").on(t.deviceTokenHash),

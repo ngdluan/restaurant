@@ -50,6 +50,46 @@ export interface Harness {
   close(): void;
 }
 
+/** GET /admin/permissions as `cookie` (default: the owner must pass it), returns the current matrix. */
+export async function readMatrix(
+  h: Harness,
+  cookie: string,
+): Promise<Record<string, Record<string, boolean>>> {
+  const res = await h.call("GET", "/api/admin/permissions", { cookie });
+  if (res.status !== 200) throw new Error(`read permissions failed: ${res.status}`);
+  return ((await res.json()) as { matrix: Record<string, Record<string, boolean>> }).matrix;
+}
+
+/**
+ * Save the matrix as `cookie` after `edit` changed a copy of the current one (it replaced the old
+ * PUT /admin/kitchen-access); `reader` is a cookie allowed to read it. Returns the PUT response.
+ */
+export async function putPermissions(
+  h: Harness,
+  cookie: string,
+  reader: string,
+  edit: (matrix: Record<string, Record<string, boolean>>) => void,
+): Promise<Response> {
+  const matrix = await readMatrix(h, reader);
+  edit(matrix);
+  return h.call("PUT", "/api/admin/permissions", { cookie, body: { matrix } });
+}
+
+/** Switch `kitchen.operate` per staff role (the old four board switches). */
+export function putKitchenAccess(
+  h: Harness,
+  cookie: string,
+  reader: string,
+  access: Record<"Waiter" | "Kitchen" | "Manager" | "SuperAdmin", boolean>,
+): Promise<Response> {
+  return putPermissions(h, cookie, reader, (m) => {
+    for (const [role, on] of Object.entries(access)) {
+      const row = m[role];
+      if (row) row["kitchen.operate"] = on;
+    }
+  });
+}
+
 export interface ItemView {
   orderItemId: string;
   status: string;

@@ -1,6 +1,6 @@
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { id, instant, money } from "./columns.ts";
-import { staffAccount } from "./staff-access.ts";
+import { user } from "./staff-access.ts";
 import { tableSession } from "./table-sessions.ts";
 
 // Checkout block (BR8.x).
@@ -15,6 +15,6 @@ export const checkoutRecord = sqliteTable("checkout_record", {
   checkedOutAt: instant("checked_out_at").notNull(),
   checkedOutBy: id("checked_out_by")
     .notNull()
-    .references(() => staffAccount.staffAccountId),
+    .references(() => user.staffAccountId),
   itemDecisions: text("item_decisions", { mode: "json" }).$type<unknown[]>().notNull().default([]),
 });

@@ -45,9 +45,11 @@ describe("U5 contracts", () => {
     expect(policyAllows("Guest", op)).toBe(false);
   });
 
-  test("FR4.2 FR4.3 the board access routes: staff read their own switch, only SuperAdmin and Manager edit the table", () => {
+  test("FR4.2 FR4.3 FR2.2 staff read their own board switch; the old kitchen-access routes are gone, the matrix routes are SuperAdmin and Manager by default", () => {
     expect([...X_ROLES["GET /kitchen/access"]]).toEqual(["SA", "M", "W", "K"]);
-    for (const op of ["GET /admin/kitchen-access", "PUT /admin/kitchen-access"] as const) {
+    expect(Object.keys(X_ROLES)).not.toContain("GET /admin/kitchen-access");
+    expect(Object.keys(X_ROLES)).not.toContain("PUT /admin/kitchen-access");
+    for (const op of ["GET /admin/permissions", "PUT /admin/permissions"] as const) {
       expect([...X_ROLES[op]]).toEqual(["SA", "M"]);
       expect(policyAllows("Waiter", op)).toBe(false);
       expect(policyAllows("Kitchen", op)).toBe(false);

@@ -75,6 +75,7 @@ describe("U2 admin routes", () => {
     const body = {
       username: " Floor.One ",
       displayName: "Floor One",
+      email: "floor.one@example.test",
       role: "Waiter",
       password: "a-long-password",
     };
@@ -106,6 +107,7 @@ describe("U2 admin routes", () => {
         body: {
           username: "someone",
           displayName: "Some One",
+          email: "someone@example.test",
           role: "Waiter",
           password: "long-enough-1",
           ...over,
@@ -124,7 +126,13 @@ describe("U2 admin routes", () => {
   test("NFR4.5 resending POST /admin/accounts creates one account (409 on retry) and stores no idempotency record; a table POST replays", async () => {
     const manager = await h.login("manager");
     const key = crypto.randomUUID();
-    const body = { username: "once.only", displayName: "Once", role: "Kitchen", password: "long-enough-1" };
+    const body = {
+      username: "once.only",
+      displayName: "Once",
+      email: "once.only@example.test",
+      role: "Kitchen",
+      password: "long-enough-1",
+    };
     const first = await h.call("POST", "/api/admin/accounts", { cookie: manager, body, key });
     const again = await h.call("POST", "/api/admin/accounts", { cookie: manager, body, key });
     expect(first.status).toBe(201);
@@ -163,7 +171,7 @@ describe("U2 admin routes", () => {
     expect(await json(ok)).toMatchObject({ role: "Kitchen" });
   });
 
-  test("BR11.7 BR11.6 locking over HTTP ends the person's next request with 401; a password reset does too", async () => {
+  test("BR11.7 locking over HTTP ends the person's next request with 401; FR4.2 a password reset by an admin is 400 and ends nothing", async () => {
     const manager = await h.login("manager");
     const waiter = await h.login("waiter");
     expect((await h.call("GET", "/api/auth/me", { cookie: waiter })).status).toBe(200);
@@ -174,12 +182,13 @@ describe("U2 admin routes", () => {
     });
     expect((await h.call("GET", "/api/auth/me", { cookie: waiter })).status).toBe(401);
     const kitchen = await h.login("kitchen");
-    await h.call("PATCH", `/api/admin/accounts/${h.fx.accounts.kitchen.id}`, {
+    const reset = await h.call("PATCH", `/api/admin/accounts/${h.fx.accounts.kitchen.id}`, {
       cookie: manager,
       body: { newPassword: "fresh-password-1" },
       key: null,
     });
-    expect((await h.call("GET", "/api/auth/me", { cookie: kitchen })).status).toBe(401);
+    expect(reset.status).toBe(400);
+    expect((await h.call("GET", "/api/auth/me", { cookie: kitchen })).status).toBe(200);
   });
 
   test("AC1.2.1 AC1.2.2 PUT /admin/shop (JSON) replaces the fields; invalid fields are 400 per field and nothing is saved", async () => {

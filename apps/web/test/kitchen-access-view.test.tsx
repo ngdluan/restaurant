@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { PERMISSIONS } from "@app/contracts";
 import { renderToStaticMarkup } from "react-dom/server";
-import { KitchenAccessView } from "../src/components/kitchen-access-view.tsx";
+import { PermissionsMatrixView } from "../src/components/permissions-matrix-view.tsx";
 import { adminApi } from "../src/lib/admin.ts";
 import { ACCESS_REFRESH_MS } from "../src/lib/kitchen-access.ts";
+
+// The "Kitchen access" screen (M9) became the role x permission matrix; operating the kitchen board is the
+// permission `kitchen.operate`. This file keeps the kitchen-board switch checks and the refresh interval.
 
 const noop = () => {};
 const realFetch = globalThis.fetch;
@@ -10,81 +14,78 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-const ACCESS = { Waiter: true, Kitchen: true, Manager: false, SuperAdmin: true };
+const ROLES = ["SuperAdmin", "Manager", "Waiter", "Kitchen"];
+const MATRIX = Object.fromEntries(
+  ROLES.map((role) => [role, Object.fromEntries(PERMISSIONS.map((p) => [p, role !== "Kitchen"]))]),
+);
+// Manager may not operate the kitchen board; everyone else may.
+MATRIX.Manager = { ...MATRIX.Manager, "kitchen.operate": false };
 
-describe("M9 kitchen access (FR4)", () => {
-  test("FR4.2 the screen lists the four roles with a checkbox each, set from the saved switches", () => {
-    const html = renderToStaticMarkup(
-      <KitchenAccessView
-        access={ACCESS}
-        banner={null}
-        success={null}
-        busy={false}
-        onToggle={noop}
-        onSave={noop}
-      />,
-    );
-    for (const role of ["Waiter", "Kitchen", "Manager", "SuperAdmin"])
-      expect(html).toContain(`data-testid="m9-role-${role}"`);
-    // Manager is off: its checkbox is not checked, the others are.
-    expect(html.match(/checked=""/g)).toHaveLength(3);
-    expect(html).toMatch(/<input[^>]*data-testid="m9-role-Manager"/);
-    expect(html).not.toMatch(/checked=""[^>]*data-testid="m9-role-Manager"/);
-    expect(html).toContain('data-testid="m9-save"');
+const view = (over: Partial<Parameters<typeof PermissionsMatrixView>[0]> = {}) =>
+  renderToStaticMarkup(
+    <PermissionsMatrixView
+      roles={ROLES}
+      permissions={PERMISSIONS}
+      matrix={MATRIX}
+      banner={null}
+      success={null}
+      busy={false}
+      onToggle={noop}
+      onSave={noop}
+      {...over}
+    />,
+  );
+
+describe("M9 permissions matrix (FR1.3, FR2.2)", () => {
+  test("FR1.3 one checkbox per role and permission, set from the saved matrix; the kitchen board switch is kitchen.operate", () => {
+    const html = view();
+    for (const role of ROLES)
+      for (const permission of PERMISSIONS)
+        expect(html).toContain(`data-testid="perm-${role}-${permission}"`);
+    // Manager is off for kitchen.operate, the Waiter is on.
+    const manager = html.match(/<input[^>]*data-testid="perm-Manager-kitchen\.operate"[^>]*>/)?.[0] ?? "";
+    const waiter = html.match(/<input[^>]*data-testid="perm-Waiter-kitchen\.operate"[^>]*>/)?.[0] ?? "";
+    expect(manager).not.toBe("");
+    expect(manager).not.toContain("checked");
+    expect(waiter).toContain('checked=""');
+    expect(html).toContain('data-testid="perm-save"');
   });
 
-  test("FR4.2 while the switches load the form is not shown; a saved notice and an error banner show in place", () => {
-    const loading = renderToStaticMarkup(
-      <KitchenAccessView
-        access={null}
-        banner={null}
-        success={null}
-        busy={false}
-        onToggle={noop}
-        onSave={noop}
-      />,
-    );
+  test("FR1.5 SuperAdmin's user and permission management boxes are on and cannot be changed", () => {
+    const html = view();
+    for (const permission of ["users.manage", "permissions.manage"]) {
+      const tag =
+        html.match(new RegExp(`<input[^>]*data-testid="perm-SuperAdmin-${permission}"[^>]*>`))?.[0] ?? "";
+      expect(tag, permission).toContain("disabled");
+      expect(tag, permission).toContain('checked=""');
+    }
+    const free = html.match(/<input[^>]*data-testid="perm-SuperAdmin-menu\.manage"[^>]*>/)?.[0] ?? "";
+    expect(free).not.toContain("disabled");
+  });
+
+  test("while the matrix loads the form is not shown; a saved notice and an error banner show in place", () => {
+    const loading = view({ matrix: null });
     expect(loading).toContain("Loading...");
-    expect(loading).not.toContain("m9-form");
-    const saved = renderToStaticMarkup(
-      <KitchenAccessView
-        access={ACCESS}
-        banner={null}
-        success="Saved"
-        busy={false}
-        onToggle={noop}
-        onSave={noop}
-      />,
-    );
-    expect(saved).toContain('data-testid="m9-saved"');
-    const failed = renderToStaticMarkup(
-      <KitchenAccessView
-        access={ACCESS}
-        banner="Nope"
-        success={null}
-        busy={false}
-        onToggle={noop}
-        onSave={noop}
-      />,
-    );
-    expect(failed).toContain("Nope");
+    expect(loading).not.toContain("perm-form");
+    expect(view({ success: "Saved" })).toContain('data-testid="perm-saved"');
+    expect(view({ banner: "Nope" })).toContain("Nope");
   });
 
-  test("FR4.3 saving sends one PUT /api/admin/kitchen-access with the four switches and no Idempotency-Key", async () => {
+  test("FR1.3 saving sends one PUT /api/admin/permissions with the matrix and no Idempotency-Key", async () => {
     const seen: { url: string; init: RequestInit }[] = [];
     globalThis.fetch = (async (url: string, init: RequestInit) => {
       seen.push({ url, init });
-      return new Response(JSON.stringify(ACCESS), {
+      return new Response(JSON.stringify({ roles: ROLES, permissions: PERMISSIONS, matrix: MATRIX }), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
     }) as unknown as typeof fetch;
-    const saved = await adminApi.setKitchenAccess(ACCESS);
-    expect(saved).toEqual(ACCESS);
+    const saved = await adminApi.setPermissions(MATRIX);
+    expect(saved.matrix).toEqual(MATRIX);
     expect(seen).toHaveLength(1);
-    expect(seen[0]?.url).toBe("/api/admin/kitchen-access");
+    expect(seen[0]?.url).toBe("/api/admin/permissions");
     expect(seen[0]?.init.method).toBe("PUT");
-    expect(JSON.parse(String(seen[0]?.init.body))).toEqual(ACCESS);
+    expect(JSON.parse(String(seen[0]?.init.body))).toEqual({ matrix: MATRIX });
     const headers = (seen[0]?.init.headers ?? {}) as Record<string, string>;
     expect(headers["Idempotency-Key"]).toBeUndefined();
   });

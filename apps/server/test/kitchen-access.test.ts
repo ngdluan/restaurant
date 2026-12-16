@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { BoardAccess, ErrorEnvelope, OrderItemView } from "@app/contracts";
-import { createHarness, type Harness, orderOverHttp, parseSse, sseReader } from "./helpers.ts";
+import {
+  createHarness,
+  type Harness,
+  orderOverHttp,
+  parseSse,
+  putKitchenAccess,
+  readMatrix,
+  sseReader,
+} from "./helpers.ts";
 
 let h: Harness;
 let owner: string;
@@ -17,8 +25,10 @@ beforeEach(async () => {
 afterEach(() => h.close());
 
 const ALL_ON: BoardAccess = { Waiter: true, Kitchen: true, Manager: true, SuperAdmin: true };
-const put = (cookie: string | undefined, body: unknown) =>
-  h.call("PUT", "/api/admin/kitchen-access", { ...(cookie ? { cookie } : {}), body });
+/** The board switches are `kitchen.operate` in the matrix: save them through PUT /admin/permissions. */
+const put = (cookie: string, access: BoardAccess) => putKitchenAccess(h, cookie, owner, access);
+const putRaw = (cookie: string | undefined, body: unknown) =>
+  h.call("PUT", "/api/admin/permissions", { ...(cookie ? { cookie } : {}), body });
 const canOperate = async (cookie: string) =>
   ((await (await h.call("GET", "/api/kitchen/access", { cookie })).json()) as { canOperate: boolean })
     .canOperate;
@@ -30,22 +40,35 @@ describe("kitchen board access routes", () => {
     expect((await h.call("GET", "/api/kitchen/access")).status).toBe(401);
   });
 
-  test("FR4.3 GET and PUT /admin/kitchen-access are refused to Waiter and Kitchen (403) and to anonymous (401)", async () => {
+  test("FR2.2 FR4.3 the old /admin/kitchen-access routes are gone (404); the matrix routes are refused to Waiter and Kitchen (403) and to anonymous (401)", async () => {
+    expect((await h.call("GET", "/api/admin/kitchen-access", { cookie: manager })).status).toBe(404);
+    expect((await h.call("PUT", "/api/admin/kitchen-access", { cookie: manager, body: ALL_ON })).status).toBe(
+      404,
+    );
     for (const cookie of [waiter, kitchen]) {
       expect((await put(cookie, ALL_ON)).status).toBe(403);
-      expect((await h.call("GET", "/api/admin/kitchen-access", { cookie })).status).toBe(403);
+      expect((await h.call("GET", "/api/admin/permissions", { cookie })).status).toBe(403);
     }
-    expect((await put(undefined, ALL_ON)).status).toBe(401);
-    const read = await h.call("GET", "/api/admin/kitchen-access", { cookie: manager });
-    expect(await read.json()).toEqual(ALL_ON);
+    expect((await putRaw(undefined, { matrix: {} })).status).toBe(401);
+    const read = await h.call("GET", "/api/admin/permissions", { cookie: manager });
+    expect(read.status).toBe(200);
+    const view = (await read.json()) as { roles: string[]; matrix: Record<string, Record<string, boolean>> };
+    expect(view.roles).toEqual(["SuperAdmin", "Manager", "Waiter", "Kitchen"]);
+    expect(view.matrix.Waiter?.["kitchen.operate"]).toBe(true);
   });
 
-  test("FR4.3 the PUT body is validated: a missing role or an unknown field is 400", async () => {
-    const missing = await put(manager, { Waiter: false });
+  test("FR1.3 FR4.3 the PUT body is validated: a missing role, an unknown permission or a wrong type is 400", async () => {
+    const missing = await putRaw(manager, { matrix: { Waiter: { "kitchen.operate": false } } });
     expect(missing.status).toBe(400);
     expect(((await missing.json()) as ErrorEnvelope).code).toBe("VALIDATION_FAILED");
-    expect((await put(manager, { ...ALL_ON, Guest: true })).status).toBe(400);
-    expect((await put(manager, { ...ALL_ON, Waiter: "no" })).status).toBe(400);
+    const full = await readMatrix(h, owner);
+    const bad = structuredClone(full);
+    bad.Waiter = { ...(bad.Waiter ?? {}), "nope.nope": true };
+    expect((await putRaw(manager, { matrix: bad })).status).toBe(400);
+    expect((await putRaw(manager, { matrix: full, extra: 1 })).status).toBe(400);
+    expect((await putRaw(manager, { matrix: { ...full, Waiter: { "kitchen.operate": "no" } } })).status).toBe(
+      400,
+    );
     expect(await canOperate(waiter)).toBe(true); // nothing was saved
   });
 
@@ -68,7 +91,9 @@ describe("kitchen board access routes", () => {
 
     const saved = await put(manager, { ...ALL_ON, Waiter: false });
     expect(saved.status).toBe(200);
-    expect(await saved.json()).toEqual({ ...ALL_ON, Waiter: false });
+    const savedView = (await saved.json()) as { matrix: Record<string, Record<string, boolean>> };
+    expect(savedView.matrix.Waiter?.["kitchen.operate"]).toBe(false);
+    expect(savedView.matrix.Kitchen?.["kitchen.operate"]).toBe(true);
     expect(await canOperate(waiter)).toBe(false);
     expect(await canOperate(kitchen)).toBe(true);
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { ErrorEnvelope, OrderItemView } from "@app/contracts";
-import { createHarness, type Harness, orderOverHttp } from "./helpers.ts";
+import { createHarness, type Harness, orderOverHttp, putKitchenAccess } from "./helpers.ts";
 
 let h: Harness;
 let guest: string;
@@ -81,9 +81,11 @@ describe("U5 revert and remake routes", () => {
 
   test("NFR6.29 NFR3 the guest gets 403 and a role switched off gets 403 on revert and remake; nobody logged in gets 401", async () => {
     const item = await itemAt("Served");
-    const off = await h.call("PUT", "/api/admin/kitchen-access", {
-      cookie: owner,
-      body: { Waiter: true, Kitchen: true, Manager: false, SuperAdmin: false },
+    const off = await putKitchenAccess(h, owner, owner, {
+      Waiter: true,
+      Kitchen: true,
+      Manager: false,
+      SuperAdmin: false,
     });
     expect(off.status).toBe(200);
     for (const kind of ["revert", "remake"] as const) {
@@ -174,9 +176,11 @@ describe("U5 cancel decision route", () => {
   test("NFR6.30 NFR3 anonymous is 401, the guest and every role switched off are 403, and the request stays pending", async () => {
     const { cancelRequestId } = await requestCancel(await itemAt("Cooking"));
     expect((await decide(cancelRequestId, undefined)).status).toBe(401);
-    await h.call("PUT", "/api/admin/kitchen-access", {
-      cookie: owner,
-      body: { Waiter: false, Kitchen: true, Manager: false, SuperAdmin: false },
+    await putKitchenAccess(h, owner, owner, {
+      Waiter: false,
+      Kitchen: true,
+      Manager: false,
+      SuperAdmin: false,
     });
     for (const cookie of [waiter, manager, owner, guest])
       expect((await decide(cancelRequestId, cookie)).status).toBe(403);

@@ -10,6 +10,7 @@ import {
   type OpenedSession,
   openWithGuest,
   placeOrder,
+  setBoardAccess,
 } from "./scenario.ts";
 
 let fx: CoreFixture;
@@ -89,14 +90,7 @@ describe("U5 decideCancel", () => {
 
   test("BR24.1 FR4.6 only a staff role whose board switch is on decides: a guest and a switched-off role are FORBIDDEN even with the right id", () => {
     const made = request(itemAt("Cooking"));
-    fx.database.writeTx((tx) =>
-      fx.core.kitchen.setBoardAccess(tx, fx.actors.owner, {
-        Waiter: false,
-        Kitchen: true,
-        Manager: false,
-        SuperAdmin: true,
-      }),
-    );
+    setBoardAccess(fx, { Waiter: false, Kitchen: true, Manager: false, SuperAdmin: true });
     for (const actor of [fx.actors.waiter, fx.actors.manager, s.guest])
       expectDomainError(() => decide(actor, made.cancelRequestId, "approved"), "FORBIDDEN");
     expect(rows()[0]?.decision).toBeNull();

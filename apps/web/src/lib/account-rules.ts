@@ -14,11 +14,12 @@ export interface RowActions {
   changeRole: Role[];
   lock: boolean;
   unlock: boolean;
-  resetPassword: boolean;
+  /** FR5.1: fix another person's display name and email. Passwords are never changed by an admin (FR4.1). */
+  editProfile: boolean;
 }
 
 export function rowActions(viewer: { id: string; role: Role }, account: StaffAccountView): RowActions {
-  const none: RowActions = { changeRole: [], lock: false, unlock: false, resetPassword: false };
+  const none: RowActions = { changeRole: [], lock: false, unlock: false, editProfile: false };
   const roles = creatableRoles(viewer.role);
   if (roles.length === 0 || account.staffAccountId === viewer.id) return none;
   const protectedOwner = account.isOwner;
@@ -27,7 +28,7 @@ export function rowActions(viewer: { id: string; role: Role }, account: StaffAcc
       protectedOwner || account.role === "SuperAdmin" ? [] : roles.filter((r) => r !== account.role),
     lock: !protectedOwner && account.status === "active",
     unlock: !protectedOwner && account.status === "locked",
-    resetPassword: true,
+    editProfile: true,
   };
 }
 

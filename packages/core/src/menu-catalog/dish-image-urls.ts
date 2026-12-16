@@ -2,7 +2,7 @@ import { DISH_IMAGE_WIDTHS } from "@app/contracts";
 import { variantName } from "../uploads/index.ts";
 
 // Dish, category and ingredient images are all made the same way (WebP copies), so one set of helpers serves them.
-const RESIZED_NAME = /^(?:dish|cat|ing)-[0-9a-f]{32}\.webp$/;
+const RESIZED_NAME = /^(?:dish|cat|ing|avatar)-[0-9a-f]{32}\.webp$/;
 
 /** The public URL of the main (largest) image file. */
 export const dishImageUrl = (imagePath: string | null | undefined): string | null =>

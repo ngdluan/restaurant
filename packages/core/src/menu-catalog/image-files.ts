@@ -24,7 +24,7 @@ import {
 } from "../uploads/index.ts";
 
 /** The upload prefixes that hold resized, user-edited pictures (the logo has its own flow). */
-export type ImagePrefix = Extract<UploadPrefix, "dish" | "category" | "ingredient">;
+export type ImagePrefix = Extract<UploadPrefix, "dish" | "category" | "ingredient" | "avatar">;
 
 export const imageError = (message: string) =>
   new DomainError("VALIDATION_FAILED", { fields: { image: message } });

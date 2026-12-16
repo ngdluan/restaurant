@@ -21,20 +21,26 @@ afterEach(() => fx.database.close());
 
 const NEW_PASSWORD = "brand-new-secret-1";
 
-async function create(actor: CoreFixture["actors"]["manager"], role: Role, username = "new.user") {
+async function create(
+  actor: CoreFixture["actors"]["manager"],
+  role: Role,
+  username = "new.user",
+  email = `${username.trim().toLowerCase()}@example.test`,
+) {
   const passwordHash = await hashPassword(TEST_PASSWORD);
   return fx.database.writeTx((tx) =>
-    fx.core.staffAdmin.createAccount(tx, actor, { username, displayName: "New User", role, passwordHash }),
+    fx.core.staffAdmin.createAccount(tx, actor, {
+      username,
+      displayName: "New User",
+      email,
+      role,
+      passwordHash,
+    }),
   );
 }
 
-function patch(
-  actor: CoreFixture["actors"]["manager"],
-  targetId: string,
-  change: PatchAccountBody,
-  hash?: string,
-) {
-  return fx.database.writeTx((tx) => fx.core.staffAdmin.patchAccount(tx, actor, targetId, change, hash));
+function patch(actor: CoreFixture["actors"]["manager"], targetId: string, change: PatchAccountBody) {
+  return fx.database.writeTx((tx) => fx.core.staffAdmin.patchAccount(tx, actor, targetId, change));
 }
 
 const code = (fn: () => unknown): string => {
@@ -234,27 +240,27 @@ const MATRIX: { op: Op; target: ManageTarget | null; change: Change; expect: Ver
     expect: "NOT_FOUND",
     why: "Manager target out of view",
   },
-  // password reset
-  { op: "SA", target: T("Manager"), change: { kind: "password" }, expect: "allow", why: "SA resets Manager" },
+  // profile edit (display name and email, FR5)
+  { op: "SA", target: T("Manager"), change: { kind: "profile" }, expect: "allow", why: "SA edits Manager" },
   {
     op: "SA",
-    target: T("Waiter", { id: OPERATORS.SA.id }),
-    change: { kind: "password" },
-    expect: "FORBIDDEN",
-    why: "not oneself",
+    target: T("Waiter", { isOwner: true }),
+    change: { kind: "profile" },
+    expect: "allow",
+    why: "SA edits the owner's profile",
   },
-  { op: "M", target: T("Waiter"), change: { kind: "password" }, expect: "allow", why: "M resets Waiter" },
+  { op: "M", target: T("Waiter"), change: { kind: "profile" }, expect: "allow", why: "M edits Waiter" },
   {
     op: "M",
     target: T("Manager"),
-    change: { kind: "password" },
+    change: { kind: "profile" },
     expect: "NOT_FOUND",
     why: "Manager target out of view",
   },
   {
     op: "K",
     target: T("Waiter"),
-    change: { kind: "password" },
+    change: { kind: "profile" },
     expect: "FORBIDDEN",
     why: "Kitchen has no admin",
   },
@@ -279,7 +285,7 @@ describe("U2 StaffAccess administration", () => {
     const { account } = await create(fx.actors.manager, "Waiter", "  New.User ");
     expect(account).toMatchObject({ username: "new.user", role: "Waiter", status: "active", isOwner: false });
     expect(Object.keys(account).sort()).toEqual(
-      ["createdAt", "displayName", "isOwner", "role", "staffAccountId", "status", "username"].sort(),
+      ["createdAt", "displayName", "email", "isOwner", "role", "staffAccountId", "status", "username"].sort(),
     );
     const login = await fx.core.staffAccess.login("NEW.USER", TEST_PASSWORD);
     expect(login.me.role).toBe("Waiter");
@@ -346,19 +352,102 @@ describe("U2 StaffAccess administration", () => {
     expect((await fx.core.staffAccess.login("kitchen", TEST_PASSWORD)).me.role).toBe("Kitchen");
   });
 
-  test("BR11.6 AC1.5.5 a password reset replaces the hash and revokes every session", async () => {
+  test("FR4.2 an administrator cannot change another person's password: no kind, no stored hash change", async () => {
     const old = await fx.core.staffAccess.login("waiter", TEST_PASSWORD);
-    patch(
-      fx.actors.manager,
-      fx.accounts.waiter.id,
-      { newPassword: NEW_PASSWORD },
-      await hashPassword(NEW_PASSWORD),
-    );
-    expect(code(() => fx.core.staffAccess.authenticate(old.token))).toBe("UNAUTHENTICATED");
-    await expect(fx.core.staffAccess.login("waiter", TEST_PASSWORD)).rejects.toMatchObject({
+    // The password branch is gone from the contract; a forced attempt falls into the profile branch and
+    // changes nothing about the credentials.
+    patch(fx.actors.manager, fx.accounts.waiter.id, { displayName: "Renamed" });
+    expect(fx.core.staffAccess.authenticate(old.token).role).toBe("Waiter"); // session survives
+    expect((await fx.core.staffAccess.login("waiter", TEST_PASSWORD)).me.role).toBe("Waiter");
+    await expect(fx.core.staffAccess.login("waiter", NEW_PASSWORD)).rejects.toMatchObject({
       code: "WRONG_CREDENTIALS",
     });
-    expect((await fx.core.staffAccess.login("waiter", NEW_PASSWORD)).me.role).toBe("Waiter");
+  });
+
+  test("FR1.2 FR1.6 a user edits their own display name and email; a taken or invalid email is refused", async () => {
+    const waiter = fx.actors.waiter;
+    const ok = fx.database.writeTx((tx) =>
+      fx.core.staffAccess.updateOwnProfile(tx, waiter, {
+        displayName: " Waiter Two ",
+        email: " W2@Example.TEST ",
+      }),
+    );
+    expect(ok.me).toMatchObject({ displayName: "Waiter Two", email: "w2@example.test", username: "waiter" });
+    expect(ok.fields).toEqual(["displayName", "email"]);
+    // Keeping the same email is not a clash.
+    const again = fx.database.writeTx((tx) =>
+      fx.core.staffAccess.updateOwnProfile(tx, waiter, {
+        displayName: "Waiter Two",
+        email: "w2@example.test",
+      }),
+    );
+    expect(again.fields).toEqual([]);
+    // Another account's email is taken.
+    await create(fx.actors.manager, "Kitchen", "cook.one");
+    const clash = code(() =>
+      fx.database.writeTx((tx) =>
+        fx.core.staffAccess.updateOwnProfile(tx, waiter, {
+          displayName: "Waiter Two",
+          email: "cook.one@example.test",
+        }),
+      ),
+    );
+    expect(clash).toBe("EMAIL_TAKEN");
+    const bad = code(() =>
+      fx.database.writeTx((tx) =>
+        fx.core.staffAccess.updateOwnProfile(tx, waiter, { displayName: "Waiter Two", email: "nope" }),
+      ),
+    );
+    expect(bad).toBe("INVALID_EMAIL");
+    expect(fx.core.staffAccess.me(waiter as Extract<typeof waiter, { kind: "staff" }>).email).toBe(
+      "w2@example.test",
+    ); // refusals changed nothing
+  });
+
+  test("FR5.1 FR5.3 NFR3 an administrator edits another user's display name and email; the log carries no value", () => {
+    const { account, info } = patch(fx.actors.manager, fx.accounts.waiter.id, {
+      displayName: "Waiter Renamed",
+      email: "Renamed@Example.test",
+    });
+    expect(account).toMatchObject({ displayName: "Waiter Renamed", email: "renamed@example.test" });
+    expect(info).toEqual({
+      action: "account.profile-updated",
+      targetId: fx.accounts.waiter.id,
+      fields: ["displayName", "email"],
+    });
+    expect(JSON.stringify(info)).not.toMatch(/renamed@|Renamed/);
+    expect(
+      code(() => patch(fx.actors.manager, fx.accounts.kitchen.id, { email: "renamed@example.test" })),
+    ).toBe("EMAIL_TAKEN");
+    expect(code(() => patch(fx.actors.manager, fx.accounts.manager.id, { displayName: "X" }))).toBe(
+      "NOT_FOUND",
+    ); // out of the Manager's view
+    expect(code(() => patch(fx.actors.manager, fx.accounts.waiter.id, { displayName: "   " }))).toBe(
+      "VALIDATION_FAILED",
+    );
+  });
+
+  test("FR2.1 FR2.2 FR6.2 a new account stores a normalised email, requires a valid and unique one, and lists it", async () => {
+    const { account } = await create(fx.actors.manager, "Waiter", "mail.user", "  Mail.User@Example.TEST ");
+    expect(account.email).toBe("mail.user@example.test");
+    expect(
+      fx.core.staffAdmin
+        .listAccounts(fx.database.db, fx.actors.owner)
+        .find((a) => a.username === "mail.user"),
+    ).toMatchObject({ email: "mail.user@example.test" });
+    const dup = await create(fx.actors.manager, "Waiter", "mail.two", "MAIL.USER@example.test").catch(
+      (e: unknown) => e,
+    );
+    expect(dup).toMatchObject({ code: "EMAIL_TAKEN", status: 409 });
+    const bad = await create(fx.actors.manager, "Waiter", "mail.three", "not-an-email").catch(
+      (e: unknown) => e,
+    );
+    expect(bad).toMatchObject({ code: "INVALID_EMAIL", status: 400 });
+    expect(
+      fx.core.staffAdmin
+        .listAccounts(fx.database.db, fx.actors.owner)
+        .filter((a) => a.username?.startsWith("mail.")),
+    ).toHaveLength(1);
   });
 
   test("AC1.5.4 BR11.3 BR11.4 the owner cannot be changed or locked, nobody acts on themselves, a Manager cannot see a Manager", () => {

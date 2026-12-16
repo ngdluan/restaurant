@@ -1,4 +1,5 @@
 export * from "./actor.ts";
+export * from "./avatar.ts";
 export * from "./discount.ts";
 export * from "./errors.ts";
 export * from "./events.ts";
@@ -58,6 +59,8 @@ export const BODY_LIMITS: Record<string, number> = {
   "POST /admin/dishes/{dishId}/images": DISH_IMAGE_BODY_BYTES,
   "PUT /admin/categories/{categoryId}/image": DISH_IMAGE_BODY_BYTES,
   "PUT /admin/ingredients/{ingredientId}/image": DISH_IMAGE_BODY_BYTES,
+  // Profile avatar (NFR3): the same raw image body and limit as the other images.
+  "PUT /me/avatar": DISH_IMAGE_BODY_BYTES,
 };
 
 /**
@@ -70,6 +73,7 @@ export const TOO_LARGE_AS_FIELD: Record<string, { field: string; message: string
   "POST /admin/dishes/{dishId}/images": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
   "PUT /admin/categories/{categoryId}/image": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
   "PUT /admin/ingredients/{ingredientId}/image": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
+  "PUT /me/avatar": { field: "image", message: DISH_IMAGE_SIZE_MESSAGE },
 };
 
 export function bodyLimitFor(method: string, template: string): number {
@@ -83,6 +87,8 @@ export const UPLOAD_PREFIXES = {
   /** Dish-edit redesign (NFR2): category and ingredient images, made like dish images. */
   category: "cat-",
   ingredient: "ing-",
+  /** Profile pictures of users (FR4.1), made like dish images. */
+  avatar: "avatar-",
 } as const;
 /** File extensions the server writes and serves per prefix: a dish image is never an SVG (BR15.4, NFR6.18). */
 export const UPLOAD_EXTENSIONS = {
@@ -90,5 +96,6 @@ export const UPLOAD_EXTENSIONS = {
   dish: ["png", "jpg", "webp"],
   category: ["png", "jpg", "webp"],
   ingredient: ["png", "jpg", "webp"],
+  avatar: ["png", "jpg", "webp"],
 } as const satisfies Record<keyof typeof UPLOAD_PREFIXES, readonly string[]>;
 export const PAYMENT_METHOD = "Cash at counter" as const;

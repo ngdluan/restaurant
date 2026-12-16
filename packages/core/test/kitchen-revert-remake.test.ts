@@ -8,6 +8,7 @@ import {
   type OpenedSession,
   openWithGuest,
   placeOrder,
+  setBoardAccess,
 } from "./scenario.ts";
 
 let fx: CoreFixture;
@@ -62,14 +63,7 @@ describe("U5 revert", () => {
   test("BR23.1 FR4.4 a guest never reverts, and neither does a role whose switch is off", () => {
     const item = itemAt("Served");
     expectDomainError(() => revert(s.guest, item), "FORBIDDEN");
-    fx.database.writeTx((tx) =>
-      fx.core.kitchen.setBoardAccess(tx, fx.actors.owner, {
-        Waiter: true,
-        Kitchen: true,
-        Manager: false,
-        SuperAdmin: false,
-      }),
-    );
+    setBoardAccess(fx, { Waiter: true, Kitchen: true, Manager: false, SuperAdmin: false });
     for (const actor of [fx.actors.manager, fx.actors.owner])
       expectDomainError(() => revert(actor, item), "FORBIDDEN");
     expect(view(item).status).toBe("Served");
@@ -162,14 +156,7 @@ describe("U5 remake", () => {
   test("BR23.3 FR4.4 a guest and a role whose switch is off cannot remake", () => {
     const item = itemAt("Ready");
     expectDomainError(() => remake(s.guest, item), "FORBIDDEN");
-    fx.database.writeTx((tx) =>
-      fx.core.kitchen.setBoardAccess(tx, fx.actors.owner, {
-        Waiter: true,
-        Kitchen: true,
-        Manager: false,
-        SuperAdmin: false,
-      }),
-    );
+    setBoardAccess(fx, { Waiter: true, Kitchen: true, Manager: false, SuperAdmin: false });
     for (const actor of [fx.actors.manager, fx.actors.owner])
       expectDomainError(() => remake(actor, item), "FORBIDDEN");
   });

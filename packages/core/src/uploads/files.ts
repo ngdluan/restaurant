@@ -32,7 +32,7 @@ const leftoverPattern = (prefix: UploadPrefix) =>
   new RegExp(`^${UPLOAD_PREFIXES[prefix]}[0-9a-f]{32}(-w\\d+)?\\.[a-z]+(\\.tmp)?$`);
 
 const WIDTH_SUFFIX = /-w\d+(?=\.)/;
-const RESIZED_WEBP_NAME = /^((?:dish|cat|ing)-[0-9a-f]{32})\.webp$/;
+const RESIZED_WEBP_NAME = /^((?:dish|cat|ing|avatar)-[0-9a-f]{32})\.webp$/;
 
 /** `dish-<hex>.webp` -> `dish-<hex>-w400.webp`: the name of the smaller copy that is `width` px wide. */
 export function variantName(fileName: string, width: number): string {

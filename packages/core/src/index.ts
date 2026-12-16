@@ -44,6 +44,16 @@ export {
   visibleRoles,
 } from "./staff-access/admin.ts";
 export {
+  cleanupAvatar,
+  clearAvatar,
+  type PreparedAvatar,
+  prepareAvatar,
+  purgeOrphanAvatars,
+  setAvatar,
+} from "./staff-access/avatar.ts";
+export type { PreparedPasswordChange } from "./staff-access/index.ts";
+export { PermissionStore } from "./staff-access/permissions.ts";
+export {
   AiAssistant,
   Checkout,
   floorPlan,
@@ -73,7 +83,8 @@ export function createCore(options: CoreOptions) {
   const staffAccess = new StaffAccess({ database, clock, ...(random ? { random } : {}) });
   const staffAdmin = createStaffAdmin({ clock });
   const tableSessions = new TableSessions({ clock, ...(random ? { random } : {}) });
-  const kitchen = new KitchenWorkflow({ clock });
+  const permissions = staffAccess.permissions;
+  const kitchen = new KitchenWorkflow({ clock, permissions });
   const ordering = new Ordering({ clock }, kitchen);
   const sharedCart = new SharedCart({ clock }, tableSessions, ordering);
   const checkout = new Checkout({ clock }, tableSessions, ordering);
@@ -163,6 +174,7 @@ export function createCore(options: CoreOptions) {
     clock,
     staffAccess,
     staffAdmin,
+    permissions,
     tableSessions,
     kitchen,
     ordering,

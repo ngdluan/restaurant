@@ -1,7 +1,14 @@
 // Scenario helpers shared by the block tests. Fake data only.
-import type { Actor, DomainEvent, OrderItemView } from "@app/contracts";
-import { DomainError } from "@app/contracts";
+import type { Actor, BoardAccess, DomainEvent, OrderItemView } from "@app/contracts";
+import { DomainError, ROLES } from "@app/contracts";
 import type { CoreFixture } from "./fixtures.ts";
+
+/** Switch the permission `kitchen.operate` per role (it replaced the old kitchen board access table). */
+export function setBoardAccess(fx: CoreFixture, access: BoardAccess): void {
+  fx.database.writeTx((tx) => {
+    for (const role of ROLES) fx.core.permissions.setGrant(tx, role, "kitchen.operate", access[role]);
+  });
+}
 
 export interface OpenedSession {
   sessionId: string;
