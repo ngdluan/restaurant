@@ -24,6 +24,25 @@ function expand(node: ReactNode): ReactElement[] {
 }
 const props = (el: ReactElement) => el.props as Record<string, unknown>;
 
+describe("Dialog is pinned to the viewport (customer-ui-polish FR3)", () => {
+  test("it is fixed and centred, and Escape calls onDismiss", () => {
+    let dismissed = 0;
+    const dialog = expand(
+      <Dialog open title="Send 2 items?" onDismiss={() => dismissed++}>
+        <p>x</p>
+      </Dialog>,
+    ).find((e) => e.type === "dialog") as ReactElement;
+    const cls = String(props(dialog).className);
+    expect(cls).toContain("fixed");
+    expect(cls).toContain("inset-0");
+    const onKeyDown = props(dialog).onKeyDown as (e: { key: string; stopPropagation(): void }) => void;
+    onKeyDown({ key: "Enter", stopPropagation() {} });
+    expect(dismissed).toBe(0);
+    onKeyDown({ key: "Escape", stopPropagation() {} });
+    expect(dismissed).toBe(1);
+  });
+});
+
 describe("U2 Field (NFR10.2)", () => {
   test("the label is tied to the control by htmlFor", () => {
     const tree = expand(

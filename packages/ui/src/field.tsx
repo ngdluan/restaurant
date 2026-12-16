@@ -90,20 +90,38 @@ export function ContrastWarning({ color }: { color: string }) {
   );
 }
 
-/** Native <dialog> wrapper; the page behind stays as it is. `open` is set by the caller (modal via ref in the app). */
+/**
+ * Native <dialog> wrapper. It is pinned to the viewport (`fixed inset-0 m-auto`) so it stays in view however far
+ * the page is scrolled, with a dimmed backdrop drawn by a spread shadow (a non-modal `<dialog open>` has no
+ * `::backdrop`). The page behind does not scroll while one is open (`body:has(dialog[open])` in theme.css).
+ * `open` is set by the caller (the session-expired dialog upgrades it to modal via a ref). `onDismiss` runs on
+ * Escape; the dialog takes focus when it appears so that key reaches it.
+ */
 export function Dialog({
   className,
   title,
   children,
+  onDismiss,
+  onKeyDown,
   ...props
-}: DialogHTMLAttributes<HTMLDialogElement> & { title: string }) {
+}: DialogHTMLAttributes<HTMLDialogElement> & { title: string; onDismiss?: () => void }) {
   return (
     <dialog
       className={cn(
-        "m-auto w-[min(28rem,92vw)] rounded-xl border border-border bg-card p-5 shadow-lg",
+        "fixed inset-0 z-50 m-auto h-fit max-h-[90vh] w-[min(28rem,92vw)] overflow-auto rounded-xl border border-border bg-card p-5 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]",
         className,
       )}
       aria-labelledby="dialog-title"
+      tabIndex={-1}
+      // biome-ignore lint/a11y/noAutofocus: the dialog must take focus so Escape closes it and focus leaves the page behind.
+      autoFocus
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (e.key === "Escape" && onDismiss) {
+          e.stopPropagation();
+          onDismiss();
+        }
+      }}
       {...props}
     >
       <h2 id="dialog-title" className="mb-3 text-lg font-bold">

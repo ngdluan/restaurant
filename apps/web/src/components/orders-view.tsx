@@ -85,42 +85,47 @@ export function OrdersView(p: OrdersViewProps) {
           return (
             <li key={item.orderItemId}>
               <Card
-                className={["flex flex-col gap-2", p.flashed.has(item.orderItemId) ? "bg-amber-50" : ""].join(
-                  " ",
-                )}
+                className={[
+                  "relative flex flex-col gap-3 rounded-2xl p-4 shadow-md",
+                  p.flashed.has(item.orderItemId) ? "bg-amber-50" : "",
+                ].join(" ")}
                 data-testid={`c4-item-${item.orderItemId}`}
               >
-                <div className="flex items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold">
-                      {item.quantity} × {item.dishName}
-                    </p>
-                    {item.note ? <p className="text-sm text-slate-600">Note: {item.note}</p> : null}
-                    <p className="text-sm tabular-nums">{formatMoney(item.unitPrice * item.quantity)}</p>
-                  </div>
-                  <StatusBadge status={item.status} />
-                  {item.status === "New" ? (
-                    <IconButton
-                      variant="outline"
-                      icon={ACTION_ICONS.cancel.icon}
-                      label={`${ACTION_ICONS.cancel.label} ${item.dishName}`}
-                      onClick={() => p.onAskCancel(item)}
-                      disabled={working}
-                      data-testid={`c4-cancel-${item.orderItemId}`}
-                    />
-                  ) : null}
-                  {(item.status === "Cooking" || item.status === "Ready") && !item.cancelRequested ? (
-                    <IconButton
-                      variant="outline"
-                      showLabel
-                      icon={ACTION_ICONS["request-cancel"].icon}
-                      label={ACTION_ICONS["request-cancel"].label}
-                      onClick={() => p.onAskRequest(item)}
-                      disabled={working}
-                      data-testid={`c4-request-${item.orderItemId}`}
-                    />
-                  ) : null}
+                {item.status === "New" ? (
+                  <IconButton
+                    variant="ghost"
+                    icon={ACTION_ICONS.cancel.icon}
+                    label={`${ACTION_ICONS.cancel.label} ${item.dishName}`}
+                    onClick={() => p.onAskCancel(item)}
+                    disabled={working}
+                    className="absolute right-2 top-2 min-h-7 w-7 rounded-full bg-muted p-0 text-slate-600 before:absolute before:-inset-2 before:content-['']"
+                    data-testid={`c4-cancel-${item.orderItemId}`}
+                  />
+                ) : null}
+                <div className={item.status === "New" ? "min-w-0 pr-9" : "min-w-0"}>
+                  <p className="break-words text-base font-bold">
+                    {item.quantity} × {item.dishName}
+                  </p>
+                  {item.note ? <p className="mt-0.5 text-sm text-slate-600">Note: {item.note}</p> : null}
                 </div>
+                <div className="flex items-center justify-between gap-3">
+                  <StatusBadge status={item.status} />
+                  <span className="whitespace-nowrap text-lg font-extrabold tabular-nums text-primary">
+                    {formatMoney(item.unitPrice * item.quantity)}
+                  </span>
+                </div>
+                {(item.status === "Cooking" || item.status === "Ready") && !item.cancelRequested ? (
+                  <IconButton
+                    variant="outline"
+                    showLabel
+                    icon={ACTION_ICONS["request-cancel"].icon}
+                    label={ACTION_ICONS["request-cancel"].label}
+                    onClick={() => p.onAskRequest(item)}
+                    disabled={working}
+                    className="self-start"
+                    data-testid={`c4-request-${item.orderItemId}`}
+                  />
+                ) : null}
                 {item.cancelRequested ? (
                   <div className="flex flex-col gap-1" data-testid={`c4-pending-${item.orderItemId}`}>
                     <p className="font-semibold">Cancel requested</p>
@@ -170,6 +175,7 @@ export function OrdersView(p: OrdersViewProps) {
         <Dialog
           open
           title={`Cancel ${p.dialog.item.dishName} x${p.dialog.item.quantity}?`}
+          onDismiss={p.onCloseDialog}
           data-testid="c4-cancel-dialog"
         >
           <div className="flex flex-col gap-2">
@@ -191,6 +197,7 @@ export function OrdersView(p: OrdersViewProps) {
         <Dialog
           open
           title={`Request cancel: ${p.dialog.item.dishName} x${p.dialog.item.quantity}`}
+          onDismiss={p.onCloseDialog}
           data-testid="c4-request-dialog"
         >
           <div className="flex flex-col gap-2">

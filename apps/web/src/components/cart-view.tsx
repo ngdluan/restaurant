@@ -1,6 +1,6 @@
 import type { Cart, CartLine } from "@app/contracts";
-import { Banner, Button, Card, Dialog, formatMoney, Input } from "@app/ui";
-import type { ReactNode } from "react";
+import { ACTION_ICONS, Banner, Button, Card, Dialog, formatMoney, IconButton, Input } from "@app/ui";
+import { type ReactNode, useState } from "react";
 
 export interface CartViewProps {
   cart: Cart | undefined;
@@ -39,6 +39,143 @@ export function addedByText(line: CartLine, myLabel: string | null): string {
   return `Added by ${line.addedBy.label}`;
 }
 
+interface CartLineCardProps {
+  line: CartLine;
+  /** The cart version: a new one (another device edited the line) resets the note box. */
+  version: number;
+  myLabel: string | null;
+  gone: boolean;
+  notice: string | undefined;
+  flashed: boolean;
+  onMinus: (line: CartLine) => void;
+  onPlus: (line: CartLine) => void;
+  onNote: (line: CartLine, note: string) => void;
+  onRemove: (line: CartLine) => void;
+}
+
+/**
+ * One cart line. Top row: the dish name and the trash icon. Middle: who added it and the note. Bottom: the
+ * quantity stepper on the left and the line price on the right, which never wraps (FR2). The note box stays
+ * hidden until "Add note" (or "Edit") is pressed (FR2.4, FR2.5).
+ */
+function CartLineCard({
+  line,
+  version,
+  myLabel,
+  gone,
+  notice,
+  flashed,
+  onMinus,
+  onPlus,
+  onNote,
+  onRemove,
+}: CartLineCardProps) {
+  const [editingNote, setEditingNote] = useState(false);
+  const id = line.cartLineId;
+  return (
+    <Card
+      className={["flex flex-col gap-3", gone ? "border-danger" : "", flashed ? "bg-amber-50" : ""].join(" ")}
+      data-testid={`c3-line-${id}`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="min-w-0 break-words text-base font-bold">{line.dishName}</span>
+        <IconButton
+          icon={ACTION_ICONS.delete.icon}
+          label={`Remove ${line.dishName}`}
+          onClick={() => onRemove(line)}
+          className="-mr-2 -mt-2 shrink-0 text-slate-600"
+          data-testid={`c3-remove-${id}`}
+        />
+      </div>
+      <p className="-mt-2 text-sm text-slate-600" data-testid={`c3-added-${id}`}>
+        {addedByText(line, myLabel)}
+      </p>
+      {gone ? (
+        <p className="text-sm font-semibold text-danger" data-testid={`c3-gone-${id}`}>
+          No longer available — remove to send
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="text-sm font-semibold" role="status" data-testid={`c3-notice-${id}`}>
+          {notice}
+        </p>
+      ) : null}
+      {editingNote ? (
+        <Input
+          key={`${id}-${version}`}
+          autoFocus
+          defaultValue={line.note}
+          maxLength={200}
+          placeholder="Note for the kitchen"
+          aria-label={`Note for ${line.dishName}`}
+          onBlur={(e) => {
+            if (e.target.value !== line.note) onNote(line, e.target.value);
+            setEditingNote(false);
+          }}
+          data-testid={`c3-note-${id}`}
+        />
+      ) : line.note ? (
+        <p className="flex items-start gap-2 text-sm" data-testid={`c3-note-text-${id}`}>
+          <span className="min-w-0 flex-1 break-words text-slate-700">Note: {line.note}</span>
+          <Button
+            variant="ghost"
+            className="-my-2 min-h-11 shrink-0 px-2 text-primary"
+            aria-label={`Edit note for ${line.dishName}`}
+            onClick={() => setEditingNote(true)}
+            data-testid={`c3-edit-note-${id}`}
+          >
+            Edit
+          </Button>
+        </p>
+      ) : (
+        <Button
+          variant="ghost"
+          className="-ml-3 self-start text-slate-600"
+          aria-label={`Add note for ${line.dishName}`}
+          onClick={() => setEditingNote(true)}
+          data-testid={`c3-add-note-${id}`}
+        >
+          Add note
+        </Button>
+      )}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full text-lg"
+            aria-label={`Fewer ${line.dishName}`}
+            onClick={() => onMinus(line)}
+            data-testid={`c3-minus-${id}`}
+          >
+            -
+          </Button>
+          <span className="min-w-8 text-center text-lg font-bold tabular-nums" data-testid={`c3-qty-${id}`}>
+            {line.quantity}
+          </span>
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full text-lg"
+            aria-label={`More ${line.dishName}`}
+            disabled={line.quantity >= 20}
+            onClick={() => onPlus(line)}
+            data-testid={`c3-plus-${id}`}
+          >
+            +
+          </Button>
+        </div>
+        <span
+          className="shrink-0 whitespace-nowrap text-lg font-extrabold tabular-nums text-primary"
+          data-testid={`c3-price-${id}`}
+        >
+          {formatMoney(line.unitPrice * line.quantity)}
+        </span>
+      </div>
+    </Card>
+  );
+}
+
 /** C3 (presentational): every line editable and removable, the adder, the unavailable marks and the send box. */
 export function CartView(p: CartViewProps) {
   const cart = p.cart;
@@ -62,82 +199,18 @@ export function CartView(p: CartViewProps) {
           const notice = p.lineNotice[line.cartLineId];
           return (
             <li key={line.cartLineId}>
-              <Card
-                className={[
-                  "flex flex-col gap-2",
-                  gone ? "border-danger" : "",
-                  p.flashed.has(line.cartLineId) ? "bg-amber-50" : "",
-                ].join(" ")}
-                data-testid={`c3-line-${line.cartLineId}`}
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-bold">{line.dishName}</span>
-                  <span className="tabular-nums">{formatMoney(line.unitPrice * line.quantity)}</span>
-                </div>
-                <p className="text-sm text-slate-600" data-testid={`c3-added-${line.cartLineId}`}>
-                  {addedByText(line, p.myLabel)}
-                </p>
-                {gone ? (
-                  <p className="text-sm font-semibold text-danger" data-testid={`c3-gone-${line.cartLineId}`}>
-                    No longer available — remove to send
-                  </p>
-                ) : null}
-                {notice ? (
-                  <p
-                    className="text-sm font-semibold"
-                    role="status"
-                    data-testid={`c3-notice-${line.cartLineId}`}
-                  >
-                    {notice}
-                  </p>
-                ) : null}
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={`Fewer ${line.dishName}`}
-                    onClick={() => p.onMinus(line)}
-                    data-testid={`c3-minus-${line.cartLineId}`}
-                  >
-                    -
-                  </Button>
-                  <span
-                    className="w-8 text-center font-bold tabular-nums"
-                    data-testid={`c3-qty-${line.cartLineId}`}
-                  >
-                    {line.quantity}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={`More ${line.dishName}`}
-                    disabled={line.quantity >= 20}
-                    onClick={() => p.onPlus(line)}
-                    data-testid={`c3-plus-${line.cartLineId}`}
-                  >
-                    +
-                  </Button>
-                  <Input
-                    key={`${line.cartLineId}-${cart.version}`}
-                    defaultValue={line.note}
-                    maxLength={200}
-                    placeholder="Note"
-                    aria-label={`Note for ${line.dishName}`}
-                    onBlur={(e) => {
-                      if (e.target.value !== line.note) p.onNote(line, e.target.value);
-                    }}
-                    data-testid={`c3-note-${line.cartLineId}`}
-                  />
-                  <Button
-                    variant="ghost"
-                    aria-label={`Remove ${line.dishName}`}
-                    onClick={() => p.onRemove(line)}
-                    data-testid={`c3-remove-${line.cartLineId}`}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              </Card>
+              <CartLineCard
+                line={line}
+                version={cart.version}
+                myLabel={p.myLabel}
+                gone={gone}
+                notice={notice}
+                flashed={p.flashed.has(line.cartLineId)}
+                onMinus={p.onMinus}
+                onPlus={p.onPlus}
+                onNote={p.onNote}
+                onRemove={p.onRemove}
+              />
             </li>
           );
         })}
@@ -167,7 +240,12 @@ export function CartView(p: CartViewProps) {
         </Card>
       ) : null}
       {p.confirming ? (
-        <Dialog open title={`Send ${p.confirming.count} items to the kitchen?`} data-testid="c3-confirm">
+        <Dialog
+          open
+          title={`Send ${p.confirming.count} items to the kitchen?`}
+          onDismiss={p.onCloseConfirm}
+          data-testid="c3-confirm"
+        >
           <div className="flex flex-col gap-2">
             <Button size="lg" onClick={p.onConfirmSend} disabled={p.sending} data-testid="c3-confirm-send">
               {p.sending ? "Sending..." : "Send"}
@@ -179,7 +257,12 @@ export function CartView(p: CartViewProps) {
         </Dialog>
       ) : null}
       {p.removing ? (
-        <Dialog open title={`Remove ${p.removing.dishName}?`} data-testid="c3-remove-confirm">
+        <Dialog
+          open
+          title={`Remove ${p.removing.dishName}?`}
+          onDismiss={p.onCloseRemove}
+          data-testid="c3-remove-confirm"
+        >
           <div className="flex flex-col gap-2">
             <Button variant="danger" onClick={p.onConfirmRemove} data-testid="c3-remove-yes">
               Remove

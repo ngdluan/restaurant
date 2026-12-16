@@ -18,3 +18,8 @@ html {
   color: var(--color-foreground);
   font-family: var(--font-sans);
 }
+
+/* The page behind an open dialog does not scroll (the dialog itself is pinned to the viewport). */
+body:has(dialog[open]) {
+  overflow: hidden;
+}

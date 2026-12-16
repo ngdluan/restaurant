@@ -73,6 +73,26 @@ describe("U4 C3 cart (BR22.3)", () => {
     expect(html).toMatch(/data-testid="c3-send"[^>]*disabled|disabled=""[^>]*data-testid="c3-send"/);
   });
 
+  test("customer-ui-polish FR2: trash icon remove, 44px steppers, price that never wraps", () => {
+    const html = cartView({ cart: cartOf([line({ unitPrice: 1250000, quantity: 1 })]) });
+    const remove = html.match(/<button[^>]*data-testid="c3-remove-l1"[^>]*>/)?.[0] ?? "";
+    expect(remove).toContain('aria-label="Remove Pho"');
+    expect(html).not.toContain(">Remove<");
+    expect(html).toMatch(/<button[^>]*class="[^"]*w-11[^"]*"[^>]*data-testid="c3-minus-l1"/);
+    expect(html).toMatch(/<button[^>]*class="[^"]*w-11[^"]*"[^>]*data-testid="c3-plus-l1"/);
+    expect(html).toMatch(/class="[^"]*whitespace-nowrap[^"]*"[^>]*data-testid="c3-price-l1"[^>]*>1,250,000/);
+  });
+
+  test("customer-ui-polish FR2: the note box is hidden until Add note; a saved note shows as text with Edit", () => {
+    const empty = cartView();
+    expect(empty).toContain('data-testid="c3-add-note-l1"');
+    expect(empty).not.toContain('data-testid="c3-note-l1"');
+    const noted = cartView({ cart: cartOf([line({ note: "no onion" })]) });
+    expect(noted).toContain("Note: no onion");
+    expect(noted).toContain('data-testid="c3-edit-note-l1"');
+    expect(noted).not.toContain('data-testid="c3-note-l1"');
+  });
+
   test("a line notice is shown on its line and nothing is dangerouslySet", () => {
     expect(cartView({ lineNotice: { l1: "This item was removed by another device" } })).toContain(
       "This item was removed by another device",
@@ -122,6 +142,22 @@ const ordersView = (items: OrderItemView[], over: Partial<Parameters<typeof Orde
       {...over}
     />,
   );
+
+describe("customer-ui-polish FR4 order cards", () => {
+  test("the cancel x sits absolutely in the top-right corner; the price never wraps", () => {
+    const html = ordersView([item({ status: "New", unitPrice: 1250000 })]);
+    expect(html).toMatch(
+      /<button[^>]*class="[^"]*absolute[^"]*right-2[^"]*top-2[^"]*"[^>]*data-testid="c4-cancel-i1"/,
+    );
+    expect(html).toMatch(/class="[^"]*whitespace-nowrap[^"]*"[^>]*>1,250,000/);
+  });
+
+  test("a Cooking item has no x but keeps Request cancel", () => {
+    const html = ordersView([item()]);
+    expect(html).not.toContain("c4-cancel-i1");
+    expect(html).toContain('data-testid="c4-request-i1"');
+  });
+});
 
 describe("U4 C4 cancel (BR22.4)", () => {
   test("Cooking shows Request cancel; New shows Cancel; Served shows neither", () => {
