@@ -1,0 +1,33 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR1.6", "FR1.7",
+    "FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR2.5",
+    "FR3.1", "FR3.2", "FR3.3", "FR3.4", "FR3.5",
+    "NFR1", "NFR2", "NFR3", "NFR4", "NFR5"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "apps/web/src/routes/_staff.m1.tsx" },
+    { "id": "FR1.2", "status": "OK", "target": "apps/web/src/routes/_staff.m1.tsx" },
+    { "id": "FR1.3", "status": "OK", "target": "apps/web/src/components/invite-view.tsx" },
+    { "id": "FR1.4", "status": "OK", "target": "apps/web/test/home-invite.test.tsx" },
+    { "id": "FR1.5", "status": "OK", "target": "apps/web/src/components/waiter/InviteQrDialog.tsx" },
+    { "id": "FR1.6", "status": "OK", "target": "apps/web/src/components/waiter/InviteQrDialog.tsx" },
+    { "id": "FR1.7", "status": "OK", "target": "apps/web/src/routes/_staff.m1.tsx" },
+    { "id": "FR2.1", "status": "OK", "target": "packages/core/src/ids.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "packages/core/src/table-sessions/index.ts" },
+    { "id": "FR2.3", "status": "OK", "target": "packages/db/drizzle/0008_ambiguous_sinister_six.sql" },
+    { "id": "FR2.4", "status": "OK", "target": "apps/server/test/short-code.test.ts" },
+    { "id": "FR2.5", "status": "OK", "target": "apps/server/src/api/routes.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "apps/web/src/routes/index.tsx" },
+    { "id": "FR3.2", "status": "OK", "target": "apps/web/src/routes/index.tsx" },
+    { "id": "FR3.3", "status": "OK", "target": "apps/web/src/routes/index.tsx" },
+    { "id": "FR3.4", "status": "OK", "target": "apps/web/src/routes/index.tsx" },
+    { "id": "FR3.5", "status": "OK", "target": "apps/web/src/components/tabs.tsx" },
+    { "id": "NFR1", "status": "OK", "target": "apps/server/src/api/rate-limit.ts" },
+    { "id": "NFR2", "status": "OK", "target": "packages/db/src/schema/table-sessions.ts" },
+    { "id": "NFR3", "status": "OK", "target": "apps/web/src/routes/index.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "apps/web/src/components/invite-view.tsx" },
+    { "id": "NFR5", "status": "OK", "target": "apps/server/test/short-code.test.ts" }
+  ]
+}

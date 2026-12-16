@@ -24,67 +24,75 @@ flowchart LR
 ```
 Text fallback: khách và nhân viên -> (tunnel) -> apps/server -> core -> SQLite và thư mục uploads; server phục vụ web build và gọi AI; config.ts đọc `.env`.
 
-### Màn khách (trọng tâm intent `customer-ui-polish`; đọc từ cây làm việc, nền d201fe6)
+### Mở phiên, QR bàn, đăng nhập và vào phiên (intent `table-qr-popup-login-tab`; đọc từ cây làm việc, nền b64e3fa)
+Màn "Tables" của quản lý là M1 (`routes/_staff.m1.tsx`, nhãn nav "Tables"), KHÁC M7 "Table setup" (`_staff.m7`, cài đặt bàn). Hiện trạng: QR nằm ở MỘT TRANG RIÊNG, còn popup đã có sẵn nhưng chỉ W1 dùng.
+
+```mermaid
+flowchart TD
+  L["/ : LoginScreen (index.tsx), form username+password"] -->|POST /auth/login| H["navigate HOME_PATH[me.home]"]
+  H --> M1["_staff.m1 TablesScreen: luoi ban + openSessions"]
+  M1 -->|"nut Open session (SA, M)"| OS["POST /sessions {tableId}"]
+  OS -->|"saveJoin(sessionId, {joinUrl, expiresAt}) roi navigate"| M2["_staff.m2.$sessionId QrScreen (trang rieng)"]
+  M1 -->|"Link QR m1-qr-*"| M2
+  M2 -->|"New QR"| JC["POST /sessions/id/join-codes"]
+  W1["waiter ServiceScreen (W1)"] -->|onInvite| IQ["InviteQrDialog (Dialog fixed) + InviteView"]
+  IQ -->|"loadJoin het han thi create"| JC
+  Guest["dien thoai khach quet QR"] --> J["/join/$code JoinScreen"]
+  J -->|"GET /join/code (khong dung ma)"| Info["JoinInfo codeState"]
+  J -->|"POST /join/code {leaveCurrent?}"| Ck["cookie guest_device + saveGuestSession"] --> C1["/c1 menu khach"]
+```
+Text fallback: đăng nhập ở `/` rồi vào M1. Ở M1, "Open session" gọi `POST /sessions`, lưu `{joinUrl, expiresAt}` vào `sessionStorage` (`join:<sessionId>`) và điều hướng sang trang M2; nút "QR" của mỗi phiên cũng dẫn sang M2. M2 vẽ QR bằng `qrcode` ở trình duyệt, đếm ngược 15 phút, nút "New QR" gọi `POST /sessions/{id}/join-codes`. `InviteQrDialog` (popup) đã có cho W1 và dùng cùng API; khách quét QR vào `/join/$code`.
+
+Điểm kiến trúc đã kiểm:
+- **Hai nơi cùng vẽ QR**: `QrScreen` (M2, 288 px, tự dựng `<img m2-qr>`) và `InviteView` (256 px, dùng bởi `InviteQrDialog` ở W1 và `InviteScreen` C7 của khách). Cùng khóa `sessionStorage` `join:<sessionId>` (`lib/join-store.ts`) và cùng đếm ngược tới `expiresAt` của server (`useNow`, `formatCountdown`).
+- **`Dialog`** (`packages/ui/src/field.tsx`) nay là `fixed inset-0 z-50 m-auto h-fit max-h-[90vh]`, nền mờ bằng bóng lan, cuộn trang phía sau bị khóa (`body:has(dialog[open])`), Escape gọi `onDismiss`; vẫn là `<dialog open>` không `showModal()`. Cập nhật so với ghi chép cũ (không modal, nằm trong luồng).
+- **Mã mời**: 128-bit (`newToken(16)`), chỉ lưu SHA-256 (`join_code.token_hash`), TTL `JOIN_CODE_TTL_MS` = 15 phút, dùng một lần (`used_at`), mã cũ chưa dùng vẫn hợp lệ khi tạo mã mới; đóng phiên thì `invalidated_at`. Không có "mã ngắn" gõ tay; mọi lối vào của khách là URL `/join/<code>` (QR).
+- **Đăng nhập** (`StaffAccess.login`): username đã `trim().toLowerCase()`, `LoginLimiter`, mọi lỗi `WRONG_CREDENTIALS`, phiên 12 giờ, cookie `staff_session`. Trang `/` là một form; chưa có tab hay lối vào cho khách.
+- **Quyền**: `POST /sessions` chỉ SA, M (cũng được kiểm ở `TableSessions.openSession`); `GET /tables` SA, M, W; `POST /sessions/{id}/join-codes` SA, M, W, G.
+- **Web**: `*Screen` giữ state và gọi `api`; nút "Open session" và "QR" ở M1 nằm trong `Card` của từng bàn.
+
+### Màn khách (intent `customer-ui-polish`; đã hiện thực ở f28231d, phần dưới là ghi chép lần quét trước)
 Cấu trúc: `routes/__root.tsx` bọc `ShopProvider` (một `GET /shop` mỗi lần tải trang) -> `routes/_guest.tsx` (`GuestLayout`: đọc phiên khách từ `loadGuestSession`, mở SSE `session:<id>` qua `useRealtime`, cấp `GuestContext`, vẽ header, `ConnectionBanner`, `Outlet`, nav dưới) -> route con `_guest.c1` (menu), `_guest.c3` (giỏ), `_guest.c4` (món đã đặt) -> `*Panel` (hành vi, gọi `api`) -> `*View` thuần nhận props.
 
 ```mermaid
 flowchart TD
   Root["__root: ShopProvider (GET /shop mot lan)"] --> GL["_guest: GuestLayout"]
-  GL --> HDR["header sticky top-0: chu cung Table Ordering + guest-label"]
+  GL --> HDR["GuestHeader sticky top-0: ShopMark + ten quan + guest-label"]
   GL --> CB["ConnectionBanner (Reconnecting...)"]
   GL --> OUT["Outlet"]
   GL --> NAV["nav fixed bottom-0: Menu, Cart (n), Orders"]
   OUT --> C3["_guest.c3 CartScreen"] --> CP["CartPanel (state, api, flash)"] --> CV["CartView: Card moi dong gio + Card tong + Dialog"]
   OUT --> C4["_guest.c4 OrdersScreen"] --> OP["OrdersPanel (huy, yeu cau huy, withdraw)"] --> OV["OrdersView: Banner c4-flash + Card moi mon + Dialog"]
   OUT --> C1["_guest.c1 MenuScreen: C1w dung CartPanel + OrdersPanel o cot phai"]
-  Root -. "useShop(): name, logoUrl chua dung o header khach" .-> HDR
 ```
-Text fallback: `GuestLayout` vẽ header dính trên cùng (chuỗi cứng "Table Ordering" và nhãn bàn), banner kết nối, nội dung route và thanh nav cố định dưới cùng. `CartScreen` -> `CartPanel` -> `CartView`; `OrdersScreen` -> `OrdersPanel` -> `OrdersView`. C1w (màn rộng) dùng lại `CartPanel` và `OrdersPanel` ở cột phải. `useShop()` có tên và logo quán nhưng header khách chưa dùng (header nhân viên `_staff.tsx` đã dùng `ShopMark` + `shop.name`).
+Text fallback: `GuestLayout` vẽ `GuestHeader` (tên quán, logo, nhãn bàn; đã dùng `useShop()`), banner kết nối, nội dung route và thanh nav cố định dưới cùng. `CartScreen` -> `CartPanel` -> `CartView`; `OrdersScreen` -> `OrdersPanel` -> `OrdersView`; C1w dùng lại hai panel ở cột phải.
 
-Điểm kiến trúc đã kiểm:
-- **Thông báo/hộp xác nhận không cố định theo viewport.** `Dialog` (`packages/ui/src/field.tsx`) là thẻ `<dialog>` gốc được đặt `open` mà không `showModal()`: dạng không modal, `position: absolute` theo CSS mặc định của trình duyệt, nằm tại vị trí tĩnh trong luồng (cuối `section#cart-view`), không backdrop, cuộn cùng trang. "Order sent" là `Banner tone="info" c4-flash` ở đầu `OrdersView`, cũng trong luồng, sinh bởi `setFlash` ở C3 rồi `takeFlash` ở C4 qua `sessionStorage` (`lib/flash.ts`). Không có thành phần toast cố định. Kết luận từ mã, chưa kiểm chứng trên trình duyệt.
-- **Header khách**: `sticky top-0 z-10` trong `GuestLayout`; nav dưới `fixed inset-x-0 bottom-0 z-10`; nội dung có `pb-20` chừa chỗ; nút "View cart" ở C1 là `fixed ... bottom-16 z-10`.
-- **Dữ liệu quán**: `ShopProfile {name, logoUrl, phone, address, primaryColor}`; `DEFAULT_SHOP.name = "My Restaurant"` trước khi tải xong; `applyTheme` ghi `primaryColor` vào `--color-primary`. Xem api-documentation.md.
-- **Giá**: `formatMoney` (`packages/ui/src/utils.ts`), số nguyên VND, dạng "65,000 ₫".
-- **Dòng giỏ**: một hàng flex chứa `-`, số lượng, `+`, ô ghi chú và nút Remove (`cart-view.tsx` 94-139); `CartPanel` và `OrdersPanel` dùng chung cho C3/C4, cột C1w và (CartPanel) màn nhân viên `waiter/StaffOrdering.tsx`.
-- **Không i18n**: chuỗi tiếng Anh cứng; `<html lang="en">`.
+Điểm đã kiểm lần trước (chi tiết cũ, phần header và Dialog đã đổi như nêu trên):
+- "Order sent" là `Banner tone="info" c4-flash` ở đầu `OrdersView`, sinh bởi `setFlash` ở C3 rồi `takeFlash` ở C4 qua `sessionStorage` (`lib/flash.ts`).
+- Nav dưới `fixed inset-x-0 bottom-0 z-10`; nội dung `pb-20`; nút "View cart" ở C1 `fixed ... bottom-16 z-10`.
+- Dữ liệu quán: `ShopProfile {name, logoUrl, phone, address, primaryColor}`; `DEFAULT_SHOP.name = "My Restaurant"`; `applyTheme` ghi `--color-primary`.
+- Giá: `formatMoney` (VND nguyên, "65,000 ₫"). Không i18n: chuỗi tiếng Anh cứng; `<html lang="en">`.
 
 ### Bố cục thanh công cụ các màn admin (intent `admin-page-layout`, quét trước; nay shallow)
-Cấu trúc chung của cả bốn màn: route `_staff.*` giữ state và gọi `adminApi` -> `*View` thuần nhận props -> `QueryTable` (`useTableQuery` + `applyTableQuery`, state query nằm TRONG `QueryTable`) -> `DataTable`. Ba thành phần của "thanh công cụ" do ba nơi dựng, nên chồng thành ba dòng:
-
-```mermaid
-flowchart TD
-  Page["main.mx-auto.flex-col.gap-4 + h1"] --> T["Tabs (tabs.tsx): tablist inline-flex w-fit trong div flex-col gap-3"]
-  T --> P["TabPanel (hidden khi khong chon)"]
-  P --> A["Hang nut Add rieng: div flex items-center gap-3 > Button ml-auto"]
-  P --> F["Card > form (formOpen) thay cho nut Add"]
-  P --> Q["QueryTable (query-table.tsx)"]
-  Q --> TB["Toolbar trong QueryTable: flex flex-wrap items-center gap-2 = DataTableSearch + DataTableFilters + toolbarExtra"]
-  Q --> DT["DataTable + pagination"]
-```
-Text fallback: tablist là một dòng, nút Add là dòng thứ hai (view tự dựng, `ml-auto`), search + filter là dòng thứ ba (thanh công cụ bên trong `QueryTable`), rồi tới bảng. Khi form mở, nút Add biến mất và `Card > form` chiếm chỗ.
+Cấu trúc chung: route `_staff.*` giữ state và gọi `adminApi` -> `*View` thuần nhận props -> `QueryTable` (`useTableQuery` + `applyTableQuery`, state query nằm TRONG `QueryTable`) -> `DataTable`. Ba thành phần "thanh công cụ" do ba nơi dựng (tablist của `Tabs`, hàng nút Add của view, search/filter trong `QueryTable`).
 
 | Màn | Tệp | Tab | Search / filter | Nút Add | Form mở theo yêu cầu |
 |---|---|---|---|---|---|
-| Menu M4 | `components/menu-admin-view.tsx` (`MenuAdminView`, `max-w-6xl`) | `Tabs idPrefix="m4"` Categories, Dishes (`m4-tab-*`); mặc định Dishes | Categories: không; Dishes: `searchText`, `dishFilters` | Categories: `m4-add-category`; Dishes: `m4-add-dish` (điều hướng /m5) | Có, `categoryFormOpen` |
-| Ingredients M6 | `components/ingredients-view.tsx` (`IngredientsView`, `max-w-4xl`) | không | `searchText`, không filter | `m6-add`, ẩn khi `formOpen` | Có |
-| Table setup M7 | `components/tables-admin-view.tsx` (`TablesAdminView`, `max-w-4xl`) | không | `searchText`, filter `area` | KHÔNG có | KHÔNG: `Card > form m7-form` luôn hiện (đọc lần trước; có thể đã đổi trên cây làm việc) |
-| Users M9 / A1 | `routes/_staff.m9.tsx` (`Tabs idPrefix="m9"`) bọc `AccountsScreen embedded` -> `AccountsView` | M9 có tab; A1 không | `searchText`, filter Role + Status | `a1-add`, ẩn khi `formOpen` | Có |
+| Menu M4 | `components/menu-admin-view.tsx` (`max-w-6xl`) | `Tabs idPrefix="m4"` Categories, Dishes | Dishes: search + filter | `m4-add-category`, `m4-add-dish` | Có (`categoryFormOpen`) |
+| Ingredients M6 | `components/ingredients-view.tsx` | không | search | `m6-add` | Có |
+| Table setup M7 | `components/tables-admin-view.tsx` (`max-w-6xl`) | không | search + filter `area` | `m7-add` qua `QueryTable toolbarExtra` (đọc lần này) | Có (`formOpen`, `Card > form m7-form`) |
+| Users M9 / A1 | `routes/_staff.m9.tsx` bọc `AccountsScreen embedded` | M9 có tab | search + Role/Status | `a1-add` | Có |
 
-Phát hiện: `QueryTable` có `toolbarExtra` (sau search và filter, cùng hàng) nhưng không view nào dùng; `Tabs` là component điều khiển, panel luôn trong DOM, không có slot cùng dòng với tablist; vỏ trang `max-w-4xl/5xl/6xl` khác nhau; test khoá bố cục bằng `data-testid`.
-
-### Form "Add" nội tuyến (kiểm lần trước)
-Form là NỘI TUYẾN trong trang (`Card > form`), không phải Drawer. Cờ `formOpen` nằm ở route/screen; `*View` thuần nhận `formOpen`, `onAdd`/`onOpenForm`, `onCancel`. Drawer (`components/drawer.tsx`, vaul, Portal) chỉ dùng cho ảnh (`ImageDrawer`). Form hai cột kiểu `grid gap-4 lg:grid-cols-2` (`DishFormView`, `ImageFormLayout`). M7 là ngoại lệ lúc đó (`TableForm`, `BLANK_TABLE`, `tableBody`, `parseSeats`, `deleteMessage`; lỗi trường qua `fieldErrors`, `TABLE_NAME_TAKEN`, `CONFLICT_IN_USE` -> banner `IN_USE_TEXT`).
+Phát hiện cũ vẫn đúng: `Tabs` là component điều khiển, panel luôn trong DOM; test khóa bố cục bằng `data-testid`. M7 nay dùng `toolbarExtra` (trước đó không view nào dùng).
 
 ### Danh tính, hồ sơ và tài khoản (intent `profile-account-redesign`; phần phía server và Profile chưa quét lại, giữ nguyên)
 ```mermaid
 flowchart TD
-  Menu["_staff layout: UserMenu avatar -> Profile"] --> PR["routes/_staff.profile: ProfileScreen (state form mat khau, avatar)"]
+  Menu["_staff layout: UserMenu avatar -> Profile"] --> PR["routes/_staff.profile: ProfileScreen"]
   PR --> PV["ProfileView: the Your account + the Change password"]
   PR -->|PUT /me/password| CP["StaffAccess.prepareChangePassword -> applyChangePassword"]
   PR -->|PUT/DELETE /me/avatar| AV["setAvatar / clearAvatar"]
   M9["routes/_staff.m9: tab Users"] --> AS["AccountsScreen embedded (cung dung o A1)"]
-  AS --> AVw["AccountsView: nut Add account mo form + QueryTable + sua ten/email noi tuyen"]
   AS -->|POST /admin/accounts| CA["staffAdmin.createAccount"]
   AS -->|PATCH role / status| PA["staffAdmin.patchAccount -> canManage"]
   CP --> U[("user: email UNIQUE NULL, username NULL, password_hash NULL, avatar_*")]
@@ -92,18 +100,17 @@ flowchart TD
   PA --> U
   U --> UI[("user_identity provider+subject: chua co route")]
 ```
-Text fallback: menu avatar mở `/profile`; Profile đổi mật khẩu qua `PUT /me/password` và avatar qua `PUT|DELETE /me/avatar`. Tab Users của M9 (và A1) dùng cùng `AccountsScreen`. Phần server (`/admin/accounts`, `canManage`, `PatchAccountBodySchema`) chưa quét lại.
+Text fallback: menu avatar mở `/profile`; Profile đổi mật khẩu qua `PUT /me/password` và avatar qua `PUT|DELETE /me/avatar`. Tab Users của M9 (và A1) dùng cùng `AccountsScreen`.
 
-Hiện trạng phía server đã kiểm ở lần quét trước (shallow):
-- Mô hình dữ liệu (packages/db/src/schema/staff-access.ts, migration 0007): `user {staff_account_id PK, username UNIQUE NULL, display_name NOT NULL, password_hash NULL, email UNIQUE NULL, role ∈ SuperAdmin|Manager|Waiter|Kitchen|Customer, status ∈ active|locked, is_owner, avatar_source, avatar_url, created_at, updated_at NULL}`; `user_identity`, `role_permission`, `staff_session`. `staffAccount` là bí danh cũ của `user`.
-- Đăng nhập: `username` + mật khẩu; mọi lỗi `WRONG_CREDENTIALS`; `LoginLimiter`.
+Phía server (kiểm lần trước, shallow; `login` đã đọc lại ở lần này):
+- Mô hình dữ liệu (packages/db/src/schema/staff-access.ts, migration 0007): `user {staff_account_id PK, username UNIQUE NULL, display_name NOT NULL, password_hash NULL, email UNIQUE NULL, role ∈ SuperAdmin|Manager|Waiter|Kitchen|Customer, status ∈ active|locked, is_owner, avatar_source, avatar_url, created_at, updated_at NULL}`; `user_identity`, `role_permission`, `staff_session`.
 - Đổi mật khẩu của chính mình: `PUT /me/password` -> `prepareChangePassword` (ngoài giao dịch) -> `applyChangePassword`; thu hồi phiên khác; 204.
-- Phân quyền: `X_ROLES` (SA/M/W/K) + ma trận `role_permission`; `/admin/accounts` theo `users.manage`, `/admin/permissions` theo `permissions.manage`; web ẩn/hiện điều hướng theo `Me.permissions`; server là hàng rào thật.
+- Phân quyền: `X_ROLES` (SA/M/W/K/G) + ma trận `role_permission`; web ẩn/hiện điều hướng theo `Me.permissions`; server là hàng rào thật.
 - Phiên: token 32 byte, chỉ lưu SHA-256; 12 giờ; cookie `Secure` cần HTTPS.
-- Uploads: server tự sinh tên, `UPLOAD_PREFIXES`/`UPLOAD_EXTENSIONS`; avatar đường riêng (`core/staff-access/avatar.ts`).
+- Uploads: server tự sinh tên, `UPLOAD_PREFIXES`/`UPLOAD_EXTENSIONS`; avatar đường riêng.
 
 ### Form danh mục, form nguyên liệu và ảnh (intent `ingredient-category-form`; e2df308)
-Form hai cột, placeholder ảnh bấm được và form danh mục có tiêu đề. `ImageField` mở `ImageDrawer`; mọi thao tác Drawer chỉ đổi `ImageDraft` (lib/image-draft.ts); lưu form mới gọi API ảnh (JSON trước, ảnh sau; ảnh lỗi thì bản ghi đã lưu, form giữ `editing = savedId`). `submitPixabaySearch` (image-drawer.tsx) chặn nổi bọt submit từ Drawer (Portal) lên form; giữ ràng buộc này hoặc đặt Drawer ngoài `<form>`. Danh mục: `category {categoryId, name, nameKey, sortOrder, archived, description, imagePath}`; không i18n (nhãn tiếng Anh cứng).
+Form hai cột, placeholder ảnh bấm được. `ImageField` mở `ImageDrawer`; mọi thao tác Drawer chỉ đổi `ImageDraft` (lib/image-draft.ts); lưu form mới gọi API ảnh (JSON trước, ảnh sau; ảnh lỗi thì bản ghi đã lưu). `submitPixabaySearch` (image-drawer.tsx) chặn nổi bọt submit từ Drawer (Portal) lên form; giữ ràng buộc này hoặc đặt Drawer ngoài `<form>`. Không i18n.
 
 ### Màn sửa món M5 và đường ảnh (intent `dish-edit-redesign`)
 ```mermaid
@@ -117,9 +124,9 @@ flowchart TD
   Prep --> Disk[writeUploadFiles: dish-hex.webp + -w400/-w800]
   Disk --> Serve["GET /uploads/:file (parseUploadName)"]
 ```
-Text fallback: DishFormScreen lưu món bằng JSON trước, rồi gửi ảnh; server nhận diện loại ảnh từ nội dung, resize bằng `Bun.Image` ra WebP (quality 80) nhiều độ rộng, ghi `dish-<32hex>.webp` cùng `-w400`/`-w800`, phục vụ qua `/uploads/:file`.
+Text fallback: DishFormScreen lưu món bằng JSON trước, rồi gửi ảnh; server nhận diện loại ảnh từ nội dung, resize bằng `Bun.Image` ra WebP nhiều độ rộng, ghi `dish-<32hex>.webp` cùng `-w400`/`-w800`, phục vụ qua `/uploads/:file`.
 
-Kiến trúc giao diện web chung: route `_staff.*` -> Screen (`useAsync` + `adminApi`) -> `*View` thuần nhận props -> `QueryTable`/`DataTable` (@tanstack/react-table); bộ UI `@app/ui` viết tay (cva + `cn`), nút icon là `IconButton`/`ACTION_ICONS`. Không shadcn CLI, không Radix, không thư viện form. Có `vaul` và `embla-carousel-react`. Màn khách theo cùng mẫu `*Panel` -> `*View`.
+Kiến trúc giao diện web chung: route `_staff.*` -> Screen (`useAsync` + `adminApi`) -> `*View` thuần nhận props -> `QueryTable`/`DataTable`; bộ UI `@app/ui` viết tay (cva + `cn`), nút icon là `IconButton`/`ACTION_ICONS`. Không shadcn CLI, không Radix, không thư viện form. Có `vaul` và `embla-carousel-react`.
 
 ### Chế độ chạy (dev / build / start / migrate)
 Trạng thái lúc quét `dev-prod-modes` (commit 91becea; chưa kiểm lại):
@@ -127,75 +134,69 @@ Trạng thái lúc quét `dev-prod-modes` (commit 91becea; chưa kiểm lại):
 |---|---|---|
 | `bun run dev` | dev hot reload | Ghi cần Origin trong `ALLOWED_ORIGINS`. |
 | `bun run build` | `turbo run build` -> apps/web `bun --bun vite build` | Ghi apps/web/dist; áp migration. |
-| `bun run db:migrate` | scripts/db-migrate.ts | Thủ công; từ chối nếu server đang chạy; backup `VACUUM INTO backups/`; luôn chạy `ensureNameKeys`. |
+| `bun run db:migrate` | scripts/db-migrate.ts | Thủ công; từ chối nếu server đang chạy; backup `VACUUM INTO backups/`. |
 | `bun run demo` | scripts/demo.ts | migrate, build nếu thiếu dist, cloudflared nếu có `TUNNEL_NAME`, spawn server, kiểm `/health`. |
 | `bun run start` | server production | |
 
-Server nạp web build một lần (`loadWeb`); `startServer` từ chối khởi động khi còn migration chờ. DB: SQLite `DATABASE_PATH`; ảnh `UPLOADS_DIR` (mặc định `data/uploads`); backup giữ 10 bản.
-
 ### Data Flow
-Request vào Elysia pipeline (origin check, rate limit, idempotency, auth, `authorize` theo `X_ROLES`/quyền) -> route -> `core.*` trong transaction -> SQLite -> sự kiện SSE (`/realtime/stream`). Upload ảnh dùng ba pha `prepare` / `write` / `cleanup`; `purgeOrphans` dọn tệp mồ côi lúc khởi động. Danh sách quản trị: `GET` một lần, mảng trong `useAsync`, ghi rồi `reload()`; tìm, lọc, sắp xếp, phân trang chạy phía client. Bảng bếp: snapshot + SSE, `reduceKitchen`. Màn khách: trạng thái giỏ và món đến từ snapshot + SSE kênh `session:<id>` (`GuestContext.state`); thay đổi giỏ/đơn gọi REST, kết quả quay về qua SSE.
+Request vào Elysia pipeline (origin check, rate limit, idempotency, auth, `authorize` theo `X_ROLES`/quyền) -> route -> `core.*` trong transaction -> SQLite -> sự kiện SSE (`/realtime/stream`). Danh sách quản trị: `GET` một lần, mảng trong `useAsync`, ghi rồi `reload()`; tìm, lọc, sắp xếp, phân trang chạy phía client. Bảng bếp: snapshot + SSE. Màn khách: giỏ và món đến từ snapshot + SSE kênh `session:<id>`; thay đổi gọi REST, kết quả quay về qua SSE. M1 đọc `GET /tables` lại mỗi khi `seq` của kênh `staff` đổi (`useRealtime(["staff"])`); `openSession` phát `session.opened` tới kênh `staff`.
 
 ### Key Design Decisions
 - Một cổng cho API + web (spike S1); chỉ nghe loopback.
-- Cấu hình đọc một lần trong config.ts; khoá API đọc riêng ở `apps/server/src/ai/index.ts`, không vào AppConfig, không log.
+- Cấu hình đọc một lần trong config.ts; khoá API đọc riêng, không log.
 - Tên tệp upload do server sinh: `<prefix><32hex>[-wN].<ext>`.
-- Idempotency-Key cho ghi (trừ PUT ảnh và mọi route có mật khẩu trong thân); gửi đơn dùng khoá giữ lại sau lỗi mạng để không tạo đơn thứ hai (BR20.3).
-- Web: `*View` thuần nhận props để test bằng `renderToStaticMarkup`; khoá test bằng `data-testid` (`c3-*`, `c4-*`, `a1-*`, `profile-*`, `m4-*`, `m6-*`, `m7-*`, `m9-*`).
+- Idempotency-Key cho ghi (trừ PUT ảnh và route có mật khẩu); `POST /sessions` và `join-codes` phát lại bằng mã MỚI khi replay (mã thô không lưu).
+- Web: `*View` thuần nhận props để test bằng `renderToStaticMarkup`; khoá test bằng `data-testid` (`m1-*`, `m2-*`, `c3-*`, `c4-*`, `login-*`, `a1-*`, `m4-*`, `m6-*`, `m7-*`, `m9-*`, `w1-*`).
 - Một thực thể `user` cho nhân viên và (sau này) khách.
 
 ### Improvement Opportunities
-- Màn khách: header chưa dùng `useShop()`; chưa có toast cố định theo viewport; `Dialog` không modal; dòng giỏ dồn nhiều điều khiển một hàng.
-- Thanh công cụ admin lặp và không thống nhất (`toolbarExtra` có sẵn nhưng chưa dùng); hai form (danh mục, nguyên liệu) lặp bố cục.
-- Quyền bếp lặp nhiều nơi; `joinBaseUrl` rơi về localhost âm thầm; chưa có CI (cổng cục bộ `bun run verify`).
+- QR bàn: hợp nhất `QrScreen` và `InviteQrDialog`/`InviteView` (hai nơi vẽ QR); `InviteQrDialog` chưa nhận `joinUrl` có sẵn nên mở ngay sau "Open session" sẽ tạo thêm mã.
+- Màn đăng nhập chưa có tab; "mã ngắn" cho khách cần đổi backend.
+- Thanh công cụ admin còn lặp; quyền bếp lặp nhiều nơi; `joinBaseUrl` rơi về localhost âm thầm; chưa có CI (cổng cục bộ `bun run verify`).
 
 ## Interaction Diagrams
-Khách gửi đơn ("Send order") và thấy thông báo:
-```mermaid
-sequenceDiagram
-  participant G as Khach
-  participant CV as CartView (c3)
-  participant CP as CartPanel
-  participant S as Server /api
-  participant OP as OrdersPanel (c4)
-  G->>CV: bam Send order (c3-send)
-  CV->>CP: onAskSend -> confirming {count, version}
-  CP-->>CV: hien Dialog open c3-confirm (khong modal, trong luong trang)
-  G->>CV: bam Send (c3-confirm-send)
-  CV->>CP: onConfirmSend
-  CP->>S: POST /sessions/id/orders {cartVersion} + Idempotency-Key
-  S-->>CP: 201 hoac loi CART_CHANGED / DISH_UNAVAILABLE / SESSION_CLOSED
-  CP->>CP: setFlash("Order sent") vao sessionStorage, navigate /c4
-  CP->>OP: OrdersPanel mount: takeFlash()
-  OP-->>G: Banner info c4-flash o dau OrdersView (khong sticky)
-```
-Text fallback: bấm Send order mở hộp xác nhận (đóng băng số món và phiên bản giỏ); xác nhận thì `CartPanel` gọi `POST /sessions/{id}/orders`; thành công thì lưu "Order sent" vào `sessionStorage`, chuyển sang C4, `OrdersPanel` đọc thông báo một lần và `OrdersView` vẽ `Banner` ở đầu nội dung. Lỗi `CART_CHANGED` đóng hộp và hiện cảnh báo trên nút Send; `DISH_UNAVAILABLE` đánh dấu dòng; `SESSION_CLOSED` chuyển sang `/c6`.
-
-Khách hủy một món: món `New` -> icon `X` (`c4-cancel-*`) -> `Dialog c4-cancel-dialog` -> `POST /items/{id}/cancel {expectedStatus: "New", version}`; món `Cooking`/`Ready` -> "Request cancel" kèm ghi chú -> `POST /items/{id}/cancel-requests`; người yêu cầu có thể `POST /cancel-requests/{id}/withdraw`. Lệch trạng thái (409 `STATUS_CONFLICT`) thì vẽ lại món từ `details.item` và hiện thông báo trên món.
-
-Thêm bàn ở Table setup (intent `admin-page-layout`, đích: form mở theo yêu cầu):
+Quản lý mở phiên bàn và hiện QR (hiện trạng, trang riêng):
 ```mermaid
 sequenceDiagram
   participant U as Quan ly
-  participant S as TablesAdminScreen (_staff.m7)
-  participant V as TablesAdminView
-  participant A as adminApi
-  U->>V: bam Add table (can them; chua co nut o lan quet truoc)
-  V->>S: onAdd -> formOpen = true
-  U->>V: dien name, seats, area, Save
-  V->>S: onSubmit -> tableBody(form)
-  S->>A: createTable / patchTable
-  A-->>S: ok hoac ApiError (TABLE_NAME_TAKEN -> loi o o name)
-  S->>S: reload() danh sach; dong form khi ok
+  participant M1 as TablesScreen (M1)
+  participant S as Server /api
+  participant M2 as QrScreen (M2)
+  U->>M1: bam Open session (m1-open-*)
+  M1->>S: POST /sessions {tableId} + Idempotency-Key
+  S->>S: openSession: nhan (ban-letter), cart, join code 15 phut; emit session.opened
+  S-->>M1: 201 {session, joinUrl, expiresAt}
+  M1->>M1: saveJoin(sessionId) vao sessionStorage
+  M1->>M2: navigate /m2/sessionId
+  M2->>M2: loadJoin -> QRCode.toDataURL(joinUrl) + dem nguoc
+  U->>M2: bam New QR
+  M2->>S: POST /sessions/id/join-codes
+  S-->>M2: 201 {joinUrl, expiresAt} (ma cu chua dung van hop le)
 ```
-Text fallback: bấm nút Add mở form (cờ `formOpen` ở screen), điền và lưu gửi `createTable` hoặc `patchTable`; lỗi tên trùng hiện dưới ô name; thành công tải lại danh sách và đóng form.
+Text fallback: "Open session" tạo phiên và mã đầu tiên, web lưu liên kết rồi chuyển sang M2; M2 vẽ QR tại trình duyệt và đếm ngược, "New QR" xin mã mới. Nút "QR" ở M1 mở lại M2 cho phiên đã có (đọc `sessionStorage`; trống thì hiện "No QR yet" cho tới khi bấm New QR).
 
-Đổi mật khẩu của chính mình (kiểm trước): web kiểm hai ô mật khẩu mới khớp; `PUT /me/password`; server kiểm mật khẩu hiện tại (giới hạn 5 lần/phút), băm mật khẩu mới, ghi trong giao dịch, thu hồi các phiên khác; 204.
+Khách vào phiên bằng QR:
+```mermaid
+sequenceDiagram
+  participant G as Khach
+  participant J as JoinScreen (/join/code)
+  participant S as Server /api
+  G->>J: mo URL tu QR
+  J->>S: GET /join/code (khong dung ma)
+  S-->>J: JoinInfo {shopName, label, codeState, alreadyInSession, currentSessionLabel}
+  G->>J: bam Start ordering
+  J->>S: POST /join/code {leaveCurrent?} (Idempotency theo ma)
+  S-->>J: 200 {sessionId, label, deviceLabel} + cookie guest_device
+  J->>J: saveGuestSession, navigate /c1
+```
+Text fallback: mở liên kết chỉ đọc thông tin; bấm "Start ordering" mới dùng mã (một thiết bị thắng). Đang ở phiên khác thì hỏi chuyển (`SESSION_SWITCH_REQUIRED`); mã dùng/hết hạn/phiên đóng chuyển sang `/c6`.
 
-Admin quản lý tài khoản: `AccountsScreen` -> `POST /admin/accounts` hoặc `PATCH /admin/accounts/{id}` (role/status, sửa tên/email) -> `staffAdmin` (`canManage`) -> SQLite; danh sách tải lại sau mỗi ghi.
+Đăng nhập nhân viên: `POST /auth/login` -> `StaffAccess.login` (giới hạn thử sai, argon2 verify, `staff_session`) -> 200 `Me` + cookie -> web `navigate(HOME_PATH[me.home])`; `_staff` đọc `GET /auth/me`, 401 thì về `/`.
 
-Thêm/sửa danh mục kèm ảnh: mở form (`formOpen`), mở Drawer ảnh (chỉ đổi draft), Save gửi JSON danh mục rồi áp ảnh (`applySingleImage`), thành công thì tải lại danh sách và đóng form. Lưu món kèm ảnh: JSON trước, rồi PUT ảnh thô; ảnh lỗi thì món vẫn đã lưu.
+Khách gửi đơn ("Send order"): bấm Send order mở `Dialog` xác nhận (đóng băng số món và phiên bản giỏ); `CartPanel` gọi `POST /sessions/{id}/orders {cartVersion}` + Idempotency-Key; thành công thì `setFlash("Order sent")`, chuyển sang C4, `OrdersPanel` `takeFlash()` và `OrdersView` vẽ `Banner` ở đầu. Lỗi `CART_CHANGED` đóng hộp và cảnh báo; `DISH_UNAVAILABLE` đánh dấu dòng; `SESSION_CLOSED` -> `/c6`. Hủy món: `New` -> `POST /items/{id}/cancel`; `Cooking`/`Ready` -> `POST /items/{id}/cancel-requests`; có `POST /cancel-requests/{id}/withdraw`; 409 `STATUS_CONFLICT` vẽ lại từ `details.item`.
 
-"Fill with AI": web `requestFill(name)` -> `POST /admin/dishes/ai-fill` hoặc `/admin/categories/ai-fill` -> `core.aiAssistant` (DeepSeek trước, Google dự phòng) -> `applyFill` chỉ đổi form khi thành công.
+Thêm bàn ở Table setup (M7): nút `m7-add` (`toolbarExtra`) -> `formOpen = true` -> điền, Save -> `tableBody(form)` -> `createTable`/`patchTable`; lỗi `TABLE_NAME_TAKEN` hiện ở ô name; thành công thì `reload()` và đóng form.
 
-Bếp đổi trạng thái món: `POST /items/{id}/advance {expectedStatus, version}`; kiểm quyền, ghi trong transaction, phát `item.changed` qua SSE; lệch `version` -> 409 `STATUS_CONFLICT`. Mở phiên và QR: `POST /api/sessions {tableId}` -> `openSession` -> `joinBaseUrl(config)` + `/join/<code>` -> 201. Đăng nhập nhân viên: `POST /auth/login` -> `StaffAccess.login` -> `staff_session` -> 200 `Me` + cookie; web `_staff` đọc `GET /auth/me`, 401 thì về `/`.
+Đổi mật khẩu của chính mình: web kiểm hai ô khớp; `PUT /me/password`; server kiểm mật khẩu hiện tại (5 lần/phút), băm, ghi trong giao dịch, thu hồi phiên khác; 204. Admin quản lý tài khoản: `AccountsScreen` -> `POST /admin/accounts` hoặc `PATCH /admin/accounts/{id}` -> `staffAdmin` (`canManage`).
+
+Thêm/sửa danh mục kèm ảnh: mở form, Drawer ảnh chỉ đổi draft, Save gửi JSON rồi áp ảnh; ảnh lỗi thì bản ghi vẫn đã lưu. "Fill with AI": `POST /admin/dishes/ai-fill` hoặc `/admin/categories/ai-fill` -> `core.aiAssistant` (DeepSeek trước, Google dự phòng). Bếp đổi trạng thái món: `POST /items/{id}/advance {expectedStatus, version}`; lệch `version` -> 409; phát `item.changed` qua SSE.

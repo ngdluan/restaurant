@@ -15,23 +15,25 @@
 ## Vai trò
 Khách (guest, không tài khoản, vào bằng mã QR), phục vụ (waiter), bếp (kitchen), quản lý (admin: Manager, SuperAdmin). Bảng `user` còn có vai trò `Customer` cho tương lai (chưa có luồng đăng nhập khách).
 
-## Intent `customer-ui-polish` (phân tích hiện tại; quét tập trung màn khách `apps/web/src/{components,routes,lib}`, nền d201fe6)
-Yêu cầu: làm đẹp giao diện đặt món của khách: (1) thanh đầu hiện tên quán (và logo nếu có) thay vì chữ cố định "Table ordering"; (2) giỏ hàng gọn hơn: thẻ dòng giỏ, nút +/-, ô ghi chú, giá, nút xóa, nút "Send order"; (3) thông báo/hộp xác nhận sau "Send order" luôn thấy được, không nằm ở đầu trang rồi trôi đi khi cuộn; (4) danh sách món đã đặt: thẻ món và nút hủy "x".
+## Intent `table-qr-popup-login-tab` (phân tích hiện tại; quét tập trung màn Tables/QR, đăng nhập, vào phiên; nền b64e3fa)
+Yêu cầu (theo tên intent và brief): (1) ở màn "Tables" của quản lý, nút QR của bàn và hành động "Open session" nay mở QR ở một TRANG RIÊNG; muốn hiện thành popup; (2) trang chính/đăng nhập công khai muốn có thêm một tab (dự kiến liên quan lối vào của khách/mã phiên).
 
-Hiện trạng đã kiểm (chi tiết ở architecture.md mục "Màn khách"):
-- Header khách ở `routes/_guest.tsx` dòng 57 ghi cứng "Table Ordering" kèm nhãn bàn; tên quán/logo chưa dùng, dù `GET /shop` và `useShop()` có sẵn và màn nhân viên đã dùng.
-- Dòng giỏ có tên, giá, người thêm, nút -/số lượng/+, ô ghi chú và nút Remove; hộp xác nhận gửi là `<dialog open>` không modal nên nằm trong luồng trang.
-- "Order sent" là `Banner` ở đầu màn C4, không cố định.
-- Không có i18n; chuỗi UI tiếng Anh cứng.
+Hiện trạng đã kiểm (chi tiết ở architecture.md mục "Mở phiên, QR bàn, đăng nhập và vào phiên"):
+- Màn "Tables" là M1 (`routes/_staff.m1.tsx`): "Open session" (quản lý/SuperAdmin) gọi `POST /sessions`, lưu liên kết QR rồi chuyển sang `/m2/$sessionId` (trang "Scan to order"); nút "QR" từng phiên cũng dẫn tới M2. "Table setup" (M7) là màn cài đặt bàn khác, không có nút QR.
+- Popup QR đã có: `InviteQrDialog` (mở từ W1 "Invite QR"), cùng `InviteView`; chưa dùng ở M1.
+- Trang `/` chỉ có form đăng nhập (username + mật khẩu), chưa có tab. Khách chỉ vào bằng liên kết `/join/<code>` từ QR; mã là chuỗi dài 128-bit dùng một lần, sống 15 phút; chưa có mã ngắn gõ tay.
+
+## Intent `customer-ui-polish` (đã hiện thực ở f28231d; phân tích ở lần quét trước)
+Làm đẹp giao diện đặt món của khách: thanh đầu hiện tên quán và logo (đã làm: `GuestHeader`), giỏ hàng gọn hơn, thông báo/hộp xác nhận sau "Send order" cố định theo viewport (`Dialog` nay `fixed`), thẻ món đã đặt và nút hủy "x". Không i18n; chuỗi UI tiếng Anh cứng.
 
 ## Intent `admin-page-layout` (quét trước, 2026-12-16; nay là phần shallow)
-Yêu cầu: thống nhất thiết kế bốn màn quản trị Menu (M4), Ingredients (M6), Table setup (M7) và Users (M9): (1) form thêm bàn của Table setup ẩn và chỉ hiện khi bấm "Add table"; (2) trên cả bốn màn, tab + ô tìm kiếm + nút Add nằm trên MỘT hàng flex ở đầu trang. Hiện trạng lúc đó: M6, M9/A1 và danh mục M4 đã dùng "nút Add mở form"; M7 là màn duy nhất còn form luôn hiện; ba thành phần (tab, tìm kiếm/lọc, nút Add) do ba nơi dựng (chi tiết ở architecture.md mục "Bố cục thanh công cụ các màn admin").
+Thống nhất thiết kế bốn màn quản trị Menu (M4), Ingredients (M6), Table setup (M7) và Users (M9): form thêm bàn của Table setup chỉ hiện khi bấm "Add table"; tab + tìm kiếm + nút Add cùng một hàng. Trên cây làm việc M7 đã có `formOpen` và nút `m7-add` qua `toolbarExtra` (xem architecture.md).
 
 ## Intent `profile-account-redesign` (quét trước, 2026-12-15; một phần đã thành hiện thực trên cây làm việc)
-Yêu cầu: Profile nhân viên hiện đại hơn và có email; màn Users nhất quán với màn admin khác (nút "Add account" mở form, form có email); về sau chỉ chính người dùng đổi mật khẩu của mình. Cập nhật đã thấy trên cây làm việc: `AccountsView` nay có cờ `formOpen` + nút `a1-add`, `AddForm` có `email`, cột Email, sửa tên và email nội tuyến, và KHÔNG còn hàng đặt lại mật khẩu của admin (các phần phía server và hồ sơ của intent đó không quét lại; xem api-documentation.md và code-quality-assessment.md để biết phần còn lại là shallow).
+Profile nhân viên hiện đại hơn và có email; màn Users nhất quán với màn admin khác (nút "Add account" mở form, form có email); về sau chỉ chính người dùng đổi mật khẩu của mình. `AccountsView` có `formOpen` + nút `a1-add`, cột Email, sửa tên và email nội tuyến, không còn hàng đặt lại mật khẩu của admin (phần server và hồ sơ không quét lại).
 
-## Intent `user-management-permissi` (đã hiện thực trên cây làm việc, chưa commit)
-Thay "Kitchen access" bằng Quản lý người dùng đầy đủ (ma trận vai trò x quyền, M9 tab Permissions; view nay là `permissions-matrix-view.tsx`), thêm Profile (đổi mật khẩu, avatar), menu trên cùng là menu avatar, DB sẵn sàng cho SSO (`user`, `user_identity`), khách và nhân viên là cùng một thực thể `user` khác vai trò.
+## Intent `user-management-permissi` (đã hiện thực trên cây làm việc)
+Thay "Kitchen access" bằng Quản lý người dùng đầy đủ (ma trận vai trò x quyền, M9 tab Permissions; view `permissions-matrix-view.tsx`), thêm Profile (đổi mật khẩu, avatar), menu trên cùng là menu avatar, DB sẵn sàng cho SSO (`user`, `user_identity`), khách và nhân viên là cùng một thực thể `user` khác vai trò.
 
 ## Intent `ingredient-category-form` (đã xử lý, commit e2df308)
 Quản lý thêm/sửa danh mục ở M4 và nguyên liệu ở M6; form hai cột (ảnh trái, trường phải), placeholder ảnh là nút mở Drawer ảnh, form danh mục có tiêu đề.

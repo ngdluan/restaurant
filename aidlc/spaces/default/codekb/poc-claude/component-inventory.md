@@ -4,99 +4,76 @@
 Vỏ HTTP Elysia, SSE, host web build, cấu hình, bootstrap. Phụ thuộc: core, db, contracts, elysia, @google/adk. `main.ts`, `server.ts`, `web.ts`, `config.ts`, `bootstrap.ts`, `api/routes.ts`, `api/menu-routes.ts`, `api/ai-routes.ts`, `api/uploads.ts`, `api/pipeline.ts`, `ai/index.ts`, `pixabay.ts`, `realtime/index.ts`.
 
 ## apps/web
-Giao diện TanStack Start cho khách, phục vụ, bếp, quản lý. Phụ thuộc: contracts, ui, lucide-react 1.89.0, @tanstack/react-table 8.21.3, @dnd-kit/core 6.3.1, qrcode, vaul ^1.1.2, embla-carousel-react ^8.6.0.
+Giao diện TanStack Start cho khách, phục vụ, bếp, quản lý. Phụ thuộc: contracts, ui, lucide-react 1.89.0, @tanstack/react-table 8.21.3, @dnd-kit/core 6.3.1, qrcode 1.5.4, vaul ^1.1.2, embla-carousel-react ^8.6.0.
 
-### Thành phần của intent `customer-ui-polish` (màn khách)
+## Thành phần của intent `table-qr-popup-login-tab` (bàn, QR, đăng nhập, vào phiên)
 Mỗi thành phần dưới đây có một mục `###` riêng (tên khớp khối Scope of Analysis).
 
-### GuestLayout
-apps/web/src/routes/_guest.tsx (86). Route layout `/_guest`. State `info` (`loadGuestSession`), `useRealtime(["session:<id>"])` -> `model`, `status`, `stopReason`; cấp `GuestContext {sessionId, label, deviceLabel, state, status, availability, loads}`. Vẽ: `header` `sticky top-0 z-10 border-b bg-card px-4 py-2` (dòng 55-62) với `span.text-lg.font-bold.text-primary` chuỗi cứng "Table Ordering" và `span[data-testid=guest-label]` = `info.label`; `ConnectionBanner`; `Banner` lỗi khi `unauthenticated|forbidden`; `div.pb-20 > Outlet`; `nav[aria-label=Guest]` `fixed inset-x-0 bottom-0 z-10` với `nav-menu`, `nav-cart` ("Cart (n)", n = tổng số lượng), `nav-orders`. Chưa có phiên: màn "Scan the QR code"; hết phiên: xóa phiên và chuyển `/c6`. Không dùng `useShop`.
+### TablesScreen
+apps/web/src/routes/_staff.m1.tsx (105). Route `/_staff/m1`, màn "Tables" (M1) của Manager/SuperAdmin/Waiter. State `error`, `opening` (tableId đang mở); `useAsync(GET /tables)` khóa `tables-<seq kênh staff>` (`useRealtime(["staff"])`), `ConnectionBanner`. Mỗi bàn là `Card m1-table-<name>`: tên, ghế, khu vực; danh sách `openSessions` (`m1-session-<label>`: `Badge`, huy hiệu yêu cầu hủy, `Link` "QR" `m1-qr-<label>` tới `/m2/$sessionId`, `Link` "Checkout" `m1-checkout-<label>` tới `/m3/$sessionId` khi `canManageSessions`); "Free" nếu không phiên; nút "Open session" `m1-open-<name>` (chỉ `canManageSessions`) gọi `openSession`: `POST /sessions {tableId}` -> `saveJoin` -> `navigate /m2/$sessionId`; lỗi hiện `Banner`. Chưa có test.
 
-### CartScreen
-apps/web/src/routes/_guest.c3.tsx (17). Route `/_guest/c3`: `main.mx-auto.max-w-2xl.p-4`, h1 "Cart", `CartPanel` (kèm `menuDishes` từ `useLiveMenu`).
+### QrScreen
+apps/web/src/routes/_staff.m2.$sessionId.tsx (108). Route `/_staff/m2/$sessionId` "Scan to order". State `join` (`loadJoin`), `qr` (data URL 288 px), `error`, `busy`; `useNow(250)`. Hiện `img m2-qr` khi còn hạn, ngược lại ô `m2-expired` ("Expired" hoặc "No QR yet"); `m2-countdown` bằng `formatCountdown`; nút "New QR" `m2-new-qr` gọi `POST /sessions/{id}/join-codes` và `saveJoin`; `Link` "Back to tables" `m2-back` về `/m1`. Chưa có test. Trùng chức năng với `InviteQrDialog`/`InviteView`.
 
-### CartPanel
-apps/web/src/components/cart-panel.tsx (212). Hành vi C3 (BR22.3), dùng chung C3, cột phải C1w và nhân viên (`waiter/StaffOrdering.tsx`). Props `onSent`, `onSessionClosed`, `menuDishes`. State `local` (giỏ mới hơn từ lỗi), `error`, `warning`, `notices`, `sending`, `confirming {count, version}`, `removing`, `serverUnavailable`; `sendKey` (ref, Idempotency-Key giữ sau lỗi mạng). Hàm `change`, `remove`, `addSuggested`, `removeUnavailable`, `askSend`, `confirmSend` (gọi `setFlash("Order sent")` rồi `navigate("/c4")` hoặc `onSent`), `handle` (SESSION_CLOSED, CART_LINE_REMOVED, CART_CHANGED, DISH_UNAVAILABLE). Truyền hết cho `CartView`; khối gợi ý qua `TogetherBlock`.
+### InviteScreen
+apps/web/src/routes/_guest.c7.tsx (71). Route `/_guest/c7` "Invite someone": tạo mã bằng `POST /sessions/{guest.sessionId}/join-codes` một lần mỗi lượt vào (`started` ref), QR 256 px, đếm ngược theo `expiresAt` server; `SESSION_CLOSED` -> `/c6`. Dùng `InviteView`.
 
-### CartView
-apps/web/src/components/cart-view.tsx (198). View thuần C3; xuất `CartViewProps`, `addedByText`. `section[aria-label=Cart][data-testid=cart-view]`. Mỗi dòng `li > Card[c3-line-*]`: tên (`font-bold`) + giá `formatMoney(unitPrice*quantity)` (`tabular-nums`), "Added by ..."/"You" (`c3-added-*`), nhãn hết hàng (`c3-gone-*`), thông báo dòng (`c3-notice-*`, `role=status`), rồi MỘT hàng `flex items-center gap-2`: `Button outline icon` `-` (`c3-minus-*`), số lượng (`c3-qty-*`, `w-8`), `+` (`c3-plus-*`, tắt >= 20), `Input` ghi chú (`c3-note-*`, `maxLength 200`, lưu onBlur, `key` theo `cart.version`), `Button ghost` "Remove" (`c3-remove-*`). Card tổng (`c3-total`), `Banner` cảnh báo `c3-warning`, nút "Remove unavailable items" (`c3-remove-unavailable`), nút `Button size="lg"` "Send order" (`c3-send`, tắt khi `sending` hoặc có món hết). Hộp `Dialog open` "Send N items to the kitchen?" (`c3-confirm`, `c3-confirm-send`, `c3-confirm-back`) và "Remove X?" (`c3-remove-confirm`, `c3-remove-yes`, `c3-remove-no`). Giỏ rỗng `c3-empty`; `c3-count` sr-only. Test: `u4-ui.test.tsx`, `u7-ui.test.tsx`.
+### InviteView
+apps/web/src/components/invite-view.tsx (79). View thuần "mời": `section[aria-label=Invite] invite-view`; `InviteState` loading|ready|error; `Card` "Scan to join this session", ảnh `c7-qr` 256 px (mờ khi hết hạn) hoặc ô `c7-placeholder`; `c7-countdown` ("One-time code · expires in m:ss" hoặc "Expired"); vùng đọc màn hình `c7-live` (`countdownAnnouncement` ở 5 phút, 1 phút, hết hạn); nút `c7-new` "New code" hoặc `c7-retry` "Try again"; `Banner c7-error`. Dùng bởi `InviteScreen` và `InviteQrDialog`.
 
-### OrdersScreen
-apps/web/src/routes/_guest.c4.tsx (14). Route `/_guest/c4`: `main.mx-auto.max-w-2xl.p-4`, h1 "Your orders", `OrdersPanel`.
+### InviteQrDialog
+apps/web/src/components/waiter/InviteQrDialog.tsx (81). Popup "Invite to <label>" đã có: props `{sessionId, label, onClose}`; `Dialog open className="w-[min(24rem,92vw)]"` (`w1-invite-dialog`) chứa `InviteView` và nút Close `w1-invite-close`. State `join`, `qr`, `state`, `busy`; khi mount dùng `loadJoin(sessionId)` nếu chưa hết hạn, ngược lại `create()` = `POST /sessions/{id}/join-codes` + `saveJoin`; vẽ QR 256 px bằng `qrcode`; đếm ngược `useNow(250)`. Hạn chế: không nhận `joinUrl` có sẵn từ `POST /sessions` (mở ngay sau "Open session" mà `sessionStorage` đã có thì dùng lại, còn lại tạo thêm mã). Hiện chỉ `waiter/ServiceScreen.tsx` dùng (`invite` state, `SessionList onInvite`); không `onDismiss` (Escape không đóng).
 
-### OrdersPanel
-apps/web/src/components/orders-panel.tsx (124). Hành vi C4 (BR22.4), dùng chung C4 và cột History của C1w. State `overrides`, `notices`, `error`, `busy`, `dialog {kind: cancel|request, item}`, `note`, `flash` (`takeFlash()` một lần khi mount). `cancel`, `request`, `withdraw`, `fail` (STATUS_CONFLICT, CANCEL_ALREADY_REQUESTED, CANCEL_REQUEST_CLOSED, SESSION_CLOSED); món lấy từ `guest.state.items` hợp nhất với `overrides` qua `newerItem`.
+### LoginScreen
+apps/web/src/routes/index.tsx (75). Route `/` (S1) đăng nhập nhân viên: `main.mx-auto.min-h-dvh.max-w-sm`, h1 "Sign in", một `Card > form` với `Input` username (`login-username`) và password (`login-password`), `Banner login-error`, nút `login-submit` ("Signing in..." khi bận). Submit: `POST /auth/login {username, password}` (`key: null`) rồi `navigate(HOME_PATH[me.home])`. Không có tab, không có lối vào cho khách, không đọc `useShop`. Chưa có test.
 
-### OrdersView
-apps/web/src/components/orders-view.tsx (221). View thuần C4; xuất `OrdersViewProps`, `sortHistory` (chưa phục vụ trước, Served sau), `decisionText`. `Banner info c4-flash` (thông báo "Order sent", đầu phần, trong luồng), `Banner` lỗi `c4-error`, `ul c4-items aria-live=polite`. Mỗi món `li > Card[c4-item-*]`: `"{quantity} × {dishName}"`, "Note: ...", `formatMoney`, `StatusBadge`, nút hủy `IconButton` icon-only (`ACTION_ICONS.cancel`, icon `X`, `c4-cancel-*`, chỉ khi `New`), nút chữ "Request cancel" (`c4-request-*`, chỉ khi Cooking/Ready), khối "Cancel requested" + "Withdraw cancel request" (`c4-pending-*`, `c4-withdraw-*`), `c4-decision-*`, `c4-notice-*`. Card "Subtotal" (`c4-subtotal`, `subtotalOf` từ `realtime/merge.ts`). `Dialog` `c4-cancel-dialog` (`c4-cancel-yes/no`) và `c4-request-dialog` (`Textarea c4-request-note` 200 ký tự, `c4-request-send`, `c4-request-keep`). Test: `u4-ui.test.tsx`.
+### JoinScreen
+apps/web/src/routes/join.$code.tsx (138). Route `/join/$code` "Start ordering": `GET /join/{code}` (`useAsync`, khóa là `code`), tiêu đề = `shopName`, "You are joining <label>" (`join-label`); nút `join-start` ("Continue ordering" nếu `alreadyInSession`); `POST /join/{code}` rồi `saveGuestSession` và `/c1`; đang ở phiên khác thì `dialog join-switch` ("Leave and join"/"Stay in"); mã `used`/`invalidated`/lạ hoặc `SESSION_CLOSED` chuyển `/c6?reason=` (`reasonFor`). Mở trang không dùng mã.
 
-### ConnectionBanner
-apps/web/src/components/connection-banner.tsx (12). `Banner warning data-testid=reconnecting` "Reconnecting..." khi `status === "reconnecting"` (BR7.4); nằm trong luồng dưới header.
+### StaffLayout
+apps/web/src/routes/_staff.tsx (99). Layout `/_staff`: `GET /auth/me` (`useAsync` khóa "me"); 401 -> `/`; header với `ShopMark` + `shop-name`, `nav[aria-label=Screens]` theo `NAV_BY_ROLE[role]` (M1 nhãn "Tables") + `visibleSetupNav(permissions)` (M7 nhãn "Table setup"), `UserMenu`; `StaffContext`, `ReloadMeContext`, `SessionExpiredDialog`; `logOut` = `POST /auth/logout` rồi `/`.
 
-### shop (lib)
-apps/web/src/lib/shop.tsx (91). `DEFAULT_SHOP` (name "My Restaurant", logoUrl null, primaryColor "#B4532A"), `loadShopOnce`/`refreshShop`/`resetShopCache` (một `GET /shop` mỗi lần tải trang, NFR2.8), `applyTheme` (ghi `--color-primary`), `shopInitial`, `ShopProvider` (bọc ở `__root.tsx`), `useShop()` -> `{shop, reload}`, `ShopMark({shop, size=32})` (logo qua `<img>` `shop-logo` hoặc chữ cái đầu `shop-initial`). Dùng ở `_staff.tsx` (header: `ShopMark` + `shop-name`), `c6.tsx` (`phone`), `_staff.m8.tsx`; CHƯA dùng ở `GuestLayout`. Test: `theme.test.tsx`.
+### Dialog
+packages/ui/src/field.tsx (hàm ở dòng 100-133). `<dialog>` gốc, props `{title, onDismiss?, className?, ...}`; lớp `fixed inset-0 z-50 m-auto h-fit max-h-[90vh] w-[min(28rem,92vw)] overflow-auto ... shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]` (nền mờ bằng bóng lan), `autoFocus`, Escape -> `onDismiss`; caller đặt `open`; `h2#dialog-title`. Dùng ở mọi hộp thoại khách, M4, checkout, `InviteQrDialog`. Mọi `Dialog` cùng trang trùng `id="dialog-title"`.
 
-### guest (lib)
-apps/web/src/lib/guest.ts (26). `GuestState`, `GuestContext`, `useGuest()` (ném lỗi ngoài layout khách).
+### TableSessions
+packages/core/src/table-sessions/index.ts (389). Lớp miền phiên bàn: `openSession(tx, actor, tableId)` (SA, M; nhãn bằng `smallestFreeLetter`; hook `onSessionOpened` tạo giỏ; `issueJoinCode`; `emit session.opened`), `createJoinCode`, `getJoinInfo`, `join` (cập nhật có điều kiện `used_at`; `SESSION_SWITCH_REQUIRED`), `replayJoin` (cửa sổ 60 s, `JOIN_REPLAY_WINDOW_MS`), `authenticateDevice`, `canSubscribe`, `closeSession` (vô hiệu mã chưa dùng). Phụ thuộc `floor-plan`, `shop-profile`, `labels`, `ids`.
 
-### flash (lib)
-apps/web/src/lib/flash.ts (20). `setFlash(message)`, `takeFlash()`: một thông báo ngắn từ màn này sang màn sau qua `sessionStorage["guest.flash"]` (C3 -> C4 "Order sent"); lỗi lưu trữ bị nuốt có chủ ý.
+### StaffAccess
+packages/core/src/staff-access/index.ts (hàm `login` dòng 114-146 được đọc sâu; phần còn lại shallow). `login(username, password)`: kiểm `LoginLimiter`, argon2 (`Bun.password.verify`, dummy hash khi không có user), ghi `staff_session` (SHA-256 của token 32 byte, TTL `SESSION_TTL_MS`), trả `{token, expiresAt, me}`; mọi lỗi `WRONG_CREDENTIALS`.
 
-## Thành phần của intent `admin-page-layout` (lần quét trước; nay shallow, mô tả giữ nguyên)
 ### TablesAdminView
-apps/web/src/components/tables-admin-view.tsx. View thuần M7 "Table setup" (`main.max-w-4xl`): `Card > form m7-form` luôn render (lúc quét), `QueryTable` (`searchText`, filter `area`, `m7-tables`). Chưa có `formOpen`/`onAdd` lúc đó. Test: `m7.test.tsx`.
+apps/web/src/components/tables-admin-view.tsx (213). View thuần M7 "Table setup" (`main.max-w-6xl`): `banner`, `notice` (`m7-notice`), `Card > form m7-form` chỉ khi `formOpen` (name/seats/area, `m7-save`, `m7-cancel`), `QueryTable` (`m7-tables`, `searchText`, filter `area`, cột Table/Seats/Area/Open sessions/Actions với `IconButton` sửa `m7-edit-*` và xóa `m7-delete-*`) và nút `m7-add` "Add table" đặt qua `toolbarExtra` khi form đóng. Xuất `TableForm`, `BLANK_TABLE`, `IN_USE_TEXT`, `parseSeats`, `tableBody`, `deleteMessage`. Không có nút QR/Open session. Test: `m7.test.tsx`.
 
 ### TablesAdminScreen
-apps/web/src/routes/_staff.m7.tsx. Route `/_staff/m7`; state `form`, `editing`, `errors`, `banner`, `notice`, `busy`; `useAsync(adminApi.listTables)`.
+apps/web/src/routes/_staff.m7.tsx (114). Route `/_staff/m7`; state `form`, `editing`, `errors`, `banner`, `notice`, `busy`, `formOpen`; `useAsync(adminApi.listTables)`; `run` (đặt lại thông báo, gọi, `reload()` luôn), `submit` (create/patch, đóng form khi ok), `remove`; lỗi `TABLE_NAME_TAKEN` vào ô name, `CONFLICT_IN_USE` -> banner `IN_USE_TEXT`.
 
-### IngredientsView
-apps/web/src/components/ingredients-view.tsx. View thuần M6: nút `m6-add` khi `formOpen` false; `Card > form m6-form` khi mở; `QueryTable` `m6-ingredients`. Route `routes/_staff.m6.tsx`.
+### join-store (lib)
+apps/web/src/lib/join-store.ts (48). Phía nhân viên: `StoredJoin {joinUrl, expiresAt}`, `saveJoin/loadJoin` trong `sessionStorage` khóa `join:<sessionId>` (chỉ tab này, không để URL). Phía khách: `GuestSessionInfo {sessionId, label, deviceLabel?}`, `saveGuestSession/loadGuestSession/clearGuestSession` trong `localStorage` khóa `guest.session`.
 
-### MenuAdminView
-apps/web/src/components/menu-admin-view.tsx. View thuần M4 (`max-w-6xl`): `Tabs idPrefix="m4"` Categories/Dishes, `m4-add-category`, `m4-add-dish`, `Dialog` xóa (`m4-confirm-*`). Test: `m4.test.tsx`, `menu-admin-tabs.test.tsx`.
+### api (lib)
+apps/web/src/lib/api.ts (134). `api<T>(method, path, opts)`: `fetch /api<path>` cùng origin; `Idempotency-Key` UUID cho ghi (trừ `key: null`), thử lại một lần khi lỗi mạng; `ApiError`; `errorText`; `notifySessionExpired` (401, ngoài `/auth/login|me|logout`); `apiBlob`.
 
-### AccountsView
-apps/web/src/components/accounts-view.tsx. View thuần A1/tab Users: `PageShell` hoặc `EmbeddedShell`; nút `a1-add`, form `a1-add-form`, `QueryTable` cột Display name/Username/Email/Role/Status/Actions; `AddForm`, `EditForm`. Test: `a1.test.tsx`.
+## Thành phần của intent `customer-ui-polish` (màn khách; lần quét trước, đã hiện thực ở f28231d; shallow)
+- `GuestLayout` (`routes/_guest.tsx`): đọc phiên khách (`loadGuestSession`), SSE `session:<id>`, cấp `GuestContext`; header nay là `GuestHeader` (`components/guest-header.tsx`: `ShopMark` + tên quán `guest-shop-name`, nhãn bàn `guest-label`, đặt `document.title`), `ConnectionBanner`, `Outlet`, nav dưới.
+- `CartScreen` (`routes/_guest.c3.tsx`) -> `CartPanel` (`cart-panel.tsx`: hành vi C3, dùng chung C1w và `waiter/StaffOrdering.tsx`; `setFlash("Order sent")` rồi `/c4`) -> `CartView` (`cart-view.tsx`: `c3-line-*`, `c3-send`, `c3-confirm*`).
+- `OrdersScreen` (`routes/_guest.c4.tsx`) -> `OrdersPanel` (`orders-panel.tsx`, `takeFlash`) -> `OrdersView` (`orders-view.tsx`: `c4-flash`, `c4-item-*`, `c4-cancel-*`, `c4-request-*`, `c4-subtotal`).
+- `ConnectionBanner` (`connection-banner.tsx`), `shop (lib)` (`lib/shop.tsx`: `DEFAULT_SHOP`, `loadShopOnce`, `applyTheme`, `ShopProvider`, `useShop`, `ShopMark`), `guest (lib)` (`lib/guest.ts`), `flash (lib)` (`lib/flash.ts`).
 
-### AccountsScreen
-apps/web/src/components/accounts-screen.tsx. State `formOpen`, `form`, `editingId`, `editForm`, `errors`, `banner`, `busy`; dùng làm A1 và tab Users (`embedded`).
+## Thành phần của intent `admin-page-layout` (lần quét trước; shallow)
+- `IngredientsView` (`ingredients-view.tsx`, M6: `m6-add`, `m6-form`, `QueryTable m6-ingredients`), `MenuAdminView` (`menu-admin-view.tsx`, M4: `Tabs idPrefix="m4"`, `m4-add-*`, `Dialog` xóa `m4-confirm-*`), `AccountsView` (`accounts-view.tsx`: `a1-add`, `a1-add-form`) và `AccountsScreen` (`accounts-screen.tsx`, A1 và tab Users `embedded`), `UsersScreen` (`routes/_staff.m9.tsx`, `Tabs idPrefix="m9"`), `Tabs` (`tabs.tsx`: `Tabs`, `TabList`, `TabPanel`; WAI-ARIA, điều khiển), `QueryTable` (`query-table.tsx`: search + filter + `DataTable` + pager, `toolbarExtra`), `DataTableSearch`, `PermissionsMatrixView`, `account-rules` (lib), `adminApi` (lib `admin.ts`), `staff (lib)` (`lib/staff.ts`: `StaffContext`, `useStaff`, `HOME_PATH`, `NAV_BY_ROLE`, `SETUP_NAV`, `visibleSetupNav`, `canManageSessions`).
 
-### UsersScreen
-apps/web/src/routes/_staff.m9.tsx. M9 "User management": `Tabs idPrefix="m9"` Users (nhúng `AccountsScreen embedded`) và Permissions (`PermissionsPanel` -> `PermissionsMatrixView`).
-
-### Tabs
-apps/web/src/components/tabs.tsx. `Tabs` (controlled), `TabPanel` (`hidden` khi không chọn), `TabDef`; WAI-ARIA; không có slot cùng dòng với tablist.
-
-### QueryTable
-apps/web/src/components/query-table.tsx. Search + filter + `DataTable` + pager; thanh công cụ `flex flex-wrap items-center gap-2` với `toolbarExtra` (chưa view nào dùng).
-
-### DataTableSearch
-apps/web/src/components/data-table-search.tsx. Ô tìm kiếm có icon `Search`/`X`; `relative w-full sm:max-w-sm`.
-
-### PermissionsMatrixView
-apps/web/src/components/permissions-matrix-view.tsx. Tab Permissions của M9 (thay `kitchen-access-view.tsx`). Chỉ lướt.
-
-### account-rules (lib)
-apps/web/src/lib/account-rules.ts. `creatableRoles`, `rowActions`, `FORBIDDEN_TEXT`.
-
-### adminApi (lib)
-apps/web/src/lib/admin.ts. `adminApi` (xem api-documentation.md), `fieldErrors`, `checkDishImageFile`, `dishImageErrorText`.
-
-### staff (lib)
-apps/web/src/lib/staff.ts. `StaffContext`, `useStaff`, `useReloadMe`, `NAV_BY_ROLE`, `SETUP_NAV`, `visibleSetupNav`. Chỉ lướt.
-
-## Thành phần của intent `profile-account-redesign` (lần trước; shallow, đọc lại tệp khi cần)
-- `ProfileScreen` (`routes/_staff.profile.tsx`), `ProfileView` (`components/profile-view.tsx`), `UserMenu` (`components/user-menu.tsx`), `StaffLayout` (`routes/_staff.tsx`: header với `ShopMark` + tên quán, `UserMenu`, `StaffContext`, `ReloadMeContext`, `SessionExpiredDialog`).
-- Server/core/db: `StaffAccess` (`packages/core/src/staff-access/index.ts`), `StaffAdmin` (`admin.ts`), `user` (schema), `roles` (contracts `X_ROLES`, `PERMISSIONS`), `routes` (server `api/routes.ts`).
+## Thành phần của intent `profile-account-redesign` (lần trước; shallow)
+`ProfileScreen` (`routes/_staff.profile.tsx`), `ProfileView` (`profile-view.tsx`), `UserMenu` (`user-menu.tsx`); server/core/db: `StaffAdmin` (`staff-access/admin.ts`), `user` (schema), `roles` (contracts `X_ROLES`, `PERMISSIONS`), `routes` (`api/routes.ts`).
 
 ## Còn lại của apps/web (shallow)
-`MenuScreen` (`components/menu-screen.tsx`, C1/C1w, dùng `CartPanel`/`OrdersPanel`), `DishCard`, `TogetherBlock` (`suggestions.tsx`), `MenuAdminScreen` (M4 route), `IngredientsScreen` (M6 route), `ImageField`, `ImageDrawer` (`drawer.tsx` bọc vaul, Portal), `DishFormView`, `DishCarousel`, `image-draft` (lib), `DataTable`, `Popover`, `Avatar`, `OverflowMenu`, bếp K1, phục vụ, thanh toán, trợ lý AI.
+`MenuScreen` (`menu-screen.tsx`, C1/C1w), `DishCard`, `TogetherBlock` (`suggestions.tsx`), `MenuAdminScreen` (M4), `IngredientsScreen` (M6), `ImageField`, `ImageDrawer` (`drawer.tsx` bọc vaul, Portal), `DishFormView`, `DishCarousel`, `image-draft` (lib), `DataTable`, `Popover`, `Avatar`, `OverflowMenu`, bếp K1, phục vụ W1 (`ServiceScreen`, `SessionList`, `SessionDetail`), thanh toán, trợ lý AI.
 
-## packages/ui (đọc để trả lời, ngoài tập snapshot)
-Viết tay kiểu shadcn (cva + `cn`): `Button` (variant default/outline/ghost/danger; size default/sm/lg/icon/icon-xs; `min-h-11`; mặc định `type="button"`), `Card` (`rounded-xl border p-4 shadow-sm`), `Badge`/`StatusBadge`, `Input`, `Textarea`, `Label`, `Banner` (tone info/warning/error; `role` alert cho error, status cho còn lại), `Field`, `IconButton` (`label` bắt buộc -> `aria-label` + `title`), `ACTION_ICONS` (nhãn tiếng Anh mặc định; `cancel` = icon `X`), `Dialog` (`<dialog>` gốc, `m-auto w-[min(28rem,92vw)]`, không `showModal`), `cn`, `formatMoney` (`Intl.NumberFormat("en-US")` + " ₫"), `formatCountdown`; `theme.css` (token màu, font `Nunito Sans`).
+## packages/ui (ngoài vùng sâu, trừ `Dialog`)
+Viết tay kiểu shadcn (cva + `cn`): `Button` (variant default/outline/ghost/danger; size default/sm/lg/icon/icon-xs; `min-h-11`; mặc định `type="button"`), `Card`, `Badge`/`StatusBadge`, `Input`, `Textarea`, `Label`, `Banner` (tone info/warning/error), `Field`, `IconButton` (`label` bắt buộc -> `aria-label` + `title`), `ACTION_ICONS`, `cn`, `formatMoney`, `formatCountdown`; `theme.css` (token màu, font `Nunito Sans`).
 
 ## packages/db, packages/core khác
-Drizzle SQLite, migration 0000-0007; các bounded context core khác không đọc ở lần này.
+Drizzle SQLite, migration 0000-0007; các bounded context core khác (floor-plan, ordering, checkout...) không đọc ở lần này.
 
 ## scripts, spikes
 Công cụ vận hành (`demo.ts`, `db-migrate.ts`, seed, `reset-password.ts`, scan-secrets...) và bốn spike S1-S4 (ngoài runtime).

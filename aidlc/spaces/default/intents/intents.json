@@ -118,5 +118,13 @@
     "scope": "express",
     "status": "complete",
     "request": "bf79b2fc"
+  },
+  {
+    "uuid": "01a27fca-7fae-7eaf-b360-5f799f95a6a5",
+    "slug": "table-qr-popup-login-tab",
+    "dirName": "261216-table-qr-popup-login-tab",
+    "scope": "express",
+    "status": "in-flight",
+    "request": "55f8cb58"
   }
 ]
