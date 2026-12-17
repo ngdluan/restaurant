@@ -1,6 +1,6 @@
 # API Documentation
 
-REST dưới tiền tố `/api` (Elysia); schema trong packages/contracts/src/schemas.ts. SSE cho thời gian thực. Ghi yêu cầu header Origin nằm trong `ALLOWED_ORIGINS` (`originAllowed`, apps/server/src/api/app.ts). Intent `guest-table-menu` (phân tích) KHÔNG cần đổi API: dùng lại `POST /sessions/{sessionId}/join-codes`.
+REST dưới tiền tố `/api` (Elysia); schema trong packages/contracts/src/schemas.ts. SSE cho thời gian thực. Ghi yêu cầu header Origin nằm trong `ALLOWED_ORIGINS` (`originAllowed`, apps/server/src/api/app.ts). Intent `share-popup-fit` (phân tích) KHÔNG đổi API: lỗi thuần giao diện (kích thước, xếp lớp, cách đóng của `Dialog`); popup vẫn dùng `POST /sessions/{sessionId}/join-codes` như cũ.
 
 ## Bề mặt phục vụ web
 - `GET /health` (cũng `/api/health`).
@@ -14,7 +14,7 @@ REST dưới tiền tố `/api` (Elysia); schema trong packages/contracts/src/sc
 - Admin: `/admin/accounts`, `/admin/permissions`, `/admin/shop`, `/admin/shop/logo`, `/admin/tables`, `/admin/categories`, `/admin/dishes`, `/admin/ingredients`.
 - Phiên và giỏ, khác: `/tables`, `/sessions...`, `GET /menu`, `/recommendations/*`, `/realtime/*`.
 
-## Mã mời của phiên: ai được gọi và trả gì (đã kiểm ở intent `guest-table-menu`; routes.ts ~133-195, ~435-452; `X_ROLES` ở contracts/roles.ts)
+## Mã mời của phiên: ai được gọi và trả gì (đã kiểm ở intent `guest-table-menu`; routes.ts ~133-195, ~435-452; `X_ROLES` ở contracts/roles.ts; shallow ở lần quét này)
 | Route | Quyền | Thân / kết quả | Ghi chú |
 |---|---|---|---|
 | `POST /sessions/{sessionId}/join-codes` | SA, M, W, G (`auth: "any"`) | không thân -> 201 `JoinCodeResult {joinUrl, shortCode, expiresAt}` | thiết bị khách chỉ cho phiên của mình (`createJoinCode`: `actor.kind === "device" && actor.sessionId !== sessionId` -> `FORBIDDEN`; ApiLayer cũng từ chối phiên khác bằng 403); phiên đóng -> `SESSION_CLOSED`; ghi `opLog invite.create`; giới hạn riêng `JOIN_CODES_PER_MINUTE` theo `jc:<kind>:<id>` (429 + Retry-After); replay Idempotency-Key cấp mã MỚI (`replayWithNewCode`); `joinUrl` = `joinBaseUrl(config)/join/<code>`, mã ngắn 6 ký tự của cùng mã một lần |
@@ -22,7 +22,7 @@ REST dưới tiền tố `/api` (Elysia); schema trong packages/contracts/src/sc
 | `GET /join/{code}` | công khai | `JoinInfo {shopName, sessionId, label, codeState, currentSessionLabel, alreadyInSession, deviceLabel?}` | `{code}` là mã dài hoặc mã ngắn (`findCode` theo độ dài <= `SHORT_CODE_MAX_INPUT`); tra mã ngắn bị giới hạn `SHORT_CODE_LOOKUPS_PER_MINUTE` toàn server; không dùng mã (BR3.4) |
 | `POST /join/{code}` | công khai | `JoinBody {leaveCurrent?}` -> 200 `{sessionId, label, deviceLabel}` + cookie `guest_device` | Idempotency theo hash mã; lỗi `NOT_FOUND`, `SESSION_CLOSED`, `JOIN_CODE_EXPIRED`, `JOIN_CODE_USED`, `SESSION_SWITCH_REQUIRED`; một thiết bị thắng |
 
-Kết luận cho khách: một khách đã vào phiên có thể tự lấy QR, liên kết và mã ngắn của chính phiên mình bằng một lời gọi; không cần endpoint "đọc thông tin mời" mới. Mỗi lần gọi tạo một mã thật (mã cũ chưa dùng vẫn hợp lệ), nên popup nên tái dùng mã còn hạn trong `sessionStorage` (`loadJoin`). Tên bàn của khách có sẵn ở client (`GuestContext.label`, `GuestSessionInfo.label`), không cần gọi thêm.
+Kết luận cho khách: một khách đã vào phiên có thể tự lấy QR, liên kết và mã ngắn của chính phiên mình bằng một lời gọi; không cần endpoint "đọc thông tin mời" mới. Mỗi lần gọi tạo một mã thật (mã cũ chưa dùng vẫn hợp lệ), nên popup tái dùng mã còn hạn trong `sessionStorage` (`loadJoin`). Tên bàn của khách có sẵn ở client (`GuestContext.label`, `GuestSessionInfo.label`).
 
 `joinBaseUrl` = `PUBLIC_BASE_URL` hoặc `http://localhost:<port>` (rơi về localhost âm thầm). Mã thô chỉ có trong phản hồi; DB chỉ lưu SHA-256 (`join_code.token_hash`) cùng `short_code` (unique index `join_code_short_code`).
 

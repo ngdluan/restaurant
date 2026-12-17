@@ -28,8 +28,9 @@ export function GuestHeaderMenu({ onShare }: { onShare: () => void }) {
 /**
  * FR1: the shop's logo and name on the left, this table's label on the right. Also sets the tab title.
  * With `sessionId` (FR1.1) the label is a button with a menu (FR1.2); "Share this session" opens the invite
- * popup (FR2.1). The popup is rendered next to the Popover, not inside it, because the Popover closes on any
- * mousedown outside its own DOM. Without `sessionId` the label is plain text.
+ * popup (FR2.1). The popup is rendered after the sticky `<header>` (FR3.1: a fixed dialog inside a sticky,
+ * z-10 header is trapped in its stacking context and sits under the bottom bars), and outside the Popover,
+ * which closes on any mousedown outside its own DOM. Without `sessionId` the label is plain text.
  */
 export function GuestHeader({ tableLabel, sessionId }: { tableLabel: string; sessionId?: string }) {
   const { shop } = useShop();
@@ -39,16 +40,16 @@ export function GuestHeader({ tableLabel, sessionId }: { tableLabel: string; ses
     document.title = shop.name;
   }, [shop.name]);
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2">
-      <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <ShopMark shop={shop} size={32} />
-          <span className="truncate text-lg font-bold text-primary" data-testid="guest-shop-name">
-            {shop.name}
-          </span>
-        </div>
-        {sessionId ? (
-          <>
+    <>
+      <header className="sticky top-0 z-10 border-b border-border bg-card px-4 py-2">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <ShopMark shop={shop} size={32} />
+            <span className="truncate text-lg font-bold text-primary" data-testid="guest-shop-name">
+              {shop.name}
+            </span>
+          </div>
+          {sessionId ? (
             <Popover open={menuOpen} onOpenChange={setMenuOpen} className="shrink-0">
               <PopoverTrigger>
                 <button
@@ -67,16 +68,16 @@ export function GuestHeader({ tableLabel, sessionId }: { tableLabel: string; ses
                 }}
               />
             </Popover>
-            {inviteOpen ? (
-              <InviteQrDialog sessionId={sessionId} label={tableLabel} onClose={() => setInviteOpen(false)} />
-            ) : null}
-          </>
-        ) : (
-          <span className={labelClass} data-testid="guest-label">
-            {tableLabel}
-          </span>
-        )}
-      </div>
-    </header>
+          ) : (
+            <span className={labelClass} data-testid="guest-label">
+              {tableLabel}
+            </span>
+          )}
+        </div>
+      </header>
+      {sessionId && inviteOpen ? (
+        <InviteQrDialog sessionId={sessionId} label={tableLabel} onClose={() => setInviteOpen(false)} />
+      ) : null}
+    </>
   );
 }

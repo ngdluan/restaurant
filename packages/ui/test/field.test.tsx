@@ -43,6 +43,38 @@ describe("Dialog is pinned to the viewport (customer-ui-polish FR3)", () => {
   });
 });
 
+describe("Dialog fits the phone viewport (share-popup-fit)", () => {
+  const findDialog = (el: ReactElement) => expand(el).find((e) => e.type === "dialog") as ReactElement;
+
+  test("A (FR1.1, FR1.2): the height is capped by dvh with a vh fallback and it scrolls", () => {
+    const cls = String(props(findDialog(<Dialog open title="T" />)).className);
+    expect(cls).toContain("supports-[height:100dvh]:max-h-[calc(100dvh-2rem)]");
+    expect(cls).toContain("max-h-[90vh]");
+    expect(cls).toContain("overflow-y-auto");
+  });
+
+  test("B (FR2.1): a close button shows only with onDismiss and calls it", () => {
+    let dismissed = 0;
+    const withDismiss = expand(<Dialog open title="T" onDismiss={() => dismissed++} />);
+    const btn = withDismiss.find((e) => props(e)["data-testid"] === "dialog-close") as ReactElement;
+    expect(btn).toBeDefined();
+    expect(props(btn)["aria-label"]).toBe("Close");
+    (props(btn).onClick as () => void)();
+    expect(dismissed).toBe(1);
+    const without = expand(<Dialog open title="T" />);
+    expect(without.some((e) => props(e)["data-testid"] === "dialog-close")).toBe(false);
+  });
+
+  test("C (NFR1): the title keeps its id inside the sticky row", () => {
+    const tree = expand(<Dialog open title="T" onDismiss={() => {}} />);
+    const h2 = tree.find((e) => props(e).id === "dialog-title") as ReactElement;
+    expect(h2.type).toBe("h2");
+    const row = tree.find((e) => String(props(e).className ?? "").includes("sticky")) as ReactElement;
+    expect(row).toBeDefined();
+    expect(expand(row).includes(h2)).toBe(true);
+  });
+});
+
 describe("U2 Field (NFR10.2)", () => {
   test("the label is tied to the control by htmlFor", () => {
     const tree = expand(

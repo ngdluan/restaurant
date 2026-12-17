@@ -15,6 +15,29 @@ describe("customer-ui-polish FR1 guest header", () => {
   });
 });
 
+describe("share-popup-fit", () => {
+  const src = join(import.meta.dir, "../src/components");
+
+  test("D (FR3.1): InviteQrDialog is rendered after </header>, not inside it", () => {
+    const code = readFileSync(join(src, "guest-header.tsx"), "utf8");
+    expect(code.indexOf("<InviteQrDialog")).toBeGreaterThan(code.indexOf("</header>"));
+  });
+
+  test("E (FR3.2, NFR1): the label and closed menu render as before", () => {
+    const plain = renderToStaticMarkup(<GuestHeader tableLabel="Table 5" />);
+    expect(plain).toMatch(/<span[^>]*data-testid="guest-label"/);
+    const withSession = renderToStaticMarkup(<GuestHeader tableLabel="Table 5" sessionId="s1" />);
+    expect(withSession).toMatch(/<button[^>]*data-testid="guest-label"/);
+    expect(withSession).not.toContain("w1-invite-dialog");
+  });
+
+  test("FR2.2: InviteQrDialog closes on a pointerdown outside the dialog (source check)", () => {
+    const code = readFileSync(join(src, "waiter/InviteQrDialog.tsx"), "utf8");
+    expect(code).toContain('document.addEventListener("pointerdown"');
+    expect(code).toContain('document.removeEventListener("pointerdown"');
+  });
+});
+
 describe("guest-table-menu", () => {
   test("A (NFR2): without sessionId the label stays a plain span with no button", () => {
     const html = renderToStaticMarkup(<GuestHeader tableLabel="Table 5" />);

@@ -1,7 +1,7 @@
 import type { JoinCodeResult } from "@app/contracts";
 import { Button, Dialog } from "@app/ui";
 import QRCode from "qrcode";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api.ts";
 import { useNow } from "../../lib/hooks.ts";
 import { loadJoin, saveJoin } from "../../lib/join-store.ts";
@@ -23,6 +23,18 @@ export function InviteQrDialog({ sessionId, label, onClose }: InviteQrDialogProp
   const [state, setState] = useState<InviteState>("loading");
   const [busy, setBusy] = useState(false);
   const now = useNow(250);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // FR2.2: a touch on the dimmed area (outside the dialog) closes it. `pointerdown` is registered after mount, i.e.
+  // after the click that opened the dialog has already fired its pointerdown, so it cannot close it at once.
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const el = dialogRef.current;
+      if (el && e.target instanceof Node && !el.contains(e.target)) onClose();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [onClose]);
 
   const create = useCallback(async () => {
     setBusy(true);
@@ -64,6 +76,7 @@ export function InviteQrDialog({ sessionId, label, onClose }: InviteQrDialogProp
   const remaining = join && now > 0 ? Date.parse(join.expiresAt) - now : null;
   return (
     <Dialog
+      ref={dialogRef}
       open
       title={`Invite to ${label}`}
       className="w-[min(26rem,94vw)]"

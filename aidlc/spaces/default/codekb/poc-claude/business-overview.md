@@ -15,14 +15,17 @@
 ## Vai trò
 Khách (guest, không tài khoản, vào bằng mã QR), phục vụ (waiter), bếp (kitchen), quản lý (admin: Manager, SuperAdmin). Bảng `user` còn có vai trò `Customer` cho tương lai (chưa có luồng đăng nhập khách).
 
-## Intent `guest-table-menu` (phân tích hiện tại; quét tập trung khu khách đặt món, nền ee1333a)
-Yêu cầu: trên thanh trên của trang đặt món của khách (hiện logo quán, tên quán, tên bàn), bấm tên bàn mở một dropdown có MỘT mục "share ordering session"; chọn mục đó mở popup hiện thông tin bàn, mã QR, liên kết tham gia và mã ngắn (cùng dữ liệu popup mời của nhân viên `components/waiter/InviteQrDialog.tsx`).
+## Intent `share-popup-fit` (phân tích hiện tại; quét tập trung `Dialog`/`Drawer` và popup chia sẻ phiên của khách, nền 5300d89)
+Lỗi cần sửa: trên trình duyệt điện thoại, popup "chia sẻ phiên" (mở từ tên bàn ở header trang đặt món của khách) cao hơn vùng nhìn thấy: phần trên và dưới bị cắt, nút Close không bấm được nên không đóng được popup.
 
-Hiện trạng đã kiểm (chi tiết ở architecture.md mục "Khu khách: header, chia sẻ phiên"):
-- Tên bàn ở header hiện là `<span data-testid="guest-label">` không bấm được (`components/guest-header.tsx`).
-- Khách ĐÃ có quyền tạo mã mời cho phiên của mình: `POST /sessions/{sessionId}/join-codes` cho phép vai trò G (thiết bị khách chỉ với phiên của mình). Trang `/c7` ("Invite someone") đã dùng đúng lời gọi này nhưng không có liên kết nào dẫn tới nó trong nav khách. Không cần đổi server/contracts.
-- `InviteQrDialog` + `InviteView` đã hiện QR, liên kết, mã ngắn, đếm ngược; nhận `{sessionId, label, onClose}` nên dùng lại được từ header khách.
-- Chưa có dropdown dùng sẵn cho văn bản bấm được: `Popover` (`components/popover.tsx`) và `OverflowMenu` (nút "..." icon) có sẵn.
+Kết luận từ mã nguồn (chi tiết ở architecture.md mục "Kích thước và xếp lớp của `Dialog`"):
+- Popup cao khoảng 700 px (QR 256 px, mã ngắn, liên kết, đếm ngược, nút "New code", tiêu đề, hàng Close) và `Dialog` giới hạn `max-h-[90vh]`: `vh` trên di động là viewport lớn nên `overflow-auto` không bật.
+- `InviteQrDialog` được dựng bên trong `<header sticky z-10>`; `z-50` của dialog bị nhốt trong ngữ cảnh z-10 nên thanh điều hướng đáy (z-10), nút giỏ (z-10), nút trợ lý (z-20) đè lên phần đáy, nơi có Close.
+- Trên cảm ứng chỉ có nút Close để đóng (không bấm nền, Escape chỉ có ở bàn phím).
+- Mọi `Dialog` khác và `Drawer` (`max-h-[90vh]`) cùng lớp lỗi đơn vị nhưng chưa lộ ra vì ngắn hơn.
+
+## Intent `guest-table-menu` (đã hiện thực ở 8a750cf; phân tích lần trước, nay shallow)
+Trên thanh trên của trang đặt món của khách, tên bàn là nút mở dropdown có MỘT mục "Share this session"; chọn mục đó mở popup (QR, liên kết, mã ngắn) dùng lại `InviteQrDialog`. Khách đã có quyền tạo mã mời cho phiên của mình (`POST /sessions/{sessionId}/join-codes`, vai trò G); không đổi server. Trang `/c7` đã bị gỡ (test D của `guest-header.test.tsx`).
 
 ## Intent `table-qr-popup-login-tab` (đã hiện thực ở 11fbb9a; phân tích lần trước, nay shallow)
 Quản lý mở QR bằng popup `InviteQrDialog` thay vì trang riêng M2 ở màn Tables (M1), và trang `/` có tab đăng nhập/nhập mã ngắn. Mã ngắn và `JoinCodeResult.shortCode` đã có trong code nay (kho kiến thức cũ ghi "chưa có mã ngắn" là lỗi thời).

@@ -9,7 +9,7 @@
 | packages/contracts/src | lib | `index.ts` (hằng số ảnh, `JOIN_CODE_TTL_MS`, `UPLOAD_PREFIXES`, cookie), `schemas.ts`, `events.ts`, `errors.ts`, `roles.ts`, `actor.ts`, `avatar.ts`, `discount.ts` |
 | packages/core/src | lib | bounded context: ai-assistant, checkout, floor-plan, kitchen-workflow, menu-catalog, ordering, recommendations, shop-profile, staff-access, table-sessions, uploads, demo-setup; `admin-guard.ts` |
 | packages/db | lib | `src/schema/*`, `ensure-name-keys.ts`, `drizzle/0000..0007` |
-| packages/ui | lib | `components.tsx` (Button, Card, Badge, StatusBadge, Input, Textarea, Label, Banner), `field.tsx` (Field, Dialog), `icon-button.tsx`, `action-icons.ts`, `utils.ts`, `theme.css`; `test/` |
+| packages/ui | lib | `components.tsx` (Button, Card, Badge, StatusBadge, Input, Textarea, Label, Banner), `field.tsx` (Field, Dialog), `icon-button.tsx`, `action-icons.ts`, `utils.ts`, `theme.css`; `test/` (`button-variants`, `contrast`, `field`, `icon-button`) |
 | scripts | tooling | `demo.ts`, `db-migrate.ts`, seed, `reset-password.ts`, scan-secrets... |
 | gốc repo | cấu hình | package.json, turbo.json, bunfig.toml, biome.json, tsconfig.base.json, `.env.example` |
 
@@ -22,28 +22,24 @@
 - Web: route giữ/gọi hành vi (`*Panel`, `*Screen`) và `*View` thuần nhận props; khoá test bằng `data-testid`.
 - Đặt tên TypeScript chuẩn; comment đầu tệp giải thích mục đích kèm mã BR/AC/FR (JSDoc ngắn trên component).
 
-## Vùng phân tích sâu của intent `guest-table-menu`: khu khách, header, chia sẻ phiên (nền ee1333a)
+## Vùng phân tích sâu của intent `share-popup-fit`: `Dialog`/`Drawer` và popup chia sẻ phiên (nền 5300d89)
 | Nhóm | Tệp | Dòng | Ghi chú |
 |---|---|---|---|
-| Header khách | `components/guest-header.tsx` `GuestHeader({tableLabel})` | 28 | `header.sticky.top-0.z-10`; `ShopMark` + `guest-shop-name`; nhãn bàn `span.rounded-full.bg-muted` `guest-label` (không bấm được); đặt `document.title`; không biết `sessionId` |
-| Layout khách | `routes/_guest.tsx` `GuestLayout` | 80 | `loadGuestSession`, `useRealtime`, `GuestContext`, `<GuestHeader tableLabel={info.label} />`, nav Menu/Cart/Orders; chưa có phiên thì hiện "Scan the QR code" |
-| Ngữ cảnh khách | `lib/guest.ts` `GuestContext`, `useGuest`, `GuestState` | 30 | có `sessionId`, `label`, `deviceLabel` |
-| Popup mời | `components/waiter/InviteQrDialog.tsx` `InviteQrDialog({sessionId,label,onClose})` | 92 | `Dialog` `w1-invite-dialog` title `Invite to <label>`; `loadJoin` còn hạn thì dùng, ngược lại `POST .../join-codes` + `saveJoin`; `onDismiss=onClose`; nút `w1-invite-close` |
-| View mời | `components/invite-view.tsx` `InviteView`, `countdownAnnouncement`, `formatShortCode` | 136 | `c7-qr`, `c7-short-code`, `c7-copy-code`, `c7-link`, `c7-copy-link`, `c7-countdown`, `c7-new`, `c7-retry`, `c7-error`, `c7-live` |
-| Trang mời của khách | `routes/_guest.c7.tsx` `InviteScreen` | 71 | cùng lời gọi, nhưng không có liên kết tới `/c7` trong nav; lặp logic với popup |
-| Lưu QR/phiên | `lib/join-store.ts` | 50 | `StoredJoin {joinUrl, shortCode?, expiresAt}`; `saveJoin/loadJoin` (sessionStorage `join:<id>`); `saveGuestSession/loadGuestSession/clearGuestSession` (localStorage `guest.session`) |
-| Dropdown có sẵn | `components/popover.tsx` `Popover`, `PopoverTrigger`, `PopoverContent`; `components/overflow-menu.tsx` `OverflowMenu`, `OverflowItem` | 93 / 70 | `OverflowMenu` có trigger là nút "..." icon, mục `{id,label,icon,onSelect,disabled,danger,testId}`, `role="dialog"` cho `PopoverContent`; chưa có menu với trigger là chữ |
-| Server: route | `apps/server/src/api/routes.ts` | ~906 | `POST /sessions/{sessionId}/join-codes` (~435-452), `GET|POST /join/{code}` (~133-195), `replayWithNewCode` |
-| Server: giới hạn | `apps/server/src/api/pipeline.ts` `enforceRateLimit` | | thêm `jc:<kind>:<id>` `JOIN_CODES_PER_MINUTE` cho `join-codes` |
-| Server: miền | `packages/core/src/table-sessions/index.ts` `TableSessions.createJoinCode`, `issueJoinCode`, `findCode` | 389 | thiết bị khách khác phiên -> `FORBIDDEN`; phiên đóng -> `SESSION_CLOSED` |
-| Contracts | `packages/contracts/src/schemas.ts` `JoinCodeResultSchema`; `roles.ts` hàng `X_ROLES` | | `{joinUrl, shortCode, expiresAt}`; `["SA","M","W","G"]` |
-| UI | `packages/ui/src/field.tsx` `Dialog` | | `fixed inset-0 z-50`, Escape -> `onDismiss` |
+| Hộp thoại chung | `packages/ui/src/field.tsx` `Dialog` | 100-133 | lớp ở dòng 111: `fixed inset-0 z-50 m-auto h-fit max-h-[90vh] w-[min(28rem,92vw)] overflow-auto ... shadow-[0_0_0_100vmax_...]`; Escape ở dòng 118-124; không bấm nền |
+| Theme | `packages/ui/src/theme.css` | 25 | `body:has(dialog[open]) { overflow: hidden }` (dòng 23-25); token màu |
+| Styles app | `apps/web/src/styles.css` | 10 | `body { min-height: 100dvh }`; `@source` quét `packages/ui/src` |
+| Header khách | `components/guest-header.tsx` `GuestHeader`, `GuestHeaderMenu` | 82 | header `sticky top-0 z-10` (dòng 42); popup dựng bên trong (dòng 70-72) |
+| Popup mời | `components/waiter/InviteQrDialog.tsx` | 92 | `Dialog ... className="w-[min(26rem,94vw)]"` (66-72); Close ở đáy (85-89) |
+| View mời | `components/invite-view.tsx` `InviteView` | 136 | `Card` p-4 gap-3: QR 256, mã ngắn, liên kết, đếm ngược, New code |
+| Drawer | `components/drawer.tsx` | 101 | `DrawerContent` `max-h-[90vh]` (dòng 42) |
+| Test | `apps/web/test/guest-header.test.tsx`, `packages/ui/test/field.test.tsx` | | markup tĩnh; `Dialog` kiểm `fixed`, `inset-0`, Escape; không kiểm `max-h`/`dvh`/vị trí DOM |
 
-Test liên quan: `apps/web/test/guest-header.test.tsx` (header, markup tĩnh, không router); `home-invite.test.tsx` và `u4-ui.test.tsx` (`InviteView` `c7-*`); `apps/server/test/sessions.test.ts`, `join-race.test.ts`. Chưa có test cho `InviteQrDialog` hay `OverflowMenu`.
+Khu vực liên quan, đọc lướt: `routes/_guest.tsx` (nav `fixed bottom-0 z-10`, dòng 66), `components/menu-screen.tsx` (nút giỏ `fixed bottom-16 z-10`, dòng 243), `components/assistant/AssistantFab.tsx` (`fixed bottom-32 z-20`), `AssistantPanel.tsx` (`fixed z-30 max-h-[80vh]`), và các nơi dùng `Dialog` (xem component-inventory.md, mục `Dialog`). Khóa `data-testid` cần giữ: `w1-invite-dialog`, `w1-invite-close`, `c7-*`, `guest-label`, `guest-menu-share`, `guest-shop-name`.
 
 ## Vùng đã quét trước (shallow)
+- Khu khách, header, chia sẻ phiên (`guest-table-menu`): `routes/_guest.tsx`, `lib/guest.ts`, `lib/join-store.ts`, `components/popover.tsx`, `components/overflow-menu.tsx`; server `apps/server/src/api/routes.ts` (`POST /sessions/{id}/join-codes` ~435-452, `GET|POST /join/{code}` ~133-195), `api/pipeline.ts`, `packages/core/src/table-sessions/index.ts`, `packages/contracts/src/schemas.ts` (`JoinCodeResultSchema`), `roles.ts` (`X_ROLES`).
 - Staff Tables/QR/đăng nhập/vào phiên (`table-qr-popup-login-tab`): `routes/_staff.m1.tsx`, `_staff.m2.$sessionId.tsx`, `index.tsx`, `join.$code.tsx`, `_staff.tsx`, `lib/staff.ts`, `lib/api.ts`, `components/tabs.tsx`, `tables-admin-view.tsx`; `packages/db/src/schema/{table-sessions,floor-plan}.ts`.
-- Màn khách khác: `_guest.c1/c3/c4`, `menu-screen.tsx`, `cart-panel.tsx` -> `cart-view.tsx`, `orders-panel.tsx` -> `orders-view.tsx`, `routes/c6.tsx` + `closed-view.tsx`, `lib/shop.tsx`, `lib/flash.ts`, `styles.css`. Test markup tĩnh: `u4-ui`, `u7-ui`, `theme`, `c1-realtime`, `no-raw-html`.
+- Màn khách khác: `_guest.c1/c3/c4`, `menu-screen.tsx`, `cart-panel.tsx` -> `cart-view.tsx`, `orders-panel.tsx` -> `orders-view.tsx`, `routes/c6.tsx` + `closed-view.tsx`, `lib/shop.tsx`, `lib/flash.ts`. Test markup tĩnh: `u4-ui`, `u7-ui`, `theme`, `c1-realtime`, `no-raw-html`.
 - Admin (`admin-page-layout`): M4 `menu-admin-view.tsx`, M6 `ingredients-view.tsx`, M7 `tables-admin-view.tsx`, M9 `accounts-screen.tsx`/`accounts-view.tsx`/`permissions-matrix-view.tsx`, `query-table.tsx`, `data-table*.tsx`, `pagination.tsx`, `lib/admin.ts`, `lib/account-rules.ts`.
 - Hồ sơ: `routes/_staff.profile.tsx`, `profile-view.tsx`, `user-menu.tsx`, `avatar.tsx`; core `staff-access/{index,admin,avatar,permissions,sessions}.ts`.
-- Ảnh/form: `image-field.tsx`, `image-drawer.tsx`, `dish-form-view.tsx`, `dish-carousel.tsx`, `drawer.tsx`, `lib/image-draft.ts`. Bếp `kitchen/*`, phục vụ `waiter/*`, thanh toán `checkout/*`, AI `assistant/*`.
+- Ảnh/form: `image-field.tsx`, `image-drawer.tsx`, `dish-form-view.tsx`, `dish-carousel.tsx`, `lib/image-draft.ts`. Bếp `kitchen/*`, phục vụ `waiter/*`, thanh toán `checkout/*`, AI `assistant/*`.

@@ -24,31 +24,36 @@ flowchart LR
 ```
 Text fallback: khách và nhân viên -> (tunnel) -> apps/server -> core -> SQLite và thư mục uploads; server phục vụ web build và gọi AI; config.ts đọc `.env`.
 
-### Khu khách: header, chia sẻ phiên (intent `guest-table-menu`; đọc từ cây làm việc, nền ee1333a)
-Cấu trúc: `routes/__root.tsx` (`ShopProvider`) -> `routes/_guest.tsx` (`GuestLayout`: `loadGuestSession` từ localStorage `guest.session`, `useRealtime(["session:<id>"])`, cấp `GuestContext {sessionId, label, deviceLabel, state, status, availability, loads}`) -> `GuestHeader tableLabel` + `ConnectionBanner` + `Outlet` + nav dưới (Menu `/c1`, Cart `/c3`, Orders `/c4`).
+### Kích thước và xếp lớp của `Dialog` (intent `share-popup-fit`; đọc từ cây làm việc, nền 5300d89)
+Lỗi: popup chia sẻ phiên của khách (GuestHeader -> InviteQrDialog -> `Dialog`) cao hơn vùng nhìn thấy trên điện thoại, bị cắt trên/dưới, nút Close ở đáy không bấm được. Nguyên nhân gốc (xác nhận bằng mã nguồn, chưa đo trên thiết bị):
 
 ```mermaid
 flowchart TD
-  GL["_guest GuestLayout (info.sessionId, info.label)"] --> GH["GuestHeader tableLabel: ShopMark + ten quan + span guest-label (khong bam duoc)"]
-  GL --> CTX["GuestContext value: sessionId, label"]
-  GL --> NAV["nav: Menu, Cart, Orders (khong co lien ket toi /c7)"]
-  C7["_guest.c7 InviteScreen: trang /c7"] -->|"POST /sessions/guest.sessionId/join-codes"| API["routes.ts join-codes auth any, X_ROLES co G"]
-  IQ["waiter InviteQrDialog sessionId,label,onClose"] -->|"cung lenh goi + loadJoin/saveJoin"| API
-  API --> TS["TableSessions.createJoinCode: thiet bi chi cho phien cua minh"]
-  IQ --> IV["InviteView: QR, short code, link, countdown, New code"]
-  C7 --> IV
-  POP["components/popover.tsx Popover, PopoverTrigger, PopoverContent"] -.co san.-> OM["OverflowMenu: nut ... icon"]
+  ROOT["trang khach (_guest GuestLayout)"] --> HDR["header sticky top-0 z-10 = stacking context z-10"]
+  HDR --> DLG["InviteQrDialog -> dialog fixed inset-0 z-50 (chi co tac dung TRONG ngu canh z-10)"]
+  ROOT --> NAV["nav fixed bottom-0 z-10 (sau header trong DOM, ve de len)"]
+  ROOT --> CART["nut gio fixed bottom-16 z-10"]
+  ROOT --> FAB["AssistantFab fixed bottom-32 z-20 / AssistantPanel z-30"]
+  DLG -. "day dialog (nut Close) bi che" .-> NAV
+  DLG -. bi che .-> CART
+  DLG -. bi che .-> FAB
 ```
-Text fallback: `GuestHeader` chỉ nhận `tableLabel` và vẽ tên bàn là `span`. Khách đã có đường tạo mã mời cho phiên của mình: `POST /sessions/{id}/join-codes` (auth `any`, vai trò G cho phép; `createJoinCode` từ chối thiết bị khách khác phiên với `FORBIDDEN`). `InviteScreen` (`/c7`) và `InviteQrDialog` đều gọi nó và dựng bằng `InviteView`. `Popover` và `OverflowMenu` là các khối dropdown hiện có.
+Text fallback: dialog nằm trong header z-10 nên các phần tử `fixed` ngoài header (nav đáy z-10 vẽ sau, nút giỏ z-10, FAB z-20, panel z-30) vẽ đè lên đáy dialog, chỗ nút Close.
 
-Điểm kiến trúc đã kiểm (cho thiết kế dropdown + popup):
-- **Không cần đổi server/contracts/DB**: `JoinCodeResult {joinUrl, shortCode, expiresAt}`; đã có `short_code` unique (`join_code.short_code`); giới hạn tốc độ `JOIN_CODES_PER_MINUTE` (pipeline.ts, theo `jc:<kind>:<id>`), mỗi lần mở popup tạo một mã thật nếu `sessionStorage` không có mã còn hạn (`loadJoin`).
-- **`InviteQrDialog`** (waiter/InviteQrDialog.tsx): props `{sessionId, label, onClose}`; `Dialog open title="Invite to <label>" className="w-[min(26rem,94vw)]" onDismiss=onClose data-testid="w1-invite-dialog"`; nút Close `w1-invite-close`. Tên thư mục `waiter/` nhưng không phụ thuộc vào vai trò nhân viên; dùng lại ở khu khách cần chấp nhận, hoặc tách ra chỗ chung.
-- **`InviteView`** hiện QR 256 px, khối mã ngắn (`c7-short-code` dạng "ABC 234", `c7-copy-code`), liên kết (`c7-link`, `c7-copy-link`), đếm ngược, nút "New code"; tiêu đề thông tin bàn chỉ nằm ở tiêu đề `Dialog` ("Invite to <label>") chứ `InviteView` không hiện nhãn bàn riêng.
-- **`GuestHeader`** (28 dòng): `sticky top-0 z-10`; nhãn bàn là `span.rounded-full.bg-muted` `guest-label`; không biết `sessionId` (chỉ `tableLabel`); `guest-header.test.tsx` dựng `<GuestHeader tableLabel="Table 5" />` bằng `renderToStaticMarkup` không có router hay `GuestContext`, nên thêm prop bắt buộc hay `useGuest()` bên trong sẽ làm gãy test này (dùng prop tùy chọn hoặc component con).
-- **`Popover`**: đóng khi `mousedown` ngoài vùng của nó và khi Escape; `PopoverTrigger` bọc đúng một nút con (`cloneElement`, `aria-haspopup="dialog"`); `PopoverContent` `absolute top-full z-50`. Dialog phải được dựng NGOÀI cây DOM của `Popover` (mousedown trong dialog sẽ làm popover đóng) và cần đóng menu khi chọn mục (như `OverflowMenu` gọi `setOpen(false)` rồi `onSelect`).
-- **`Dialog`** (packages/ui/src/field.tsx): `<dialog open>` cố định `fixed inset-0 z-50`, Escape -> `onDismiss`, `id="dialog-title"` cố định (hai dialog cùng lúc trùng id).
-- **Lưu trữ**: `loadJoin/saveJoin` (sessionStorage `join:<sessionId>`) dùng chung staff và khách; khách thêm `guest.session` ở localStorage.
+1. **Kích thước**: `Dialog` có `h-fit max-h-[90vh] overflow-auto` trong khung `fixed inset-0` (field.tsx:111). `vh` trên di động là viewport lớn (thanh địa chỉ ẩn); vùng nhìn thấy thật nhỏ hơn. Nội dung popup mời ~700 px (padding 40 + tiêu đề 40 + `Card` {padding 32, dòng tiêu đề 28, QR 256, mã ngắn ~60, liên kết ~68, đếm ngược 28, "New code" ~40, khoảng cách ~60} + hàng Close ~52): lớn hơn vùng nhìn thấy (550-700 px) nhưng nhỏ hơn 90vh, nên `overflow-auto` KHÔNG bật; hộp tràn khỏi khung `fixed inset-0` nên bị cắt, và margin `auto` không còn căn giữa khi tràn.
+2. **Không cuộn được**: `body:has(dialog[open]) { overflow: hidden }` (theme.css:23) khóa cuộn trang; `fixed` không cuộn theo trang; dialog không tự cuộn (xem mục 1).
+3. **Xếp lớp**: `GuestHeader` dựng `InviteQrDialog` bên trong `<header className="sticky top-0 z-10">` (guest-header.tsx:42, 70-72). `sticky` + `z-10` tạo stacking context nên `z-50` của dialog (và bóng nền mờ `shadow-[0_0_0_100vmax]`) chỉ xếp trong ngữ cảnh z-10; nav đáy z-10 (`_guest.tsx:66`, sau header trong DOM) và nút giỏ z-10 vẽ chồng lên, `AssistantFab` z-20 và `AssistantPanel` z-30 còn cao hơn. Header KHÔNG có `transform`/`filter` nên không đổi containing block của `fixed` (giả thuyết containing block bị bác).
+4. **Cách đóng**: `<dialog open>` không modal: không `::backdrop`, không handler bấm nền; Escape cần phím vật lý (và dialog phải giữ focus). Trên cảm ứng chỉ có nút Close; vì nút bị che hay tràn nên không đóng được.
+5. **Cùng lớp lỗi, chưa lộ**: các `Dialog` khác (xác nhận gửi đơn, hủy món, checkout, sold out, bếp, session-expired...) ngắn hơn và nằm ngoài ngữ cảnh z-10, `SoldOutDialog` rộng `32rem` là ứng viên cao nhất; `Drawer` (drawer.tsx:42) `max-h-[90vh]` cùng lỗi đơn vị (nhưng qua Portal nên không bị nhốt z); `AssistantPanel` `max-h-[80vh]` không có `overflow`.
+
+Hướng sửa (ghi nhận cho stage sau, không áp dụng ở đây): dùng `dvh` hoặc `calc(100dvh - 2rem)` cho `max-h` và bảo đảm khối nội dung cuộn trong dialog (nút Close luôn tới được, vd. đưa Close lên đầu hay sticky đáy); dựng dialog ngoài header (portal hoặc cạnh `GuestHeader` trong `GuestLayout`); thêm bấm nền để đóng. Phải giữ `data-testid` (`w1-invite-dialog`, `w1-invite-close`, `c7-*`, `guest-label`, `guest-menu-share`), Escape -> `onDismiss`, `id="dialog-title"`, và test `field.test.tsx` (lớp có `fixed`, `inset-0`).
+
+### Khu khách: header, chia sẻ phiên (intent `guest-table-menu`; lần quét trước, đã hiện thực ở 8a750cf)
+Cấu trúc: `routes/__root.tsx` (`ShopProvider`) -> `routes/_guest.tsx` (`GuestLayout`: `loadGuestSession` từ localStorage `guest.session`, `useRealtime(["session:<id>"])`, cấp `GuestContext {sessionId, label, deviceLabel, state, status, availability, loads}`) -> `GuestHeader tableLabel sessionId?` + `ConnectionBanner` + `Outlet` + nav dưới (Menu `/c1`, Cart `/c3`, Orders `/c4`).
+
+`GuestHeader({tableLabel, sessionId?})`: có `sessionId` thì tên bàn là nút `guest-label` (có caret) mở `Popover` -> `GuestHeaderMenu` (`role="menu"`, một mục "Share this session" `guest-menu-share`); chọn mục thì đóng menu và đặt `inviteOpen`, dựng `InviteQrDialog` bên cạnh `Popover` (không trong nó, vì `Popover` đóng khi `mousedown` ngoài) nhưng vẫn trong `<header>`. Không có `sessionId` thì tên bàn là `span`. Khách tạo mã mời qua `POST /sessions/{id}/join-codes` (auth `any`, G cho phép; `createJoinCode` từ chối thiết bị khác phiên với `FORBIDDEN`); popup dùng mã còn hạn trong `sessionStorage` (`loadJoin`) hoặc xin mã mới.
+
+Điểm kiến trúc còn đúng: không đổi server/contracts/DB; `JOIN_CODES_PER_MINUTE` giới hạn tốc độ; `InviteQrDialog` props `{sessionId, label, onClose}`, `Dialog open title="Invite to <label>" className="w-[min(26rem,94vw)]" onDismiss=onClose data-testid="w1-invite-dialog"`, nút Close `w1-invite-close`; `InviteView` hiện QR 256 px, mã ngắn, liên kết, đếm ngược, "New code"; `Popover` `PopoverContent` `absolute top-full z-50`; `guest-header.test.tsx` render `GuestHeader` tĩnh (không router/`GuestContext`); `loadJoin/saveJoin` (sessionStorage `join:<sessionId>`) dùng chung staff và khách. (Ghi chú: các mô tả cũ về trang `/c7` và `InviteScreen` đã lỗi thời; test D của `guest-header.test.tsx` khẳng định `routes/_guest.c7.tsx` đã bị gỡ.)
 
 ### Mở phiên, QR bàn, đăng nhập và vào phiên (intent `table-qr-popup-login-tab`; đã hiện thực ở 11fbb9a; quét trước, shallow)
 Màn "Tables" của quản lý là M1 (`_staff.m1.tsx`), KHÁC M7 "Table setup". Sau intent đó M1 mở popup `InviteQrDialog`; trang `/` có tab (đăng nhập / nhập mã ngắn); `GET /join/{code}` nhận cả mã ngắn (`findCode`, giới hạn `SHORT_CODE_LOOKUPS_PER_MINUTE`).
@@ -91,13 +96,14 @@ Request vào Elysia pipeline (origin check, rate limit, idempotency, auth, `auth
 - Idempotency-Key cho ghi; `POST /sessions` và `join-codes` phát lại bằng mã MỚI khi replay (mã thô không lưu).
 - Web: `*View` thuần nhận props để test bằng `renderToStaticMarkup`; khoá test bằng `data-testid` (`m1-*`, `c3-*`, `c4-*`, `c7-*`, `w1-*`, `guest-*`, `login-*`...).
 - Một thực thể `user` cho nhân viên và (sau này) khách.
+- `Dialog` là `<dialog open>` không modal, ghim viewport bằng `fixed inset-0`; hệ quả: chịu ảnh hưởng của stacking context tổ tiên và không có `::backdrop`/bấm nền.
 
 ### Improvement Opportunities
-- `InviteScreen` (C7) lặp lại logic tạo mã + QR + đếm ngược của `InviteQrDialog`; nên cho cả hai dùng một thành phần; không có liên kết nào dẫn tới `/c7`.
+- `Dialog`: dùng `dvh`, cuộn nội dung, và thoát khỏi stacking context của header (xem mục "Kích thước và xếp lớp của `Dialog`"); thêm đóng bằng bấm nền cho cảm ứng; cân nhắc `showModal()` (top layer) nếu chấp nhận đổi hành vi focus và test.
 - `joinBaseUrl` rơi về localhost âm thầm; chưa có CI (cổng cục bộ `bun run verify`); thanh công cụ admin còn lặp; quyền bếp lặp nhiều nơi.
 
 ## Interaction Diagrams
-Khách chia sẻ phiên từ header (thiết kế dự kiến theo kết quả quét):
+Khách chia sẻ phiên từ header (đã hiện thực ở 8a750cf; lỗi ở bước vẽ popup):
 ```mermaid
 sequenceDiagram
   participant G as Khach
@@ -105,14 +111,15 @@ sequenceDiagram
   participant D as InviteQrDialog
   participant S as Server /api
   G->>H: bam ten ban (mo dropdown)
-  G->>H: chon share ordering session
-  H->>D: mo popup {sessionId, label}
+  G->>H: chon Share this session
+  H->>D: mo popup {sessionId, label} (ben trong header z-10)
   D->>D: loadJoin(sessionId) con han thi dung lai
   D->>S: POST /sessions/sessionId/join-codes (cookie guest_device)
   S-->>D: 201 {joinUrl, shortCode, expiresAt}
   D->>D: QRCode.toDataURL(joinUrl) + dem nguoc
+  G->>D: bam Close (khong toi duoc tren dien thoai: bi cat/bi che)
 ```
-Text fallback: bấm tên bàn mở dropdown, chọn mục thì mở popup; popup dùng mã còn hạn trong `sessionStorage` hoặc xin mã mới bằng `join-codes` (thiết bị khách chỉ được cho phiên của mình), vẽ QR ở trình duyệt.
+Text fallback: bấm tên bàn mở dropdown, chọn mục thì mở popup; popup dùng mã còn hạn trong `sessionStorage` hoặc xin mã mới bằng `join-codes`, vẽ QR ở trình duyệt; nút Close ở đáy popup bị cắt hoặc bị phần tử `fixed` khác che trên điện thoại.
 
 Khách vào phiên bằng QR: mở `/join/code` -> `GET /join/{code}` (không dùng mã) -> `POST /join/{code} {leaveCurrent?}` -> cookie `guest_device` + `saveGuestSession` -> `/c1`; đang ở phiên khác thì hỏi chuyển (`SESSION_SWITCH_REQUIRED`); mã dùng/hết hạn/phiên đóng chuyển `/c6`.
 

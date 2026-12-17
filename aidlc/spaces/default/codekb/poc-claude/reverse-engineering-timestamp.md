@@ -3,47 +3,55 @@
 ## Run Record
 
 - Date: 2026-12-17
-- Commit: ee1333a445eef9fc6e39884ce21e32ecb923afea
-- Breadth: focused (khu khách đặt món: `GuestHeader`, `GuestLayout`, trang mời `/c7`, popup mời `InviteQrDialog` + `InviteView`, `join-store`, `Popover`/`OverflowMenu`, `Dialog`, route `join-codes` và `TableSessions.createJoinCode`; intent guest-table-menu, depth Minimal). Store cũ ở trạng thái UNVERIFIED: prose ngoài vùng phân tích được giữ (có sửa chỗ lỗi thời về mã ngắn), `analyzed` chỉ ghi lần quét này; các đường dẫn phân tích sâu của store trước được chuyển xuống `shallow.paths` cùng các đường dẫn shallow cũ và mới. Phạm vi vân tay là các tệp liệt kê trong `analyzed.paths`, đọc từ cây làm việc.
+- Commit: 5300d89df38bf02a6aec85638cd5d9f4793e9674
+- Breadth: focused (kích thước và xếp lớp của `Dialog`/`Drawer`, popup chia sẻ phiên của khách: `field.tsx`, `theme.css`, `styles.css`, `GuestHeader`, `InviteQrDialog`, `InviteView`, `drawer.tsx`, `guest-header.test.tsx`, `packages/ui/test/`; intent share-popup-fit, depth Minimal). Store cũ ở trạng thái UNVERIFIED: prose ngoài vùng phân tích được giữ (có sửa chỗ lỗi thời về trang `/c7` đã gỡ), `analyzed` chỉ ghi lần quét này; các đường dẫn phân tích sâu của store trước được chuyển xuống `shallow.paths` cùng các đường dẫn shallow cũ và mới. Phạm vi vân tay là các tệp liệt kê trong `analyzed.paths`, đọc từ cây làm việc.
+- Kết luận: popup cao ~700 px vượt vùng nhìn thấy của điện thoại (`max-h-[90vh]` theo viewport lớn nên `overflow-auto` không bật) và nằm trong stacking context z-10 của header (nav/giỏ/FAB đè lên nút Close); không có đóng bằng nền trên cảm ứng.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: guest-table-menu
-fingerprint: df9174ebef438b2f83bc8e95d2105f6c581079fa
+intent: share-popup-fit
+fingerprint: 82edddb3e5f8681458d88734d64d94e052583950
 analyzed:
   paths:
+    - packages/ui/src/field.tsx
+    - packages/ui/src/theme.css
+    - apps/web/src/styles.css
     - apps/web/src/components/guest-header.tsx
     - apps/web/src/components/waiter/InviteQrDialog.tsx
     - apps/web/src/components/invite-view.tsx
+    - apps/web/src/components/drawer.tsx
+    - apps/web/test/guest-header.test.tsx
+    - packages/ui/test/
+  components:
+    - GuestHeader
+    - InviteQrDialog
+    - InviteView
+    - Dialog
+    - Drawer
+shallow:
+  paths:
     - apps/web/src/components/popover.tsx
     - apps/web/src/components/overflow-menu.tsx
     - apps/web/src/routes/_guest.tsx
     - apps/web/src/routes/_guest.c7.tsx
     - apps/web/src/lib/join-store.ts
     - apps/web/src/lib/guest.ts
-    - apps/web/test/guest-header.test.tsx
     - apps/server/src/api/routes.ts
     - packages/core/src/table-sessions/
     - packages/contracts/src/schemas.ts
-    - packages/ui/src/field.tsx
-  components:
-    - GuestHeader
-    - GuestLayout
-    - guest (lib)
-    - InviteQrDialog
-    - InviteView
-    - InviteScreen
-    - join-store (lib)
-    - Popover
-    - OverflowMenu
-    - Dialog
-    - TableSessions
-    - ServerRoutes
-shallow:
-  paths:
+    - apps/web/src/components/menu-screen.tsx
+    - apps/web/src/components/assistant/
+    - apps/web/src/components/cart-view.tsx
+    - apps/web/src/components/orders-view.tsx
+    - apps/web/src/components/session-expired-dialog.tsx
+    - apps/web/src/components/checkout/ConfirmCheckoutDialog.tsx
+    - apps/web/src/components/waiter/SoldOutDialog.tsx
+    - apps/web/src/components/waiter/SessionDetail.tsx
+    - apps/web/src/components/waiter/OrderingForBar.tsx
+    - apps/web/src/components/kitchen/DecisionDialog.tsx
     - apps/web/src/routes/_staff.m1.tsx
     - apps/web/src/routes/_staff.m2.$sessionId.tsx
     - apps/web/src/routes/_staff.m7.tsx
@@ -68,12 +76,10 @@ shallow:
     - apps/web/test/
     - apps/web/src/components/waiter/ServiceScreen.tsx
     - apps/web/src/components/waiter/SessionList.tsx
-    - apps/web/src/components/menu-screen.tsx
     - apps/web/src/components/dish-card.tsx
     - apps/web/src/components/suggestions.tsx
     - apps/web/src/components/profile-view.tsx
     - apps/web/src/components/user-menu.tsx
-    - apps/web/src/components/drawer.tsx
     - apps/web/src/components/ingredients-view.tsx
     - apps/web/src/components/menu-admin-view.tsx
     - apps/web/src/components/accounts-view.tsx

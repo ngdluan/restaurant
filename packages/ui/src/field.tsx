@@ -1,5 +1,5 @@
 // Form building blocks shared by the U2 admin screens (A1, M7, M8) and the session-expired dialog.
-import type { DialogHTMLAttributes, ReactNode } from "react";
+import type { DialogHTMLAttributes, ReactNode, Ref } from "react";
 import { Label } from "./components.tsx";
 import { cn } from "./utils.ts";
 
@@ -96,6 +96,8 @@ export function ContrastWarning({ color }: { color: string }) {
  * `::backdrop`). The page behind does not scroll while one is open (`body:has(dialog[open])` in theme.css).
  * `open` is set by the caller (the session-expired dialog upgrades it to modal via a ref). `onDismiss` runs on
  * Escape; the dialog takes focus when it appears so that key reaches it.
+ * FR1.1, FR1.2: it fits the visible viewport (`100dvh` where supported) and scrolls inside. FR2.1: a sticky title
+ * row keeps a "×" close button in view when `onDismiss` is given. No hooks: tests call this as a plain function.
  */
 export function Dialog({
   className,
@@ -104,11 +106,15 @@ export function Dialog({
   onDismiss,
   onKeyDown,
   ...props
-}: DialogHTMLAttributes<HTMLDialogElement> & { title: string; onDismiss?: () => void }) {
+}: DialogHTMLAttributes<HTMLDialogElement> & {
+  title: string;
+  onDismiss?: () => void;
+  ref?: Ref<HTMLDialogElement>;
+}) {
   return (
     <dialog
       className={cn(
-        "fixed inset-0 z-50 m-auto h-fit max-h-[90vh] w-[min(28rem,92vw)] overflow-auto rounded-xl border border-border bg-card p-5 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]",
+        "fixed inset-0 z-50 m-auto h-fit max-h-[90vh] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] w-[min(28rem,92vw)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-5 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]",
         className,
       )}
       aria-labelledby="dialog-title"
@@ -124,9 +130,22 @@ export function Dialog({
       }}
       {...props}
     >
-      <h2 id="dialog-title" className="mb-3 text-lg font-bold">
-        {title}
-      </h2>
+      <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-3 flex items-center justify-between gap-2 border-b border-border bg-card px-5 py-3">
+        <h2 id="dialog-title" className="text-lg font-bold">
+          {title}
+        </h2>
+        {onDismiss ? (
+          <button
+            type="button"
+            aria-label="Close"
+            data-testid="dialog-close"
+            onClick={onDismiss}
+            className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-md text-xl leading-none hover:bg-muted"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        ) : null}
+      </div>
       {children}
     </dialog>
   );

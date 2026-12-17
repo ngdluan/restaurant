@@ -1,0 +1,1 @@
+"có vấn đề là khi màn popup hiển thị của màn này lên chiều cao nó vượt phần view của mobile browser nên có nhiều phần ở trên và dưới không nhìn thấy được. với lại mình không close được cái popup hiển thị này (pop up share qr code) có thể là do phần nút close nó nằm ở ngoài khung view được của browser"

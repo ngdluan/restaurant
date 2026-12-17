@@ -7,18 +7,23 @@
 - scripts/demo.ts -> apps/server/src/config.ts, scripts/db-migrate.ts
 - apps/web `build` -> apps/web/dist -> đọc bởi apps/server/src/web.ts lúc chạy.
 
-### Đường import khu khách, header, chia sẻ phiên (đã kiểm ở intent `guest-table-menu`)
-- `components/guest-header.tsx` -> `react` (`useEffect`), `lib/shop.tsx` (`ShopMark`, `useShop`). Chỉ `routes/_guest.tsx` và `test/guest-header.test.tsx` import nó. Gắn dropdown + popup sẽ thêm: `components/popover.tsx`, `components/waiter/InviteQrDialog.tsx` (hoặc bản chuyển ra chỗ chung).
-- `routes/_guest.tsx` -> `@app/contracts` (`SessionChannelState`), `@app/ui` (`Banner`), `@tanstack/react-router` (`createFileRoute`, `Link`, `Outlet`, `useNavigate`), `components/connection-banner.tsx`, `components/guest-header.tsx`, `lib/guest.ts`, `lib/join-store.ts` (`clearGuestSession`, `loadGuestSession`, `GuestSessionInfo`), `realtime/use-realtime.ts`.
-- `components/waiter/InviteQrDialog.tsx` -> `@app/contracts` (`JoinCodeResult`), `@app/ui` (`Button`, `Dialog`), `qrcode`, `lib/api.ts`, `lib/hooks.ts` (`useNow`), `lib/join-store.ts` (`loadJoin`, `saveJoin`), `components/invite-view.tsx`. Được import bởi `waiter/ServiceScreen.tsx` (hiện duy nhất).
-- `components/invite-view.tsx` -> `@app/ui` (`Banner`, `Button`, `Card`, `formatCountdown`), `react` (`useState`). Được import bởi `routes/_guest.c7.tsx` và `InviteQrDialog.tsx`.
-- `routes/_guest.c7.tsx` -> `@app/contracts`, `qrcode`, `components/invite-view.tsx`, `lib/api.ts` (`ApiError`, `api`), `lib/guest.ts` (`useGuest`), `lib/hooks.ts`.
+### Đường import của `Dialog`, `Drawer` và popup chia sẻ (đã kiểm ở intent `share-popup-fit`)
+- `packages/ui/src/field.tsx` -> `react` (types), `./components.tsx` (`Label`), `./utils.ts` (`cn`). `Dialog` được export qua `@app/ui` và import bởi: `components/waiter/InviteQrDialog.tsx`, `waiter/SoldOutDialog.tsx`, `waiter/OrderingForBar.tsx`, `waiter/SessionDetail.tsx` (2 chỗ), `kitchen/DecisionDialog.tsx`, `checkout/ConfirmCheckoutDialog.tsx`, `cart-view.tsx` (2), `orders-view.tsx` (2), `menu-admin-view.tsx`, `session-expired-dialog.tsx`. Đổi lớp CSS mặc định của `Dialog` ảnh hưởng tất cả các nơi này.
+- `packages/ui/src/theme.css` -> khối `body:has(dialog[open]) { overflow: hidden }`; được `apps/web/src/styles.css` `@import "@app/ui/theme.css"`.
+- `components/drawer.tsx` -> `@app/ui` (`cn`), `react` (types), `vaul`. Người dùng (shallow): `image-drawer.tsx`.
+- `components/guest-header.tsx` -> `react` (`useEffect`, `useState`), `lib/shop.tsx` (`ShopMark`, `useShop`), `components/popover.tsx`, `components/waiter/InviteQrDialog.tsx`. Chỉ `routes/_guest.tsx` và `test/guest-header.test.tsx` import nó. `InviteQrDialog` được dựng TRONG phần tử `header.sticky.z-10` của chính `GuestHeader` (guest-header.tsx:42, 70-72).
+- `components/waiter/InviteQrDialog.tsx` -> `@app/contracts` (`JoinCodeResult`), `@app/ui` (`Button`, `Dialog`), `qrcode`, `lib/api.ts`, `lib/hooks.ts` (`useNow`), `lib/join-store.ts` (`loadJoin`, `saveJoin`), `components/invite-view.tsx`. Được import bởi `waiter/ServiceScreen.tsx`, `_staff.m1.tsx` và `guest-header.tsx`.
+- `components/invite-view.tsx` -> `@app/ui` (`Banner`, `Button`, `Card`, `formatCountdown`), `react` (`useState`). Được import bởi `InviteQrDialog.tsx` (và `home-invite.test.tsx`, `u4-ui.test.tsx`).
+- `routes/_guest.tsx` (shallow) -> `components/guest-header.tsx`, `lib/guest.ts`, `lib/join-store.ts`, `realtime/use-realtime.ts`; vẽ nav `fixed bottom-0 z-10` sau `GuestHeader`.
+- Phần tử `fixed` khác trong khu khách (shallow): `menu-screen.tsx` nút giỏ `z-10`; `assistant/AssistantFab.tsx` `z-20`; `assistant/AssistantPanel.tsx` `z-30` và `max-h-[80vh]`.
+- Không phát hiện vòng import trong phạm vi đọc.
+
+### Đường import khu khách, header, chia sẻ phiên (lần quét trước, `guest-table-menu`; shallow)
+- `routes/_guest.tsx` -> `@app/contracts` (`SessionChannelState`), `@app/ui` (`Banner`), `@tanstack/react-router`, `components/connection-banner.tsx`, `components/guest-header.tsx`, `lib/guest.ts`, `lib/join-store.ts` (`clearGuestSession`, `loadGuestSession`, `GuestSessionInfo`), `realtime/use-realtime.ts`.
 - `components/overflow-menu.tsx` -> `@app/ui` (`Button`, `cn`), `lucide-react` (`MoreHorizontal`), `components/popover.tsx`. `popover.tsx` -> `@app/ui` (`cn`), `react`.
-- `packages/ui/src/field.tsx` (`Dialog`) <- mọi hộp thoại khách, admin, checkout, `InviteQrDialog`.
-- Server: `api/routes.ts` -> `core.tableSessions` (`createJoinCode`, `openSession`, `getJoinInfo`, `join`), `config.joinBaseUrl`, `@app/core/ids` (`SHORT_CODE_MAX_INPUT`, `sha256`), `./rate-limit.ts`, `@app/contracts` (`JoinBodySchema`...); `api/pipeline.ts` -> rate limiter (`JOIN_CODES_PER_MINUTE`); `packages/core/src/table-sessions/index.ts` -> `@app/db/schema/table-sessions` (`tableSession`, `guestDevice`, `joinCode`).
+- Server: `api/routes.ts` -> `core.tableSessions` (`createJoinCode`, `openSession`, `getJoinInfo`, `join`), `config.joinBaseUrl`, `@app/core/ids`, `./rate-limit.ts`, `@app/contracts`; `api/pipeline.ts` -> rate limiter (`JOIN_CODES_PER_MINUTE`); `packages/core/src/table-sessions/index.ts` -> `@app/db/schema/table-sessions`.
 - FK: `join_code.session_id -> table_session`, `join_code.used_by_device_id -> guest_device`, `guest_device.session_id -> table_session`, `table_session.table_id -> dining_table`, `table_session.opened_by -> user`.
 - `routeTree.gen.ts` sinh từ tệp route; thêm/xóa route cần sinh lại (intent này không thêm route).
-- Không phát hiện vòng import trong phạm vi đọc.
 
 ### Đường import của các màn đã quét trước (shallow)
 - Staff Tables/QR: `_staff.m1.tsx` -> `lib/join-store.ts`, `lib/staff.ts`, `InviteQrDialog` (popup), `realtime/use-realtime.ts`; `routes/index.tsx` -> `lib/api.ts`, `lib/staff.ts` (`HOME_PATH`); `routes/join.$code.tsx` -> `lib/join-store.ts` (`saveGuestSession`); `_staff.tsx` -> `components/session-expired-dialog.tsx`, `user-menu.tsx`, `lib/shop.tsx`.
@@ -34,7 +39,7 @@ elysia 1.4.32, drizzle-orm 0.45.4, @sinclair/typebox 0.34.52, @google/adk 2.5.0,
 
 ## Lưu ý
 - Chưa kiểm advisory bảo mật cho `vaul` và `embla-carousel-react`.
-- Intent `guest-table-menu` không cần phụ thuộc mới (`qrcode`, `Popover`, `Dialog`, `lucide-react` có sẵn).
+- Intent `share-popup-fit` không cần phụ thuộc mới (Tailwind 4 có sẵn `dvh`).
 
 ## Dịch vụ ngoài
 DeepSeek API, Google AI Studio, Cloudflare tunnel, Pixabay API (khoá từ `.env`, gọi từ server).
