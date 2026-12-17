@@ -1,0 +1,18 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR3.1", "NFR1", "NFR2", "NFR3", "NFR4"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "apps/web/src/components/guest-header.tsx" },
+    { "id": "FR1.2", "status": "OK", "target": "apps/web/src/components/guest-header.tsx" },
+    { "id": "FR1.3", "status": "OK", "target": "apps/web/test/guest-header.test.tsx" },
+    { "id": "FR2.1", "status": "OK", "target": "apps/web/src/components/guest-header.tsx" },
+    { "id": "FR2.2", "status": "OK", "target": "apps/web/src/components/waiter/InviteQrDialog.tsx" },
+    { "id": "FR2.3", "status": "OK", "target": "apps/web/src/components/waiter/InviteQrDialog.tsx" },
+    { "id": "FR2.4", "status": "OK", "target": "apps/web/src/components/invite-view.tsx" },
+    { "id": "FR3.1", "status": "OK", "target": "apps/web/test/guest-header.test.tsx" },
+    { "id": "NFR1", "status": "N/A", "target": "No server or permission change; existing join-codes endpoint rule is untouched" },
+    { "id": "NFR2", "status": "OK", "target": "apps/web/test/guest-header.test.tsx" },
+    { "id": "NFR3", "status": "OK", "target": "apps/web/src/components/guest-header.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "apps/web/test/guest-header.test.tsx" }
+  ]
+}

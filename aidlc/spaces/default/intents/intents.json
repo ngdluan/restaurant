@@ -126,5 +126,13 @@
     "scope": "express",
     "status": "in-flight",
     "request": "55f8cb58"
+  },
+  {
+    "uuid": "01a28186-bf38-721e-a7c6-aa5363bc7474",
+    "slug": "guest-table-menu",
+    "dirName": "261217-guest-table-menu",
+    "scope": "express",
+    "status": "complete",
+    "request": "f41458cc"
   }
 ]

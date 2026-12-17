@@ -3,17 +3,46 @@
 ## Run Record
 
 - Date: 2026-12-17
-- Commit: b64e3faa3140ade256a2064f433a4f359b65ab41
-- Breadth: focused (màn "Tables" M1 của quản lý với nút QR và "Open session" đang mở QR ở trang riêng M2, popup `InviteQrDialog`, trang đăng nhập `/` và luồng vào phiên `/join/$code`, cùng route/dịch vụ/DB của bàn, phiên, mã mời và đăng nhập; intent table-qr-popup-login-tab, depth Minimal). Store cũ ở trạng thái STALE: prose ngoài vùng phân tích được giữ, `analyzed` chỉ ghi lần quét này; các thư mục phân tích sâu của lần trước (apps/web/src/{components,routes,lib}/) được chuyển xuống `shallow.paths` cùng các đường dẫn shallow cũ và mới. Phạm vi vân tay là các tệp liệt kê trong `analyzed.paths`, đọc từ cây làm việc.
+- Commit: ee1333a445eef9fc6e39884ce21e32ecb923afea
+- Breadth: focused (khu khách đặt món: `GuestHeader`, `GuestLayout`, trang mời `/c7`, popup mời `InviteQrDialog` + `InviteView`, `join-store`, `Popover`/`OverflowMenu`, `Dialog`, route `join-codes` và `TableSessions.createJoinCode`; intent guest-table-menu, depth Minimal). Store cũ ở trạng thái UNVERIFIED: prose ngoài vùng phân tích được giữ (có sửa chỗ lỗi thời về mã ngắn), `analyzed` chỉ ghi lần quét này; các đường dẫn phân tích sâu của store trước được chuyển xuống `shallow.paths` cùng các đường dẫn shallow cũ và mới. Phạm vi vân tay là các tệp liệt kê trong `analyzed.paths`, đọc từ cây làm việc.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: table-qr-popup-login-tab
-fingerprint: 919d25aab925b3d358e1ca835b290fac154655fd
+intent: guest-table-menu
+fingerprint: df9174ebef438b2f83bc8e95d2105f6c581079fa
 analyzed:
+  paths:
+    - apps/web/src/components/guest-header.tsx
+    - apps/web/src/components/waiter/InviteQrDialog.tsx
+    - apps/web/src/components/invite-view.tsx
+    - apps/web/src/components/popover.tsx
+    - apps/web/src/components/overflow-menu.tsx
+    - apps/web/src/routes/_guest.tsx
+    - apps/web/src/routes/_guest.c7.tsx
+    - apps/web/src/lib/join-store.ts
+    - apps/web/src/lib/guest.ts
+    - apps/web/test/guest-header.test.tsx
+    - apps/server/src/api/routes.ts
+    - packages/core/src/table-sessions/
+    - packages/contracts/src/schemas.ts
+    - packages/ui/src/field.tsx
+  components:
+    - GuestHeader
+    - GuestLayout
+    - guest (lib)
+    - InviteQrDialog
+    - InviteView
+    - InviteScreen
+    - join-store (lib)
+    - Popover
+    - OverflowMenu
+    - Dialog
+    - TableSessions
+    - ServerRoutes
+shallow:
   paths:
     - apps/web/src/routes/_staff.m1.tsx
     - apps/web/src/routes/_staff.m2.$sessionId.tsx
@@ -21,45 +50,22 @@ analyzed:
     - apps/web/src/routes/_staff.tsx
     - apps/web/src/routes/index.tsx
     - apps/web/src/routes/join.$code.tsx
-    - apps/web/src/routes/_guest.c7.tsx
     - apps/web/src/components/tables-admin-view.tsx
-    - apps/web/src/components/invite-view.tsx
-    - apps/web/src/components/waiter/InviteQrDialog.tsx
     - apps/web/src/components/tabs.tsx
-    - apps/web/src/lib/join-store.ts
     - apps/web/src/lib/staff.ts
     - apps/web/src/lib/api.ts
-    - apps/server/src/api/routes.ts
-    - packages/core/src/table-sessions/
+    - apps/web/src/lib/shop.tsx
+    - apps/web/test/home-invite.test.tsx
+    - apps/server/src/api/pipeline.ts
     - packages/core/src/staff-access/index.ts
     - packages/db/src/schema/table-sessions.ts
     - packages/db/src/schema/floor-plan.ts
-    - packages/contracts/src/schemas.ts
     - packages/contracts/src/roles.ts
-    - packages/ui/src/field.tsx
-  components:
-    - TablesScreen
-    - QrScreen
-    - InviteScreen
-    - InviteView
-    - InviteQrDialog
-    - LoginScreen
-    - JoinScreen
-    - StaffLayout
-    - Dialog
-    - TableSessions
-    - StaffAccess
-    - TablesAdminView
-    - TablesAdminScreen
-    - join-store (lib)
-    - api (lib)
-shallow:
-  paths:
+    - packages/ui/src/components.tsx
     - apps/web/src/components/
     - apps/web/src/routes/
     - apps/web/src/lib/
     - apps/web/test/
-    - apps/web/src/components/guest-header.tsx
     - apps/web/src/components/waiter/ServiceScreen.tsx
     - apps/web/src/components/waiter/SessionList.tsx
     - apps/web/src/components/menu-screen.tsx
@@ -88,7 +94,6 @@ shallow:
     - apps/web/src/lib/hooks.ts
     - apps/web/src/lib/image-draft.ts
     - apps/web/src/lib/kitchen-access.ts
-    - apps/server/src/api/pipeline.ts
     - apps/server/src/api/menu-routes.ts
     - apps/server/src/api/uploads.ts
     - apps/server/src/config.ts
