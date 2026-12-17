@@ -16,7 +16,6 @@ import { Route as C6RouteImport } from './routes/c6'
 import { Route as GuestC1RouteImport } from './routes/_guest.c1'
 import { Route as GuestC3RouteImport } from './routes/_guest.c3'
 import { Route as GuestC4RouteImport } from './routes/_guest.c4'
-import { Route as GuestC7RouteImport } from './routes/_guest.c7'
 import { Route as StaffA1RouteImport } from './routes/_staff.a1'
 import { Route as StaffK1RouteImport } from './routes/_staff.k1'
 import { Route as StaffM1RouteImport } from './routes/_staff.m1'
@@ -64,11 +63,6 @@ const GuestC3Route = GuestC3RouteImport.update({
 const GuestC4Route = GuestC4RouteImport.update({
   id: '/c4',
   path: '/c4',
-  getParentRoute: () => GuestRoute,
-} as any)
-const GuestC7Route = GuestC7RouteImport.update({
-  id: '/c7',
-  path: '/c7',
   getParentRoute: () => GuestRoute,
 } as any)
 const StaffA1Route = StaffA1RouteImport.update({
@@ -153,7 +147,6 @@ export interface FileRoutesByFullPath {
   '/c1': typeof GuestC1Route
   '/c3': typeof GuestC3Route
   '/c4': typeof GuestC4Route
-  '/c7': typeof GuestC7Route
   '/a1': typeof StaffA1Route
   '/k1': typeof StaffK1Route
   '/m1': typeof StaffM1Route
@@ -176,7 +169,6 @@ export interface FileRoutesByTo {
   '/c1': typeof GuestC1Route
   '/c3': typeof GuestC3Route
   '/c4': typeof GuestC4Route
-  '/c7': typeof GuestC7Route
   '/a1': typeof StaffA1Route
   '/k1': typeof StaffK1Route
   '/m1': typeof StaffM1Route
@@ -202,7 +194,6 @@ export interface FileRoutesById {
   '/_guest/c1': typeof GuestC1Route
   '/_guest/c3': typeof GuestC3Route
   '/_guest/c4': typeof GuestC4Route
-  '/_guest/c7': typeof GuestC7Route
   '/_staff/a1': typeof StaffA1Route
   '/_staff/k1': typeof StaffK1Route
   '/_staff/m1': typeof StaffM1Route
@@ -227,7 +218,6 @@ export interface FileRouteTypes {
     | '/c1'
     | '/c3'
     | '/c4'
-    | '/c7'
     | '/a1'
     | '/k1'
     | '/m1'
@@ -250,7 +240,6 @@ export interface FileRouteTypes {
     | '/c1'
     | '/c3'
     | '/c4'
-    | '/c7'
     | '/a1'
     | '/k1'
     | '/m1'
@@ -275,7 +264,6 @@ export interface FileRouteTypes {
     | '/_guest/c1'
     | '/_guest/c3'
     | '/_guest/c4'
-    | '/_guest/c7'
     | '/_staff/a1'
     | '/_staff/k1'
     | '/_staff/m1'
@@ -350,13 +338,6 @@ declare module '@tanstack/react-router' {
       path: '/c4'
       fullPath: '/c4'
       preLoaderRoute: typeof GuestC4RouteImport
-      parentRoute: typeof GuestRoute
-    }
-    '/_guest/c7': {
-      id: '/_guest/c7'
-      path: '/c7'
-      fullPath: '/c7'
-      preLoaderRoute: typeof GuestC7RouteImport
       parentRoute: typeof GuestRoute
     }
     '/_staff/a1': {
@@ -471,7 +452,6 @@ interface GuestRouteChildren {
   GuestC1Route: typeof GuestC1Route
   GuestC3Route: typeof GuestC3Route
   GuestC4Route: typeof GuestC4Route
-  GuestC7Route: typeof GuestC7Route
   GuestC2DishIdRoute: typeof GuestC2DishIdRoute
 }
 
@@ -479,7 +459,6 @@ const GuestRouteChildren: GuestRouteChildren = {
   GuestC1Route: GuestC1Route,
   GuestC3Route: GuestC3Route,
   GuestC4Route: GuestC4Route,
-  GuestC7Route: GuestC7Route,
   GuestC2DishIdRoute: GuestC2DishIdRoute,
 }
 

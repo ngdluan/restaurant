@@ -53,7 +53,7 @@ function GuestLayout() {
         loads: model.loads ?? 0,
       }}
     >
-      <GuestHeader tableLabel={info.label} />
+      <GuestHeader tableLabel={info.label} sessionId={info.sessionId} />
       <div className="mx-auto max-w-2xl px-4 pt-2">
         <ConnectionBanner status={status} />
         {stopReason === "unauthenticated" || stopReason === "forbidden" ? (

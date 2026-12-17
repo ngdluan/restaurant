@@ -1,9 +1,40 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ShopMark, useShop } from "../lib/shop.tsx";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover.tsx";
+import { InviteQrDialog } from "./waiter/InviteQrDialog.tsx";
 
-/** FR1: the shop's logo and name on the left, this table's label on the right. Also sets the tab title. */
-export function GuestHeader({ tableLabel }: { tableLabel: string }) {
+const labelClass = "shrink-0 rounded-full bg-muted px-3 py-1 text-sm font-semibold";
+
+/**
+ * FR1.2, FR1.3: the menu behind the table label. One item, "Share this session"; choosing it calls `onShare`.
+ * Split out so it can be rendered in its open state.
+ */
+export function GuestHeaderMenu({ onShare }: { onShare: () => void }) {
+  return (
+    <PopoverContent align="end" role="menu" className="w-52 max-w-[calc(100vw-2rem)] p-1">
+      <button
+        type="button"
+        role="menuitem"
+        data-testid="guest-menu-share"
+        onClick={onShare}
+        className="flex min-h-10 w-full items-center rounded-md px-3 text-left text-sm font-semibold hover:bg-muted"
+      >
+        Share this session
+      </button>
+    </PopoverContent>
+  );
+}
+
+/**
+ * FR1: the shop's logo and name on the left, this table's label on the right. Also sets the tab title.
+ * With `sessionId` (FR1.1) the label is a button with a menu (FR1.2); "Share this session" opens the invite
+ * popup (FR2.1). The popup is rendered next to the Popover, not inside it, because the Popover closes on any
+ * mousedown outside its own DOM. Without `sessionId` the label is plain text.
+ */
+export function GuestHeader({ tableLabel, sessionId }: { tableLabel: string; sessionId?: string }) {
   const { shop } = useShop();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   useEffect(() => {
     document.title = shop.name;
   }, [shop.name]);
@@ -16,12 +47,35 @@ export function GuestHeader({ tableLabel }: { tableLabel: string }) {
             {shop.name}
           </span>
         </div>
-        <span
-          className="shrink-0 rounded-full bg-muted px-3 py-1 text-sm font-semibold"
-          data-testid="guest-label"
-        >
-          {tableLabel}
-        </span>
+        {sessionId ? (
+          <>
+            <Popover open={menuOpen} onOpenChange={setMenuOpen} className="shrink-0">
+              <PopoverTrigger>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  data-testid="guest-label"
+                  className={`${labelClass} min-h-10 cursor-pointer hover:bg-muted/70`}
+                >
+                  {tableLabel} <span aria-hidden="true">▾</span>
+                </button>
+              </PopoverTrigger>
+              <GuestHeaderMenu
+                onShare={() => {
+                  setMenuOpen(false);
+                  setInviteOpen(true);
+                }}
+              />
+            </Popover>
+            {inviteOpen ? (
+              <InviteQrDialog sessionId={sessionId} label={tableLabel} onClose={() => setInviteOpen(false)} />
+            ) : null}
+          </>
+        ) : (
+          <span className={labelClass} data-testid="guest-label">
+            {tableLabel}
+          </span>
+        )}
       </div>
     </header>
   );
